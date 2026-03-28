@@ -1,0 +1,115 @@
+import { sequelize } from '../config/database.js'
+import User from './user.js'
+import Project from './project.js'
+import ProjectMember from './project-member.js'
+import Task from './task.js'
+import TaskEvidence from './task-evidence.js'
+import TaskReview from './task-review.js'
+import TaskComment from './task-comment.js'
+import TaskAttachment from './task-attachment.js'
+import Notification from './notification.js'
+import ActivityLog from './activity-log.js'
+
+// ============================================================================
+// ASSOCIATIONS (Quan hệ giữa các bảng)
+// ============================================================================
+
+// --------------------------------------------------------------------------
+// User <-> Project (qua Project Members – M:N)
+// --------------------------------------------------------------------------
+// KHÔNG còn User.hasMany(Project, { foreignKey: 'manager_id' }) 
+// vì manager_id đã bị xóa. Trưởng/Phó DA derive từ project_members.
+// --------------------------------------------------------------------------
+User.belongsToMany(Project, { through: ProjectMember, foreignKey: 'user_id', as: 'projects' })
+Project.belongsToMany(User, { through: ProjectMember, foreignKey: 'project_id', as: 'memberUsers' })
+
+// Quan hệ trực tiếp để query ProjectMember kèm User info
+User.hasMany(ProjectMember, { foreignKey: 'user_id', as: 'memberships' })
+ProjectMember.belongsTo(User, { foreignKey: 'user_id', as: 'user' })
+Project.hasMany(ProjectMember, { foreignKey: 'project_id', as: 'members' })
+ProjectMember.belongsTo(Project, { foreignKey: 'project_id', as: 'project' })
+
+// --------------------------------------------------------------------------
+// User <-> Task (Assignee)
+// --------------------------------------------------------------------------
+User.hasMany(Task, { foreignKey: 'assignee_id', as: 'tasks' })
+Task.belongsTo(User, { foreignKey: 'assignee_id', as: 'assignee' })
+
+// --------------------------------------------------------------------------
+// Project <-> Task
+// --------------------------------------------------------------------------
+Project.hasMany(Task, { foreignKey: 'project_id', as: 'tasks' })
+Task.belongsTo(Project, { foreignKey: 'project_id', as: 'project' })
+
+// --------------------------------------------------------------------------
+// Task <-> TaskEvidence
+// --------------------------------------------------------------------------
+Task.hasMany(TaskEvidence, { foreignKey: 'task_id', as: 'evidences' })
+TaskEvidence.belongsTo(Task, { foreignKey: 'task_id', as: 'task' })
+User.hasMany(TaskEvidence, { foreignKey: 'uploaded_by', as: 'uploadedEvidences' })
+TaskEvidence.belongsTo(User, { foreignKey: 'uploaded_by', as: 'uploader' })
+
+// --------------------------------------------------------------------------
+// Task <-> TaskAttachment
+// --------------------------------------------------------------------------
+Task.hasMany(TaskAttachment, { foreignKey: 'task_id', as: 'attachments' })
+TaskAttachment.belongsTo(Task, { foreignKey: 'task_id', as: 'task' })
+User.hasMany(TaskAttachment, { foreignKey: 'uploaded_by', as: 'uploadedAttachments' })
+TaskAttachment.belongsTo(User, { foreignKey: 'uploaded_by', as: 'uploader' })
+
+// --------------------------------------------------------------------------
+// Task <-> TaskReview
+// --------------------------------------------------------------------------
+Task.hasMany(TaskReview, { foreignKey: 'task_id', as: 'reviews' })
+TaskReview.belongsTo(Task, { foreignKey: 'task_id', as: 'task' })
+User.hasMany(TaskReview, { foreignKey: 'reviewer_id', as: 'givenReviews' })
+TaskReview.belongsTo(User, { foreignKey: 'reviewer_id', as: 'reviewer' })
+
+// --------------------------------------------------------------------------
+// Task <-> TaskComment
+// --------------------------------------------------------------------------
+Task.hasMany(TaskComment, { foreignKey: 'task_id', as: 'comments' })
+TaskComment.belongsTo(Task, { foreignKey: 'task_id', as: 'task' })
+User.hasMany(TaskComment, { foreignKey: 'author_id', as: 'comments' })
+TaskComment.belongsTo(User, { foreignKey: 'author_id', as: 'author' })
+
+// --------------------------------------------------------------------------
+// User <-> Notification
+// --------------------------------------------------------------------------
+User.hasMany(Notification, { foreignKey: 'user_id', as: 'notifications' })
+Notification.belongsTo(User, { foreignKey: 'user_id', as: 'user' })
+
+// --------------------------------------------------------------------------
+// User <-> ActivityLog
+// --------------------------------------------------------------------------
+User.hasMany(ActivityLog, { foreignKey: 'user_id', as: 'activityLogs' })
+ActivityLog.belongsTo(User, { foreignKey: 'user_id', as: 'user' })
+
+// --------------------------------------------------------------------------
+// Task <-> ActivityLog (Polymorphic)
+// --------------------------------------------------------------------------
+Task.hasMany(ActivityLog, { 
+  foreignKey: 'entity_id', 
+  constraints: false, 
+  scope: { entity_type: 'TASK' }, 
+  as: 'activityLogs' 
+})
+ActivityLog.belongsTo(Task, { 
+  foreignKey: 'entity_id', 
+  constraints: false, 
+  as: 'task' 
+})
+
+export {
+  sequelize,
+  User,
+  Project,
+  ProjectMember,
+  Task,
+  TaskEvidence,
+  TaskAttachment,
+  TaskReview,
+  TaskComment,
+  Notification,
+  ActivityLog,
+}
