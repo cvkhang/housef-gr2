@@ -1,0 +1,127 @@
+export const TASK_STATUS = {
+  TODO: 'TODO',
+  IN_PROGRESS: 'IN_PROGRESS',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  DONE: 'DONE',
+  CANCELLED: 'CANCELLED',
+}
+
+export const TASK_STATUS_LABELS = {
+  TODO: 'Cần làm',
+  IN_PROGRESS: 'Đang thi công',
+  PENDING_REVIEW: 'Chờ duyệt',
+  DONE: 'Hoàn thành',
+  CANCELLED: 'Đã hủy',
+}
+
+export const PROJECT_STATUS = {
+  PLANNING: 'PLANNING',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+}
+
+export const PROJECT_STATUS_LABELS = {
+  PLANNING: 'Chuẩn bị',
+  IN_PROGRESS: 'Đang tiến hành',
+  COMPLETED: 'Hoàn thành',
+  CANCELLED: 'Đã hủy',
+}
+
+export const USER_ROLE = {
+  ADMIN: 'ADMIN',
+  MANAGER: 'MANAGER',
+  STAFF: 'STAFF',
+  BOD: 'BOD',
+}
+
+export const DEPARTMENT = {
+  DESIGN: 'DESIGN',
+  TECHNICAL: 'TECHNICAL',
+  CONSTRUCTION: 'CONSTRUCTION',
+}
+
+export const DEPARTMENT_LABELS = {
+  DESIGN: 'Thiết kế',
+  TECHNICAL: 'Kỹ thuật',
+  CONSTRUCTION: 'Thi công',
+}
+
+export const BRANCH = {
+  NORTH: 'NORTH',
+  CENTRAL: 'CENTRAL',
+  SOUTH: 'SOUTH',
+}
+
+export const BRANCH_LABELS = {
+  NORTH: 'Miền Bắc',
+  CENTRAL: 'Miền Trung',
+  SOUTH: 'Miền Nam',
+}
+
+export const PROJECT_ROLE = {
+  LEAD: 'LEAD',
+  DEPUTY: 'DEPUTY',
+  SUPERVISOR: 'SUPERVISOR',
+  DESIGNER: 'DESIGNER',
+  WORKER: 'WORKER',
+}
+
+export const PROJECT_ROLE_LABELS = {
+  LEAD: 'Trưởng dự án',
+  DEPUTY: 'Phó dự án',
+  SUPERVISOR: 'Giám sát',
+  DESIGNER: 'Thiết kế',
+  WORKER: 'Thợ thi công',
+}
+
+export const PROJECT_TYPE = {
+  RESIDENTIAL: 'RESIDENTIAL',
+  COMMERCIAL: 'COMMERCIAL',
+  OFFICE: 'OFFICE',
+  OTHER: 'OTHER',
+}
+
+export const PROJECT_TYPE_LABELS = {
+  RESIDENTIAL: 'Nhà ở',
+  COMMERCIAL: 'Thương mại',
+  OFFICE: 'Văn phòng',
+  OTHER: 'Khác',
+}
+
+export const PRIORITY = {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH',
+  URGENT: 'URGENT',
+}
+
+export const PRIORITY_WEIGHT = {
+  [PRIORITY.URGENT]: 2.0,
+  [PRIORITY.HIGH]: 1.5,
+  [PRIORITY.MEDIUM]: 1.0,
+  [PRIORITY.LOW]: 0.7,
+}
+
+export const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
+export const ACCEPTED_FILE_TYPES = ['image/jpeg', 'image/png', 'application/pdf']
+
+// Activity Log Labels
+export const ACTIVITY_ACTION_LABELS = {
+  CREATE: 'Tạo mới',
+  UPDATE: 'Cập nhật',
+  DELETE: 'Xóa',
+  STATUS_CHANGE: 'Đổi trạng thái',
+  UPLOAD: 'Tải lên minh chứng',
+  REVIEW: 'Nghiệm thu',
+  COMMENT: 'Bình luận',
+}
+
+export const ENTITY_TYPE_LABELS = {
+  PROJECT: 'Dự án',
+  TASK: 'Công việc',
+  USER: 'Tài khoản',
+  REVIEW: 'Nghiệm thu',
+  EVIDENCE: 'Bằng chứng',
+  COMMENT: 'Bình luận',
+}
