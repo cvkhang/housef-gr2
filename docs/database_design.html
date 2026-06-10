@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thiết kế Cơ sở dữ liệu – Housef</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap');
+
+    :root {
+      --header-bg: #FFD966;
+      --header-text: #000;
+      --pk-bg: #FFF2CC;
+      --fk-bg: #D9E2F3;
+      --border-color: #000;
+      --page-bg: #fff;
+      --text-color: #1a1a1a;
+      --caption-color: #333;
+      --erd-bg: #FAFBFE;
+      --erd-entity-bg: #fff;
+      --erd-header-bg: #2B579A;
+      --erd-header-text: #fff;
+      --erd-pk-icon: #E2B93B;
+      --erd-fk-icon: #5B9BD5;
+      --erd-line-color: #5B9BD5;
+      --section-number-color: #2B579A;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Serif', 'Crimson Text', 'Times New Roman', serif;
+      font-size: 13pt;
+      line-height: 1.6;
+      color: var(--text-color);
+      background: #f0f0f0;
+      padding: 20px;
+    }
+
+    .document {
+      max-width: 210mm;
+      margin: 0 auto;
+      background: var(--page-bg);
+      padding: 25mm 30mm 25mm 35mm;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.12);
+    }
+
+    /* ── Headings ── */
+    h2 {
+      font-size: 15pt;
+      font-weight: 700;
+      margin: 30px 0 8px 0;
+      color: var(--text-color);
+    }
+    h2 .section-num { color: var(--section-number-color); }
+
+    h3 {
+      font-size: 14pt;
+      font-weight: 700;
+      margin: 24px 0 6px 20px;
+      font-style: italic;
+    }
+    h3 .table-index {
+      font-style: normal;
+      margin-right: 4px;
+    }
+
+    /* ── Table captions ── */
+    .table-caption {
+      text-align: center;
+      font-weight: 700;
+      font-size: 13pt;
+      margin: 14px 0 6px 0;
+    }
+
+    .table-source {
+      text-align: right;
+      font-style: italic;
+      font-size: 11pt;
+      color: var(--caption-color);
+      margin: 4px 0 20px 0;
+    }
+
+    /* ── Data tables ── */
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12pt;
+      margin: 0 auto;
+    }
+    .spec-table th,
+    .spec-table td {
+      border: 1.5px solid var(--border-color);
+      padding: 5px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .spec-table th {
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .spec-table td:nth-child(1) { text-align: center; width: 40px; }
+    .spec-table td:nth-child(2) { font-weight: 600; font-family: 'Courier New', Courier, monospace; font-size: 11pt; }
+    .spec-table td:nth-child(3) { font-family: 'Courier New', Courier, monospace; font-size: 11pt; text-align: center; white-space: nowrap; }
+    .spec-table td:nth-child(5) { text-align: center; white-space: nowrap; font-weight: 600; }
+
+    .spec-table tr.pk-row td:nth-child(2) { color: #8B6914; }
+
+    /* ── ERD Section ── */
+    .erd-container {
+      width: 100%;
+      margin: 16px 0 10px 0;
+      overflow-x: auto;
+    }
+    .erd-svg-wrap {
+      background: var(--erd-bg);
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 20px;
+      min-height: 500px;
+      position: relative;
+    }
+
+    /* ── ERD via CSS Grid ── */
+    .erd-canvas {
+      position: relative;
+      width: 100%;
+      min-height: 1050px;
+    }
+    .erd-entity {
+      position: absolute;
+      background: var(--erd-entity-bg);
+      border: 2px solid #3a6ea5;
+      border-radius: 6px;
+      min-width: 195px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+      font-size: 10pt;
+      z-index: 2;
+    }
+    .erd-entity-header {
+      background: var(--erd-header-bg);
+      color: var(--erd-header-text);
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 11pt;
+      border-radius: 4px 4px 0 0;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+    .erd-entity-body {
+      padding: 4px 0;
+    }
+    .erd-field {
+      display: flex;
+      align-items: center;
+      padding: 2px 10px;
+      font-family: 'Courier New', monospace;
+      font-size: 9.5pt;
+      gap: 6px;
+    }
+    .erd-field .icon {
+      width: 18px;
+      height: 14px;
+      border-radius: 2px;
+      font-size: 7pt;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: Arial, sans-serif;
+    }
+    .erd-field .icon.pk { background: var(--erd-pk-icon); color: #fff; }
+    .erd-field .icon.fk { background: var(--erd-fk-icon); color: #fff; }
+    .erd-field .icon.none { background: transparent; }
+    .erd-field .fname { flex: 1; }
+    .erd-field .ftype { color: #666; font-size: 8.5pt; }
+
+    /* ── SVG overlay for lines ── */
+    .erd-lines {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .erd-lines line, .erd-lines path {
+      stroke: var(--erd-line-color);
+      stroke-width: 1.8;
+      fill: none;
+    }
+    .erd-lines .cardinality {
+      font-size: 11px;
+      font-weight: 700;
+      fill: #2B579A;
+      font-family: Arial, sans-serif;
+    }
+
+    /* ── ERD Legend ── */
+    .erd-legend {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      margin-top: 12px;
+      padding: 8px 16px;
+      background: #f5f5f5;
+      border-radius: 4px;
+      font-size: 10pt;
+    }
+    .erd-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .erd-legend-icon {
+      width: 18px; height: 14px;
+      border-radius: 2px;
+      font-size: 7pt; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      font-family: Arial, sans-serif;
+      color: #fff;
+    }
+
+    /* ── Page break helper ── */
+    .page-break { page-break-before: always; margin-top: 30px; }
+
+    @media print {
+      body { background: none; padding: 0; font-size: 12pt; }
+      .document { box-shadow: none; padding: 20mm 25mm 20mm 30mm; max-width: none; }
+      .page-break { page-break-before: always; }
+      .erd-svg-wrap { border: 1px solid #999; }
+    }
+
+    /* responsive */
+    @media (max-width: 800px) {
+      .document { padding: 10mm; }
+      .spec-table { font-size: 10pt; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="document">
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- SECTION: Sơ đồ ERD                                     -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <h2><span class="section-num">3.3.2.</span> Sơ đồ quan hệ thực thể (ERD)</h2>
+
+  <div class="erd-container">
+    <div class="table-caption">Hình 3.1. Sơ đồ ERD hệ thống Housef</div>
+    <div class="erd-svg-wrap">
+      <div class="erd-canvas" id="erdCanvas">
+
+        <!-- ── users ── -->
+        <div class="erd-entity" style="left: 20px; top: 20px;">
+          <div class="erd-entity-header">users</div>
+          <div class="erd-entity-body">
+            <div class="erd-field"><span class="icon pk">PK</span><span class="fname">id</span><span class="ftype">SERIAL</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">full_name</span><span class="ftype">VARCHAR(100)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">email</span><span class="ftype">VARCHAR(255)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">phone</span><span class="ftype">VARCHAR(20)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">position</span><span class="ftype">VARCHAR(100)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">role</span><span class="ftype">ENUM</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">department</span><span class="ftype">ENUM</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">branch</span><span class="ftype">ENUM</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">status</span><span class="ftype">ENUM</span></div>
+          </div>
+        </div>
+
+        <!-- ── projects ── -->
+        <div class="erd-entity" style="left: 380px; top: 20px;">
+          <div class="erd-entity-header">projects</div>
+          <div class="erd-entity-body">
+            <div class="erd-field"><span class="icon pk">PK</span><span class="fname">id</span><span class="ftype">SERIAL</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">name</span><span class="ftype">VARCHAR(200)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">client_name</span><span class="ftype">VARCHAR(200)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">client_phone</span><span class="ftype">VARCHAR(20)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">address</span><span class="ftype">TEXT</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">project_type</span><span class="ftype">ENUM</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">branch</span><span class="ftype">ENUM</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">budget</span><span class="ftype">DECIMAL(15,0)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">status</span><span class="ftype">ENUM</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">start_date</span><span class="ftype">DATE</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">end_date</span><span class="ftype">DATE</span></div>
+          </div>
+        </div>
+
+        <!-- ── project_members ── -->
+        <div class="erd-entity" style="left: 200px; top: 340px;">
+          <div class="erd-entity-header">project_members</div>
+          <div class="erd-entity-body">
+            <div class="erd-field"><span class="icon pk">PK</span><span class="fname">id</span><span class="ftype">SERIAL</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">project_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">user_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">role_in_project</span><span class="ftype">ENUM</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">joined_at</span><span class="ftype">TIMESTAMPTZ</span></div>
+          </div>
+        </div>
+
+        <!-- ── tasks ── -->
+        <div class="erd-entity" style="left: 530px; top: 340px;">
+          <div class="erd-entity-header">tasks</div>
+          <div class="erd-entity-body">
+            <div class="erd-field"><span class="icon pk">PK</span><span class="fname">id</span><span class="ftype">SERIAL</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">project_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">assignee_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">title</span><span class="ftype">VARCHAR(300)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">department</span><span class="ftype">ENUM</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">due_date</span><span class="ftype">DATE</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">priority</span><span class="ftype">ENUM</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">status</span><span class="ftype">ENUM</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">rejection_count</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">submitted_at</span><span class="ftype">TIMESTAMPTZ</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">completed_at</span><span class="ftype">TIMESTAMPTZ</span></div>
+          </div>
+        </div>
+
+        <!-- ── task_evidences ── -->
+        <div class="erd-entity" style="left: 20px; top: 650px;">
+          <div class="erd-entity-header">task_evidences</div>
+          <div class="erd-entity-body">
+            <div class="erd-field"><span class="icon pk">PK</span><span class="fname">id</span><span class="ftype">SERIAL</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">task_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">uploaded_by</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">file_url</span><span class="ftype">TEXT</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">file_name</span><span class="ftype">VARCHAR(255)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">file_size</span><span class="ftype">INTEGER</span></div>
+          </div>
+        </div>
+
+        <!-- ── task_reviews ── -->
+        <div class="erd-entity" style="left: 270px; top: 650px;">
+          <div class="erd-entity-header">task_reviews</div>
+          <div class="erd-entity-body">
+            <div class="erd-field"><span class="icon pk">PK</span><span class="fname">id</span><span class="ftype">SERIAL</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">task_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">reviewer_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">verdict</span><span class="ftype">ENUM</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">quality_score</span><span class="ftype">SMALLINT</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">evidence_score</span><span class="ftype">SMALLINT</span></div>
+          </div>
+        </div>
+
+        <!-- ── task_comments ── -->
+        <div class="erd-entity" style="left: 510px; top: 650px;">
+          <div class="erd-entity-header">task_comments</div>
+          <div class="erd-entity-body">
+            <div class="erd-field"><span class="icon pk">PK</span><span class="fname">id</span><span class="ftype">SERIAL</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">task_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">author_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">content</span><span class="ftype">TEXT</span></div>
+          </div>
+        </div>
+
+        <!-- ── notifications ── -->
+        <div class="erd-entity" style="left: 20px; top: 880px;">
+          <div class="erd-entity-header">notifications</div>
+          <div class="erd-entity-body">
+            <div class="erd-field"><span class="icon pk">PK</span><span class="fname">id</span><span class="ftype">SERIAL</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">user_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">type</span><span class="ftype">ENUM</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">title</span><span class="ftype">VARCHAR(200)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">reference_type</span><span class="ftype">ENUM</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">reference_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">is_read</span><span class="ftype">BOOLEAN</span></div>
+          </div>
+        </div>
+
+        <!-- ── activity_logs ── -->
+        <div class="erd-entity" style="left: 300px; top: 880px;">
+          <div class="erd-entity-header">activity_logs</div>
+          <div class="erd-entity-body">
+            <div class="erd-field"><span class="icon pk">PK</span><span class="fname">id</span><span class="ftype">SERIAL</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">user_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">action</span><span class="ftype">VARCHAR(50)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">entity_type</span><span class="ftype">VARCHAR(30)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">entity_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">details</span><span class="ftype">JSONB</span></div>
+          </div>
+        </div>
+
+        <!-- ── task_attachments ── -->
+        <div class="erd-entity" style="left: 560px; top: 880px;">
+          <div class="erd-entity-header">task_attachments</div>
+          <div class="erd-entity-body">
+            <div class="erd-field"><span class="icon pk">PK</span><span class="fname">id</span><span class="ftype">SERIAL</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">task_id</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon fk">FK</span><span class="fname">uploaded_by</span><span class="ftype">INTEGER</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">file_url</span><span class="ftype">TEXT</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">file_name</span><span class="ftype">VARCHAR(255)</span></div>
+            <div class="erd-field"><span class="icon none"></span><span class="fname">file_size</span><span class="ftype">INTEGER</span></div>
+          </div>
+        </div>
+
+        <!-- ── SVG relationship lines ── -->
+        <svg class="erd-lines" viewBox="0 0 780 1100" preserveAspectRatio="xMidYMid meet">
+          <!-- users → project_members (1:N) -->
+          <path d="M 120,290 L 120,320 Q 120,340 140,340 L 260,340" marker-end="url(#arrow)"/>
+          <text class="cardinality" x="125" y="308">1</text>
+          <text class="cardinality" x="240" y="335">N</text>
+
+          <!-- projects → project_members (1:N) -->
+          <path d="M 460,300 L 460,320 Q 460,340 440,340 L 370,340" marker-end="url(#arrow)"/>
+          <text class="cardinality" x="462" y="316">1</text>
+          <text class="cardinality" x="375" y="335">N</text>
+
+          <!-- projects → tasks (1:N) -->
+          <path d="M 530,300 L 530,320 Q 530,330 550,330 L 600,340" marker-end="url(#arrow)"/>
+          <text class="cardinality" x="535" y="316">1</text>
+          <text class="cardinality" x="580" y="335">N</text>
+
+          <!-- users → tasks (1:N) assignee -->
+          <path d="M 180,290 L 180,380 Q 180,400 200,400 L 525,400" marker-end="url(#arrow)" stroke-dasharray="6,3"/>
+          <text class="cardinality" x="185" y="310">1</text>
+          <text class="cardinality" x="505" y="395">N</text>
+
+          <!-- tasks → task_evidences (1:N) -->
+          <path d="M 570,570 L 570,590 Q 570,610 500,610 L 160,610 Q 120,610 120,640 L 120,650" marker-end="url(#arrow)"/>
+          <text class="cardinality" x="560" y="588">1</text>
+          <text class="cardinality" x="125" y="648">N</text>
+
+          <!-- tasks → task_reviews (1:N) -->
+          <path d="M 620,570 L 620,610 Q 620,625 550,625 L 400,625 Q 380,625 380,640 L 380,650" marker-end="url(#arrow)"/>
+          <text class="cardinality" x="625" y="588">1</text>
+          <text class="cardinality" x="385" y="648">N</text>
+
+          <!-- tasks → task_comments (1:N) -->
+          <path d="M 660,570 L 660,610 Q 660,630 640,630 L 610,640 L 610,650" marker-end="url(#arrow)"/>
+          <text class="cardinality" x="665" y="588">1</text>
+          <text class="cardinality" x="615" y="648">N</text>
+
+          <!-- tasks → task_attachments (1:N) -->
+          <path d="M 700,570 L 700,820 Q 700,840 690,850 L 680,870 L 680,880" marker-end="url(#arrow)"/>
+          <text class="cardinality" x="705" y="588">1</text>
+          <text class="cardinality" x="685" y="878">N</text>
+
+          <!-- users → notifications (1:N) -->
+          <path d="M 60,290 L 60,870 L 80,880" marker-end="url(#arrow)"/>
+          <text class="cardinality" x="45" y="310">1</text>
+          <text class="cardinality" x="72" y="876">N</text>
+
+          <!-- users → activity_logs (1:N) -->
+          <path d="M 90,290 L 90,830 Q 90,860 120,860 L 340,860 Q 360,860 360,875 L 360,880" marker-end="url(#arrow)"/>
+          <text class="cardinality" x="75" y="310">1</text>
+          <text class="cardinality" x="365" y="876">N</text>
+
+          <!-- Arrow marker definition -->
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#5B9BD5"/>
+            </marker>
+          </defs>
+        </svg>
+
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="erd-legend">
+      <div class="erd-legend-item">
+        <div class="erd-legend-icon" style="background: #E2B93B;">PK</div>
+        <span>Khóa chính (Primary Key)</span>
+      </div>
+      <div class="erd-legend-item">
+        <div class="erd-legend-icon" style="background: #5B9BD5;">FK</div>
+        <span>Khóa ngoại (Foreign Key)</span>
+      </div>
+      <div class="erd-legend-item">
+        <span style="display:inline-block;width:30px;height:2px;background:#5B9BD5;vertical-align:middle;margin-right:4px;"></span>
+        <span>Quan hệ 1:N</span>
+      </div>
+      <div class="erd-legend-item">
+        <span style="display:inline-block;width:30px;height:0;border-top:2px dashed #5B9BD5;vertical-align:middle;margin-right:4px;"></span>
+        <span>Quan hệ nullable</span>
+      </div>
+    </div>
+
+    <div class="table-source">Nguồn: Tác giả (2025)</div>
+  </div>
+
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- SECTION: Thiết kế bảng CSDL                             -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <div class="page-break"></div>
+  <h2><span class="section-num">3.3.3.</span> Thiết kế bảng cơ sở dữ liệu</h2>
+
+
+  <!-- ────────────── 1) Bảng Users ────────────── -->
+  <h3><span class="table-index">1)</span> Bảng Users</h3>
+  <div class="table-caption">Bảng 3.2. Bảng Users (Người dùng hệ thống)</div>
+  <table class="spec-table">
+    <thead>
+      <tr><th>STT</th><th>Tên trường</th><th>Kiểu dữ liệu</th><th>Mô tả</th><th>Ràng buộc</th></tr>
+    </thead>
+    <tbody>
+      <tr class="pk-row"><td>1</td><td>id</td><td>SERIAL</td><td>Mã định danh người dùng</td><td>PK</td></tr>
+      <tr><td>2</td><td>password</td><td>VARCHAR(255)</td><td>Mật khẩu đã mã hóa (bcrypt)</td><td>NOT NULL</td></tr>
+      <tr><td>3</td><td>full_name</td><td>VARCHAR(100)</td><td>Họ và tên đầy đủ</td><td>NOT NULL</td></tr>
+      <tr><td>4</td><td>email</td><td>VARCHAR(255)</td><td>Địa chỉ email đăng nhập</td><td>NOT NULL, UNIQUE</td></tr>
+      <tr><td>5</td><td>phone</td><td>VARCHAR(20)</td><td>Số điện thoại liên lạc</td><td></td></tr>
+      <tr><td>6</td><td>avatar_url</td><td>TEXT</td><td>Đường dẫn ảnh đại diện</td><td></td></tr>
+      <tr><td>7</td><td>position</td><td>VARCHAR(100)</td><td>Chức danh / chuyên môn cá nhân</td><td></td></tr>
+      <tr><td>8</td><td>role</td><td>VARCHAR(20)</td><td>Vai trò hệ thống: ADMIN, MANAGER, STAFF, BOD</td><td>NOT NULL, CHECK</td></tr>
+      <tr><td>9</td><td>department</td><td>VARCHAR(20)</td><td>Bộ phận: DESIGN, TECHNICAL, CONSTRUCTION</td><td>CHECK</td></tr>
+      <tr><td>10</td><td>branch</td><td>VARCHAR(10)</td><td>Chi nhánh: NORTH, CENTRAL, SOUTH</td><td>CHECK</td></tr>
+      <tr><td>11</td><td>status</td><td>VARCHAR(10)</td><td>Trạng thái: ACTIVE, LOCKED</td><td>NOT NULL, CHECK</td></tr>
+      <tr><td>12</td><td>created_at</td><td>TIMESTAMPTZ</td><td>Ngày tạo tài khoản</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>13</td><td>updated_at</td><td>TIMESTAMPTZ</td><td>Ngày cập nhật cuối cùng</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>14</td><td>deleted_at</td><td>TIMESTAMPTZ</td><td>Ngày xóa mềm (soft delete)</td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="table-source">Nguồn: Tác giả (2025)</div>
+
+
+  <!-- ────────────── 2) Bảng Projects ────────────── -->
+  <h3><span class="table-index">2)</span> Bảng Projects</h3>
+  <div class="table-caption">Bảng 3.3. Bảng Projects (Dự án)</div>
+  <table class="spec-table">
+    <thead>
+      <tr><th>STT</th><th>Tên trường</th><th>Kiểu dữ liệu</th><th>Mô tả</th><th>Ràng buộc</th></tr>
+    </thead>
+    <tbody>
+      <tr class="pk-row"><td>1</td><td>id</td><td>SERIAL</td><td>Mã định danh dự án</td><td>PK</td></tr>
+      <tr><td>2</td><td>name</td><td>VARCHAR(200)</td><td>Tên dự án</td><td>NOT NULL</td></tr>
+      <tr><td>3</td><td>description</td><td>TEXT</td><td>Mô tả chi tiết dự án</td><td></td></tr>
+      <tr><td>4</td><td>branch</td><td>VARCHAR(10)</td><td>Chi nhánh quản lý: NORTH, CENTRAL, SOUTH</td><td>NOT NULL, CHECK</td></tr>
+      <tr><td>5</td><td>client_name</td><td>VARCHAR(200)</td><td>Tên khách hàng</td><td></td></tr>
+      <tr><td>6</td><td>client_phone</td><td>VARCHAR(20)</td><td>Số điện thoại khách hàng</td><td></td></tr>
+      <tr><td>7</td><td>client_email</td><td>VARCHAR(255)</td><td>Email khách hàng</td><td></td></tr>
+      <tr><td>8</td><td>address</td><td>TEXT</td><td>Địa chỉ thi công</td><td></td></tr>
+      <tr><td>9</td><td>project_type</td><td>VARCHAR(20)</td><td>Loại: RESIDENTIAL, COMMERCIAL, OFFICE, OTHER</td><td>CHECK, DEFAULT 'OTHER'</td></tr>
+      <tr><td>10</td><td>budget</td><td>DECIMAL(15,0)</td><td>Ngân sách dự kiến (VNĐ)</td><td></td></tr>
+      <tr><td>11</td><td>actual_cost</td><td>DECIMAL(15,0)</td><td>Chi phí thực tế đã phát sinh (VNĐ)</td><td>DEFAULT 0</td></tr>
+      <tr><td>12</td><td>notes</td><td>TEXT</td><td>Ghi chú thêm về dự án</td><td></td></tr>
+      <tr><td>13</td><td>start_date</td><td>DATE</td><td>Ngày bắt đầu dự kiến</td><td></td></tr>
+      <tr><td>14</td><td>end_date</td><td>DATE</td><td>Ngày kết thúc dự kiến</td><td></td></tr>
+      <tr><td>15</td><td>status</td><td>VARCHAR(20)</td><td>Trạng thái: PLANNING, IN_PROGRESS, COMPLETED, CANCELLED</td><td>NOT NULL, CHECK, DEFAULT 'PLANNING'</td></tr>
+      <tr><td>16</td><td>created_at</td><td>TIMESTAMPTZ</td><td>Ngày tạo</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>17</td><td>updated_at</td><td>TIMESTAMPTZ</td><td>Ngày cập nhật cuối cùng</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>18</td><td>deleted_at</td><td>TIMESTAMPTZ</td><td>Ngày xóa mềm</td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="table-source">Nguồn: Tác giả (2025)</div>
+
+
+  <!-- ────────────── 3) Bảng Project Members ────────────── -->
+  <div class="page-break"></div>
+  <h3><span class="table-index">3)</span> Bảng Project Members</h3>
+  <div class="table-caption">Bảng 3.4. Bảng Project Members (Thành viên dự án)</div>
+  <table class="spec-table">
+    <thead>
+      <tr><th>STT</th><th>Tên trường</th><th>Kiểu dữ liệu</th><th>Mô tả</th><th>Ràng buộc</th></tr>
+    </thead>
+    <tbody>
+      <tr class="pk-row"><td>1</td><td>id</td><td>SERIAL</td><td>Mã định danh thành viên dự án</td><td>PK</td></tr>
+      <tr><td>2</td><td>project_id</td><td>INTEGER</td><td>Mã dự án tham chiếu</td><td>FK → projects(id), NOT NULL</td></tr>
+      <tr><td>3</td><td>user_id</td><td>INTEGER</td><td>Mã người dùng tham chiếu</td><td>FK → users(id), NOT NULL</td></tr>
+      <tr><td>4</td><td>role_in_project</td><td>VARCHAR(20)</td><td>Vai trò trong dự án: LEAD, DEPUTY, SUPERVISOR, DESIGNER, WORKER</td><td>NOT NULL, CHECK, DEFAULT 'WORKER'</td></tr>
+      <tr><td>5</td><td>joined_at</td><td>TIMESTAMPTZ</td><td>Ngày tham gia dự án</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>6</td><td>created_at</td><td>TIMESTAMPTZ</td><td>Ngày tạo bản ghi</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>7</td><td>updated_at</td><td>TIMESTAMPTZ</td><td>Ngày cập nhật cuối cùng</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>8</td><td>deleted_at</td><td>TIMESTAMPTZ</td><td>Ngày xóa mềm</td><td></td></tr>
+    </tbody>
+  </table>
+  <p style="margin: 6px 0 0 4px; font-size: 11pt; font-style: italic; color: #555;">
+    Ràng buộc bổ sung: UNIQUE(project_id, user_id) – Mỗi người dùng chỉ tham gia một dự án với một vai trò duy nhất.
+  </p>
+  <div class="table-source">Nguồn: Tác giả (2025)</div>
+
+
+  <!-- ────────────── 4) Bảng Tasks ────────────── -->
+  <h3><span class="table-index">4)</span> Bảng Tasks</h3>
+  <div class="table-caption">Bảng 3.5. Bảng Tasks (Công việc)</div>
+  <table class="spec-table">
+    <thead>
+      <tr><th>STT</th><th>Tên trường</th><th>Kiểu dữ liệu</th><th>Mô tả</th><th>Ràng buộc</th></tr>
+    </thead>
+    <tbody>
+      <tr class="pk-row"><td>1</td><td>id</td><td>SERIAL</td><td>Mã định danh công việc</td><td>PK</td></tr>
+      <tr><td>2</td><td>project_id</td><td>INTEGER</td><td>Mã dự án chứa công việc</td><td>FK → projects(id), NOT NULL</td></tr>
+      <tr><td>3</td><td>title</td><td>VARCHAR(300)</td><td>Tiêu đề công việc</td><td>NOT NULL</td></tr>
+      <tr><td>4</td><td>description</td><td>TEXT</td><td>Mô tả chi tiết công việc</td><td></td></tr>
+      <tr><td>5</td><td>assignee_id</td><td>INTEGER</td><td>Mã người được giao việc</td><td>FK → users(id)</td></tr>
+      <tr><td>6</td><td>department</td><td>VARCHAR(20)</td><td>Bộ phận: DESIGN, TECHNICAL, CONSTRUCTION</td><td>CHECK</td></tr>
+      <tr><td>7</td><td>due_date</td><td>DATE</td><td>Hạn hoàn thành</td><td></td></tr>
+      <tr><td>8</td><td>priority</td><td>VARCHAR(10)</td><td>Độ ưu tiên: LOW, MEDIUM, HIGH, URGENT</td><td>NOT NULL, CHECK, DEFAULT 'MEDIUM'</td></tr>
+      <tr><td>9</td><td>status</td><td>VARCHAR(20)</td><td>Trạng thái: TODO, IN_PROGRESS, PENDING_REVIEW, DONE, CANCELLED</td><td>NOT NULL, CHECK, DEFAULT 'TODO'</td></tr>
+      <tr><td>10</td><td>rejection_count</td><td>INTEGER</td><td>Số lần bị từ chối (denormalized)</td><td>NOT NULL, DEFAULT 0</td></tr>
+      <tr><td>11</td><td>submitted_at</td><td>TIMESTAMPTZ</td><td>Thời điểm nộp để đánh giá</td><td></td></tr>
+      <tr><td>12</td><td>completed_at</td><td>TIMESTAMPTZ</td><td>Thời điểm hoàn thành</td><td></td></tr>
+      <tr><td>13</td><td>created_at</td><td>TIMESTAMPTZ</td><td>Ngày tạo</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>14</td><td>updated_at</td><td>TIMESTAMPTZ</td><td>Ngày cập nhật cuối cùng</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>15</td><td>deleted_at</td><td>TIMESTAMPTZ</td><td>Ngày xóa mềm</td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="table-source">Nguồn: Tác giả (2025)</div>
+
+
+  <!-- ────────────── 5) Bảng Task Evidences ────────────── -->
+  <div class="page-break"></div>
+  <h3><span class="table-index">5)</span> Bảng Task Evidences</h3>
+  <div class="table-caption">Bảng 3.6. Bảng Task Evidences (Minh chứng công việc)</div>
+  <table class="spec-table">
+    <thead>
+      <tr><th>STT</th><th>Tên trường</th><th>Kiểu dữ liệu</th><th>Mô tả</th><th>Ràng buộc</th></tr>
+    </thead>
+    <tbody>
+      <tr class="pk-row"><td>1</td><td>id</td><td>SERIAL</td><td>Mã định danh minh chứng</td><td>PK</td></tr>
+      <tr><td>2</td><td>task_id</td><td>INTEGER</td><td>Mã công việc tham chiếu</td><td>FK → tasks(id), NOT NULL</td></tr>
+      <tr><td>3</td><td>file_url</td><td>TEXT</td><td>Đường dẫn file trên Supabase Storage</td><td>NOT NULL</td></tr>
+      <tr><td>4</td><td>file_type</td><td>VARCHAR(50)</td><td>Loại file (image/png, application/pdf…)</td><td>NOT NULL</td></tr>
+      <tr><td>5</td><td>file_name</td><td>VARCHAR(255)</td><td>Tên file gốc khi upload</td><td>NOT NULL</td></tr>
+      <tr><td>6</td><td>file_size</td><td>INTEGER</td><td>Kích thước file (byte)</td><td>NOT NULL</td></tr>
+      <tr><td>7</td><td>uploaded_by</td><td>INTEGER</td><td>Mã người upload</td><td>FK → users(id), NOT NULL</td></tr>
+      <tr><td>8</td><td>submission_round</td><td>INTEGER</td><td>Lượt nộp minh chứng (lần 1, 2, 3…)</td><td>NOT NULL, DEFAULT 1</td></tr>
+      <tr><td>9</td><td>created_at</td><td>TIMESTAMPTZ</td><td>Ngày tạo</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>10</td><td>updated_at</td><td>TIMESTAMPTZ</td><td>Ngày cập nhật cuối cùng</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>11</td><td>deleted_at</td><td>TIMESTAMPTZ</td><td>Ngày xóa mềm</td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="table-source">Nguồn: Tác giả (2025)</div>
+
+
+  <!-- ────────────── 6) Bảng Task Reviews ────────────── -->
+  <h3><span class="table-index">6)</span> Bảng Task Reviews</h3>
+  <div class="table-caption">Bảng 3.7. Bảng Task Reviews (Đánh giá công việc)</div>
+  <table class="spec-table">
+    <thead>
+      <tr><th>STT</th><th>Tên trường</th><th>Kiểu dữ liệu</th><th>Mô tả</th><th>Ràng buộc</th></tr>
+    </thead>
+    <tbody>
+      <tr class="pk-row"><td>1</td><td>id</td><td>SERIAL</td><td>Mã định danh đánh giá</td><td>PK</td></tr>
+      <tr><td>2</td><td>task_id</td><td>INTEGER</td><td>Mã công việc được đánh giá</td><td>FK → tasks(id), NOT NULL</td></tr>
+      <tr><td>3</td><td>reviewer_id</td><td>INTEGER</td><td>Mã người đánh giá (Trưởng/Phó DA)</td><td>FK → users(id), NOT NULL</td></tr>
+      <tr><td>4</td><td>verdict</td><td>VARCHAR(10)</td><td>Kết quả: APPROVED (Duyệt), REJECTED (Từ chối)</td><td>NOT NULL, CHECK</td></tr>
+      <tr><td>5</td><td>quality_score</td><td>SMALLINT</td><td>Điểm chất lượng (1–5 sao)</td><td>CHECK (1–5)</td></tr>
+      <tr><td>6</td><td>evidence_score</td><td>SMALLINT</td><td>Điểm minh chứng (1–5 sao)</td><td>CHECK (1–5)</td></tr>
+      <tr><td>7</td><td>comment</td><td>TEXT</td><td>Nhận xét của người đánh giá</td><td></td></tr>
+      <tr><td>8</td><td>created_at</td><td>TIMESTAMPTZ</td><td>Ngày tạo đánh giá</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+    </tbody>
+  </table>
+  <p style="margin: 6px 0 0 4px; font-size: 11pt; font-style: italic; color: #555;">
+    Ghi chú: Bảng này là bất biến (immutable) – không có updated_at và deleted_at. Mỗi đánh giá là một bản ghi lịch sử vĩnh viễn.
+  </p>
+  <div class="table-source">Nguồn: Tác giả (2025)</div>
+
+
+  <!-- ────────────── 7) Bảng Task Comments ────────────── -->
+  <h3><span class="table-index">7)</span> Bảng Task Comments</h3>
+  <div class="table-caption">Bảng 3.8. Bảng Task Comments (Bình luận công việc)</div>
+  <table class="spec-table">
+    <thead>
+      <tr><th>STT</th><th>Tên trường</th><th>Kiểu dữ liệu</th><th>Mô tả</th><th>Ràng buộc</th></tr>
+    </thead>
+    <tbody>
+      <tr class="pk-row"><td>1</td><td>id</td><td>SERIAL</td><td>Mã định danh bình luận</td><td>PK</td></tr>
+      <tr><td>2</td><td>task_id</td><td>INTEGER</td><td>Mã công việc được bình luận</td><td>FK → tasks(id), NOT NULL</td></tr>
+      <tr><td>3</td><td>author_id</td><td>INTEGER</td><td>Mã người viết bình luận</td><td>FK → users(id), NOT NULL</td></tr>
+      <tr><td>4</td><td>content</td><td>TEXT</td><td>Nội dung bình luận</td><td>NOT NULL</td></tr>
+      <tr><td>5</td><td>created_at</td><td>TIMESTAMPTZ</td><td>Ngày tạo</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>6</td><td>updated_at</td><td>TIMESTAMPTZ</td><td>Ngày cập nhật cuối cùng</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>7</td><td>deleted_at</td><td>TIMESTAMPTZ</td><td>Ngày xóa mềm</td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="table-source">Nguồn: Tác giả (2025)</div>
+
+
+  <!-- ────────────── 8) Bảng Task Attachments ────────────── -->
+  <div class="page-break"></div>
+  <h3><span class="table-index">8)</span> Bảng Task Attachments</h3>
+  <div class="table-caption">Bảng 3.9. Bảng Task Attachments (Tệp đính kèm công việc)</div>
+  <table class="spec-table">
+    <thead>
+      <tr><th>STT</th><th>Tên trường</th><th>Kiểu dữ liệu</th><th>Mô tả</th><th>Ràng buộc</th></tr>
+    </thead>
+    <tbody>
+      <tr class="pk-row"><td>1</td><td>id</td><td>SERIAL</td><td>Mã định danh tệp đính kèm</td><td>PK</td></tr>
+      <tr><td>2</td><td>task_id</td><td>INTEGER</td><td>Mã công việc tham chiếu</td><td>FK → tasks(id), NOT NULL</td></tr>
+      <tr><td>3</td><td>file_url</td><td>TEXT</td><td>Đường dẫn file trên Supabase Storage</td><td>NOT NULL</td></tr>
+      <tr><td>4</td><td>file_type</td><td>VARCHAR(50)</td><td>Loại file (MIME type)</td><td>NOT NULL</td></tr>
+      <tr><td>5</td><td>file_name</td><td>VARCHAR(255)</td><td>Tên file gốc khi upload</td><td>NOT NULL</td></tr>
+      <tr><td>6</td><td>file_size</td><td>INTEGER</td><td>Kích thước file (byte)</td><td>NOT NULL</td></tr>
+      <tr><td>7</td><td>uploaded_by</td><td>INTEGER</td><td>Mã người upload</td><td>FK → users(id), NOT NULL</td></tr>
+      <tr><td>8</td><td>created_at</td><td>TIMESTAMPTZ</td><td>Ngày tạo</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>9</td><td>updated_at</td><td>TIMESTAMPTZ</td><td>Ngày cập nhật cuối cùng</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+      <tr><td>10</td><td>deleted_at</td><td>TIMESTAMPTZ</td><td>Ngày xóa mềm</td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="table-source">Nguồn: Tác giả (2025)</div>
+
+
+  <!-- ────────────── 9) Bảng Notifications ────────────── -->
+  <h3><span class="table-index">9)</span> Bảng Notifications</h3>
+  <div class="table-caption">Bảng 3.10. Bảng Notifications (Thông báo)</div>
+  <table class="spec-table">
+    <thead>
+      <tr><th>STT</th><th>Tên trường</th><th>Kiểu dữ liệu</th><th>Mô tả</th><th>Ràng buộc</th></tr>
+    </thead>
+    <tbody>
+      <tr class="pk-row"><td>1</td><td>id</td><td>SERIAL</td><td>Mã định danh thông báo</td><td>PK</td></tr>
+      <tr><td>2</td><td>user_id</td><td>INTEGER</td><td>Mã người nhận thông báo</td><td>FK → users(id), NOT NULL</td></tr>
+      <tr><td>3</td><td>type</td><td>VARCHAR(30)</td><td>Loại: TASK_ASSIGNED, TASK_STATUS_CHANGED, EVIDENCE_UPLOADED, REVIEW_SUBMITTED, COMMENT_ADDED</td><td>NOT NULL, CHECK</td></tr>
+      <tr><td>4</td><td>title</td><td>VARCHAR(200)</td><td>Tiêu đề thông báo</td><td>NOT NULL</td></tr>
+      <tr><td>5</td><td>message</td><td>TEXT</td><td>Nội dung chi tiết thông báo</td><td></td></tr>
+      <tr><td>6</td><td>reference_type</td><td>VARCHAR(20)</td><td>Loại thực thể tham chiếu: TASK, PROJECT</td><td>CHECK</td></tr>
+      <tr><td>7</td><td>reference_id</td><td>INTEGER</td><td>Mã thực thể tham chiếu</td><td></td></tr>
+      <tr><td>8</td><td>is_read</td><td>BOOLEAN</td><td>Đã đọc hay chưa</td><td>NOT NULL, DEFAULT FALSE</td></tr>
+      <tr><td>9</td><td>created_at</td><td>TIMESTAMPTZ</td><td>Ngày tạo thông báo</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+    </tbody>
+  </table>
+  <p style="margin: 6px 0 0 4px; font-size: 11pt; font-style: italic; color: #555;">
+    Ghi chú: Thông báo không có updated_at và deleted_at – chỉ thêm mới và đánh dấu đã đọc (toggle is_read).
+  </p>
+  <div class="table-source">Nguồn: Tác giả (2025)</div>
+
+
+  <!-- ────────────── 10) Bảng Activity Logs ────────────── -->
+  <h3><span class="table-index">10)</span> Bảng Activity Logs</h3>
+  <div class="table-caption">Bảng 3.11. Bảng Activity Logs (Nhật ký hoạt động)</div>
+  <table class="spec-table">
+    <thead>
+      <tr><th>STT</th><th>Tên trường</th><th>Kiểu dữ liệu</th><th>Mô tả</th><th>Ràng buộc</th></tr>
+    </thead>
+    <tbody>
+      <tr class="pk-row"><td>1</td><td>id</td><td>SERIAL</td><td>Mã định danh bản ghi nhật ký</td><td>PK</td></tr>
+      <tr><td>2</td><td>user_id</td><td>INTEGER</td><td>Mã người thực hiện hành động</td><td>FK → users(id), NOT NULL</td></tr>
+      <tr><td>3</td><td>action</td><td>VARCHAR(50)</td><td>Hành động (VD: CREATE, UPDATE, DELETE, STATUS_CHANGE)</td><td>NOT NULL</td></tr>
+      <tr><td>4</td><td>entity_type</td><td>VARCHAR(30)</td><td>Loại thực thể bị tác động (VD: TASK, PROJECT, USER)</td><td>NOT NULL</td></tr>
+      <tr><td>5</td><td>entity_id</td><td>INTEGER</td><td>Mã thực thể bị tác động</td><td>NOT NULL</td></tr>
+      <tr><td>6</td><td>details</td><td>JSONB</td><td>Chi tiết thay đổi (VD: {"từ":"TODO","sang":"IN_PROGRESS"})</td><td></td></tr>
+      <tr><td>7</td><td>created_at</td><td>TIMESTAMPTZ</td><td>Ngày ghi nhận</td><td>NOT NULL, DEFAULT NOW()</td></tr>
+    </tbody>
+  </table>
+  <p style="margin: 6px 0 0 4px; font-size: 11pt; font-style: italic; color: #555;">
+    Ghi chú: Bảng nhật ký là bất biến (append-only) – không có updated_at và deleted_at. Dữ liệu chỉ thêm, không bao giờ sửa hoặc xóa.
+  </p>
+  <div class="table-source">Nguồn: Tác giả (2025)</div>
+
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- SECTION: View                                            -->
+  <!-- ════════════════════════════════════════════════════════ -->
+  <div class="page-break"></div>
+  <h2><span class="section-num">3.3.4.</span> View tính toán KPI</h2>
+
+  <h3><span class="table-index">1)</span> View task_scores_view</h3>
+  <div class="table-caption">Bảng 3.12. View task_scores_view (Điểm KPI công việc – tính toán thời gian thực)</div>
+  <table class="spec-table">
+    <thead>
+      <tr><th>STT</th><th>Tên trường</th><th>Kiểu dữ liệu</th><th>Mô tả</th><th>Nguồn</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>task_id</td><td>INTEGER</td><td>Mã công việc</td><td>tasks.id</td></tr>
+      <tr><td>2</td><td>assignee_id</td><td>INTEGER</td><td>Mã người được giao</td><td>tasks.assignee_id</td></tr>
+      <tr><td>3</td><td>project_id</td><td>INTEGER</td><td>Mã dự án</td><td>tasks.project_id</td></tr>
+      <tr><td>4</td><td>department</td><td>VARCHAR(20)</td><td>Bộ phận</td><td>tasks.department</td></tr>
+      <tr><td>5</td><td>priority</td><td>VARCHAR(10)</td><td>Độ ưu tiên</td><td>tasks.priority</td></tr>
+      <tr><td>6</td><td>quality_score</td><td>SMALLINT</td><td>Điểm chất lượng (1–5)</td><td>task_reviews</td></tr>
+      <tr><td>7</td><td>evidence_score</td><td>SMALLINT</td><td>Điểm minh chứng (1–5)</td><td>task_reviews</td></tr>
+      <tr><td>8</td><td>timeliness_score</td><td>INTEGER</td><td>Điểm đúng hạn (15–100)</td><td>Tính toán</td></tr>
+      <tr><td>9</td><td>first_time_pass_score</td><td>INTEGER</td><td>Điểm đạt lần đầu (20–100)</td><td>Tính toán</td></tr>
+      <tr><td>10</td><td>final_score</td><td>NUMERIC</td><td>Điểm tổng hợp KPI</td><td>Tính toán</td></tr>
+    </tbody>
+  </table>
+
+  <p style="margin: 12px 0 4px 0; font-weight: 700;">Công thức tính điểm tổng hợp:</p>
+  <table class="spec-table" style="width: auto; margin: 0;">
+    <thead>
+      <tr><th>Tiêu chí</th><th>Trọng số</th><th>Thang điểm</th><th>Cách tính</th></tr>
+    </thead>
+    <tbody>
+      <tr><td style="text-align:left">Chất lượng (quality_score)</td><td>30%</td><td>1–5 → quy ra 20–100</td><td>Trưởng/Phó DA chấm</td></tr>
+      <tr><td style="text-align:left">Đúng hạn (timeliness_score)</td><td>30%</td><td>15–100</td><td>Tự động theo submitted_at vs due_date</td></tr>
+      <tr><td style="text-align:left">Đạt lần đầu (first_time_pass)</td><td>20%</td><td>20–100</td><td>Tự động theo rejection_count</td></tr>
+      <tr><td style="text-align:left">Minh chứng (evidence_score)</td><td>20%</td><td>1–5 → quy ra 20–100</td><td>Trưởng/Phó DA chấm</td></tr>
+    </tbody>
+  </table>
+  <div class="table-source">Nguồn: Tác giả (2025)</div>
+
+</div>
+
+</body>
+</html>
