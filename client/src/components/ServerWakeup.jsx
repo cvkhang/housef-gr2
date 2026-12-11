@@ -12,7 +12,7 @@ export default function ServerWakeup({ children }) {
   useEffect(() => {
     let attempts = 0;
     let timer;
-    let startTime = Date.now();
+    const startTime = Date.now();
 
     const ping = async () => {
       try {
@@ -21,7 +21,8 @@ export default function ServerWakeup({ children }) {
           setStatus('ready');
           return;
         }
-      } catch (_) {
+      } catch {
+        // Server chưa thức dậy: thử lại sau RETRY_INTERVAL_MS.
       }
 
       attempts++;

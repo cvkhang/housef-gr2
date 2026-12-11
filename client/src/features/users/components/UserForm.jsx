@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { X, ChevronDown } from 'lucide-react';
 import { useCreateUser, useUpdateUser } from '../hooks/useUsers';
 import { BRANCH_LABELS } from '../../../lib/constants';
@@ -29,33 +29,30 @@ const DEFAULT_FORM = {
   status: 'ACTIVE',
 };
 
-export default function UserForm({ isOpen, onClose, user = null }) {
-  if (!isOpen) return null;
+// Chỉ mount nội dung khi mở: hook luôn được gọi theo cùng thứ tự và state tự reset mỗi lần mở.
+export default function UserForm(props) {
+  if (!props.isOpen) return null;
+  return <UserFormContent {...props} />;
+}
+
+function UserFormContent({ onClose, user = null }) {
 
   const isEdit = !!user;
   const { mutate: createUser, isPending: isCreating } = useCreateUser();
   const { mutate: updateUser, isPending: isUpdating } = useUpdateUser();
   const isPending = isCreating || isUpdating;
 
-  const [form, setForm] = useState(DEFAULT_FORM);
-
-  useEffect(() => {
-    if (user) {
-      setForm({
-        fullName: user.fullName || '',
-        email: user.email || '',
-        password: '',
-        phone: user.phone || '',
-        position: user.position || '',
-        role: user.role || 'STAFF',
-        department: user.department || '',
-        branch: user.branch || '',
-        status: user.status || 'ACTIVE',
-      });
-    } else {
-      setForm(DEFAULT_FORM);
-    }
-  }, [user, isOpen]);
+  const [form, setForm] = useState(() => user ? {
+    fullName: user.fullName || '',
+    email: user.email || '',
+    password: '',
+    phone: user.phone || '',
+    position: user.position || '',
+    role: user.role || 'STAFF',
+    department: user.department || '',
+    branch: user.branch || '',
+    status: user.status || 'ACTIVE',
+  } : DEFAULT_FORM);
 
   const update = (field, value) => setForm(f => ({ ...f, [field]: value }));
 

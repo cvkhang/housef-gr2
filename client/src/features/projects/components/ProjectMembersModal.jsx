@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { X, Search, UserPlus, UserMinus, Shield, ChevronDown } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { addProjectMember, removeProjectMember, updateMemberRole } from '../api/projectApi';
@@ -16,8 +16,13 @@ const ROLE_COLORS = {
   WORKER: 'text-on-surface-variant',
 };
 
-export default function ProjectMembersModal({ isOpen, onClose, project }) {
-  if (!isOpen || !project) return null;
+// Chỉ mount nội dung khi mở: hook luôn được gọi theo cùng thứ tự và state tự reset mỗi lần mở.
+export default function ProjectMembersModal(props) {
+  if (!props.isOpen || !props.project) return null;
+  return <ProjectMembersModalContent {...props} />;
+}
+
+function ProjectMembersModalContent({ onClose, project }) {
 
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
@@ -54,25 +59,19 @@ export default function ProjectMembersModal({ isOpen, onClose, project }) {
   const projectMembers = project.members || [];
   const memberUserIds = new Set(projectMembers.map(m => m.userId));
 
-  // Sắp xếp members theo thứ tự role
-  const sortedMembers = useMemo(() => {
-    return [...projectMembers].sort((a, b) => {
-      return ROLE_ORDER.indexOf(a.roleInProject) - ROLE_ORDER.indexOf(b.roleInProject);
-    });
-  }, [projectMembers]);
+  // Danh sách nhỏ (tối đa 100 người) nên tính trực tiếp, không cần useMemo.
+  const sortedMembers = [...projectMembers].sort(
+    (a, b) => ROLE_ORDER.indexOf(a.roleInProject) - ROLE_ORDER.indexOf(b.roleInProject)
+  );
 
-  // Filter người dùng chưa tham gia dự án
-  const availableUsers = useMemo(() => {
-    return allUsers.filter(u => {
-      if (memberUserIds.has(u.id)) return false;
-      if (searchTerm && 
-          !u.fullName.toLowerCase().includes(searchTerm.toLowerCase()) && 
-          !u.email.toLowerCase().includes(searchTerm.toLowerCase()) &&
-          !(u.position || '').toLowerCase().includes(searchTerm.toLowerCase())
-      ) return false;
-      return true;
-    });
-  }, [allUsers, memberUserIds, searchTerm]);
+  const keyword = searchTerm.toLowerCase();
+  const availableUsers = allUsers.filter(u => {
+    if (memberUserIds.has(u.id)) return false;
+    if (!keyword) return true;
+    return u.fullName.toLowerCase().includes(keyword)
+      || u.email.toLowerCase().includes(keyword)
+      || (u.position || '').toLowerCase().includes(keyword);
+  });
 
   const handleAddMember = (userId) => {
     addMemberMutation.mutate({ userId, roleInProject: selectedRole });

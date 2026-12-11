@@ -20,7 +20,6 @@ export default function Tasks() {
   
   const [uploadTaskId, setUploadTaskId] = useState(null);
   const [isTaskFormOpen, setIsTaskFormOpen] = useState(false);
-  const [defaultStatusForNewCard, setDefaultStatusForNewCard] = useState('');
   
   // Fetch projects for filter dropdown
   const { data: projectsRes } = useQuery({
@@ -62,10 +61,7 @@ export default function Tasks() {
     createTaskInlineMutation.mutate({ title, status });
   };
 
-  const handleAddCardClick = (statusKey) => {
-    setDefaultStatusForNewCard(statusKey);
-    setIsTaskFormOpen(true);
-  };
+  const handleAddCardClick = () => setIsTaskFormOpen(true);
 
   return (
     <div className="flex-1 flex flex-col h-[calc(100vh-64px)] -m-12 pt-8 pb-4 overflow-hidden relative">

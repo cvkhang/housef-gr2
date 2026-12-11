@@ -1,56 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { X, ChevronDown } from 'lucide-react';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { createProject, updateProject } from '../api/projectApi';
 import { PROJECT_TYPE_LABELS, BRANCH_LABELS } from '../../../lib/constants';
 
-export default function ProjectForm({ isOpen, onClose, project = null }) {
-  if (!isOpen) return null;
+// Chỉ mount nội dung khi mở: hook luôn được gọi theo cùng thứ tự và state tự reset mỗi lần mở.
+export default function ProjectForm(props) {
+  if (!props.isOpen) return null;
+  return <ProjectFormContent {...props} />;
+}
+
+function ProjectFormContent({ onClose, project = null }) {
 
   const queryClient = useQueryClient();
   const isEditMode = !!project;
   
-  const [formData, setFormData] = useState({
-    name: '',
-    branch: '',
-    description: '',
-    clientName: '',
-    clientPhone: '',
-    clientEmail: '',
-    address: '',
-    projectType: 'OTHER',
-    budget: '',
-    actualCost: '',
-    notes: '',
-    startDate: '',
-    endDate: '',
-  });
-
-  useEffect(() => {
-    if (project) {
-      setFormData({
-        name: project.name || '',
-        branch: project.branch || '',
-        description: project.description || '',
-        clientName: project.clientName || '',
-        clientPhone: project.clientPhone || '',
-        clientEmail: project.clientEmail || '',
-        address: project.address || '',
-        projectType: project.projectType || 'OTHER',
-        budget: project.budget || '',
-        actualCost: project.actualCost || '',
-        notes: project.notes || '',
-        startDate: project.startDate || '',
-        endDate: project.endDate || '',
-      });
-    } else {
-      setFormData({
-        name: '', branch: '', description: '', clientName: '', clientPhone: '',
-        clientEmail: '', address: '', projectType: 'OTHER', budget: '', actualCost: '',
-        notes: '', startDate: '', endDate: '',
-      });
-    }
-  }, [project, isOpen]);
+  const [formData, setFormData] = useState(() => ({
+    name: project?.name || '',
+    branch: project?.branch || '',
+    description: project?.description || '',
+    clientName: project?.clientName || '',
+    clientPhone: project?.clientPhone || '',
+    clientEmail: project?.clientEmail || '',
+    address: project?.address || '',
+    projectType: project?.projectType || 'OTHER',
+    budget: project?.budget || '',
+    actualCost: project?.actualCost || '',
+    notes: project?.notes || '',
+    startDate: project?.startDate || '',
+    endDate: project?.endDate || '',
+  }));
 
   const mutation = useMutation({
     mutationFn: (payload) => isEditMode ? updateProject(project.id, payload) : createProject(payload),

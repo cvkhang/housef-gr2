@@ -1,11 +1,16 @@
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { X, Camera, Upload, Trash2, Image as ImageIcon, File } from 'lucide-react';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import imageCompression from 'browser-image-compression';
 import apiClient from '../../../lib/apiClient';
 
-export default function EvidenceUploadModal({ isOpen, onClose, taskId }) {
-  if (!isOpen) return null;
+// Chỉ mount nội dung khi mở: hook luôn được gọi theo cùng thứ tự và state tự reset mỗi lần mở.
+export default function EvidenceUploadModal(props) {
+  if (!props.isOpen) return null;
+  return <EvidenceUploadModalContent {...props} />;
+}
+
+function EvidenceUploadModalContent({ onClose, taskId }) {
 
   const queryClient = useQueryClient();
   const [evidenceFiles, setEvidenceFiles] = useState([]);

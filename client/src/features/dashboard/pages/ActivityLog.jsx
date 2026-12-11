@@ -149,7 +149,7 @@ export default function ActivityLog() {
                 <div className="absolute left-3.5 top-0 bottom-0 w-px bg-outline-variant/15" />
 
                 <div className="space-y-1">
-                  {group.items.map((activity, idx) => {
+                  {group.items.map((activity) => {
                     const cfg = ACTION_DOT_CONFIG[activity.action] || {
                       Icon: Activity,
                       color: 'text-on-surface-variant', ring: 'bg-surface-container ring-outline-variant/20',

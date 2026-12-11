@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   X, History, Trash2, Pencil, Check, XCircle, Send, Upload,
   Camera, Paperclip, Calendar, User, Flag, MessageSquare,
@@ -15,7 +15,6 @@ import {
   useUploadTaskAttachment,
   useTaskComments,
   useCreateComment,
-  useUploadEvidence
 } from '../hooks/useTasks';
 import { fetchProjectById } from '../../projects/api/projectApi';
 import Skeleton from '../../../components/ui/Skeleton';

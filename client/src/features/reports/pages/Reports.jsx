@@ -126,7 +126,6 @@ export const Reports = () => {
       let y = topMargin + headerPdfHeight + 8 // start position for sections
 
       const maxPrintableHeight = pageHeight - topMargin - bottomMargin
-      const maxPixelHeight = maxPrintableHeight * 2 // assuming scale factor 2 or dynamic scale
 
       // 2. Render each section
       for (let i = 0; i < sectionElements.length; i++) {

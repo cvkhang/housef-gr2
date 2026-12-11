@@ -4,8 +4,13 @@ import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query';
 import apiClient from '../../../lib/apiClient';
 import { fetchProjects } from '../../projects/api/projectApi';
 
-export default function TaskForm({ isOpen, onClose, projectId: initialProjectId }) {
-  if (!isOpen) return null;
+// Chỉ mount nội dung khi mở: hook luôn được gọi theo cùng thứ tự và state tự reset mỗi lần mở.
+export default function TaskForm(props) {
+  if (!props.isOpen) return null;
+  return <TaskFormContent {...props} />;
+}
+
+function TaskFormContent({ onClose, projectId: initialProjectId }) {
 
   const queryClient = useQueryClient();
   const [formData, setFormData] = useState({
@@ -24,7 +29,7 @@ export default function TaskForm({ isOpen, onClose, projectId: initialProjectId 
   const { data: projectsRes } = useQuery({
     queryKey: ['projects', { limit: 100 }],
     queryFn: () => fetchProjects({ limit: 100 }),
-    enabled: !initialProjectId && isOpen,
+    enabled: !initialProjectId,
   });
   
   const projects = projectsRes?.projects || [];

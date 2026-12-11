@@ -40,7 +40,7 @@ export function buildActivitySentence(activity) {
     case 'UPLOAD':
       return <>đã tải lên minh chứng hiện trường cho {entityLabel} <strong className="text-on-surface">#{activity.entityId}</strong></>;
 
-    case 'REVIEW':
+    case 'REVIEW': {
       const verdict = activity.details?.verdict;
       return (
         <>
@@ -53,12 +53,14 @@ export function buildActivitySentence(activity) {
           )}
         </>
       );
+    }
 
     case 'COMMENT':
       return <>đã bình luận vào {entityLabel} <strong className="text-on-surface">"{name || activity.entityId}"</strong></>;
 
-    default:
+    default: {
       const actionLabel = ACTIVITY_ACTION_LABELS[activity.action] || activity.action?.toLowerCase().replace('_', ' ');
       return <>{actionLabel} {entityLabel} #{activity.entityId}</>;
+    }
   }
 }
