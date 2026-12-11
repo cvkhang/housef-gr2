@@ -55,7 +55,7 @@ router.patch(
     body('description').optional().isString(),
     body('assigneeId').optional({ nullable: true }).isInt().toInt(),
     body('department').optional().isIn(['DESIGN', 'TECHNICAL', 'CONSTRUCTION']),
-    body('dueDate').optional().isISO8601(),
+    body('dueDate').optional({ values: 'null' }).isISO8601(),
     body('priority').optional().isIn(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),
     validate
   ],

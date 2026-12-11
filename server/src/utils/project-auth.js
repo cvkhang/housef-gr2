@@ -1,4 +1,5 @@
 import { ProjectMember } from '../models/index.js'
+import AppError from './app-error.js'
 
 /**
  * Vai trò quản lý trong dự án (có quyền tạo/sửa/review task)
@@ -84,6 +85,22 @@ export const getUserManagedProjectIds = async (userId) => {
     attributes: ['projectId'],
   })
   return memberships.map(m => m.projectId)
+}
+
+/**
+ * Vai trò hệ thống được xem mọi dự án (không cần là thành viên).
+ */
+const VIEW_ALL_SYSTEM_ROLES = ['ADMIN', 'BOD']
+
+/**
+ * Chặn người không có quyền xem dự án: ADMIN, BOD xem mọi dự án, vai trò khác phải là thành viên.
+ * Dùng cho mọi API đọc/ghi dữ liệu thuộc một dự án (task, bình luận, đính kèm, minh chứng, báo cáo).
+ */
+export const assertCanViewProject = async (projectId, user) => {
+  if (VIEW_ALL_SYSTEM_ROLES.includes(user.role)) return
+  if (!(await isProjectMember(projectId, user.userId))) {
+    throw new AppError(403, 'Bạn không có quyền truy cập dự án này', 'FORBIDDEN')
+  }
 }
 
 export {

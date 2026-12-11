@@ -5,6 +5,7 @@ import { getIO } from '../config/socket.js'
 import {
   canManageProject,
   getUserManagedProjectIds,
+  assertCanViewProject,
 } from '../utils/project-auth.js'
 import { logActivity } from './activity.service.js'
 
@@ -61,6 +62,7 @@ export const getAllTasks = async (user, { page = 1, limit = 50, status, priority
 export const getProjectTasks = async (projectId, user, { page = 1, limit = 10, status, assigneeId, priority }) => {
   const project = await Project.findByPk(projectId)
   if (!project) throw new AppError(404, 'Không tìm thấy dự án', 'PROJECT_NOT_FOUND')
+  await assertCanViewProject(projectId, user)
 
   const offset = (page - 1) * limit
   const where = { projectId }
@@ -109,8 +111,7 @@ export const createTask = async (projectId, taskData, user) => {
   return task
 }
 
-// TODO: chưa kiểm tra người xem có thuộc dự án của task không (xem ghi chú ĐATN).
-export const getTaskDetails = async (id, _user) => {
+export const getTaskDetails = async (id, user) => {
   const task = await Task.findByPk(id, {
     include: [
       { model: Project, as: 'project', attributes: ['id', 'name'] },
@@ -139,6 +140,7 @@ export const getTaskDetails = async (id, _user) => {
   })
 
   if (!task) throw new AppError(404, 'Không tìm thấy công việc', 'TASK_NOT_FOUND')
+  await assertCanViewProject(task.projectId, user)
   return task
 }
 

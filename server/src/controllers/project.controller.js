@@ -1,3 +1,4 @@
+import { validatedBody } from '../middleware/validate.js'
 import * as projectService from '../services/project.service.js'
 
 export const getProjects = async (req, res) => {
@@ -8,7 +9,7 @@ export const getProjects = async (req, res) => {
 }
 
 export const createProject = async (req, res) => {
-  const data = await projectService.createProject(req.user, req.body)
+  const data = await projectService.createProject(req.user, validatedBody(req))
   res.status(201).json({ success: true, data })
 }
 
@@ -18,7 +19,7 @@ export const getProjectById = async (req, res) => {
 }
 
 export const updateProject = async (req, res) => {
-  const data = await projectService.updateProject(req.params.id, req.body, req.user)
+  const data = await projectService.updateProject(req.params.id, validatedBody(req), req.user)
   res.status(200).json({ success: true, data })
 }
 

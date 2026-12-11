@@ -37,6 +37,7 @@ router.post(
     body('address').optional().isString(),
     body('projectType').optional().isIn(['RESIDENTIAL', 'COMMERCIAL', 'OFFICE', 'OTHER']),
     body('budget').optional().isDecimal().withMessage('Ngân sách phải là số'),
+    body('actualCost').optional().isDecimal(),
     body('notes').optional().isString(),
     body('startDate').optional().isISO8601(),
     body('endDate').optional().isISO8601(),

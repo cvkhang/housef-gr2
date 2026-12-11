@@ -2,10 +2,12 @@ import { randomUUID } from 'node:crypto'
 import { Task, TaskAttachment } from '../models/index.js'
 import { supabase } from '../config/supabase.js'
 import AppError from '../utils/app-error.js'
+import { assertCanViewProject } from '../utils/project-auth.js'
 
 export const uploadMultipleAttachments = async (taskId, files, user) => {
   const task = await Task.findByPk(taskId)
   if (!task) throw new AppError(404, 'Không tìm thấy công việc', 'TASK_NOT_FOUND')
+  await assertCanViewProject(task.projectId, user)
 
   const uploadedAttachments = []
   for (const file of files) {
@@ -46,6 +48,7 @@ export const uploadMultipleAttachments = async (taskId, files, user) => {
 export const deleteAttachment = async (id, user) => {
   const attachment = await TaskAttachment.findByPk(id, { include: [{ model: Task, as: 'task' }] })
   if (!attachment) throw new AppError(404, 'Không tìm thấy đính kèm', 'ATTACHMENT_NOT_FOUND')
+  await assertCanViewProject(attachment.task.projectId, user)
 
   if (user.role === 'STAFF' && attachment.uploadedBy !== user.userId) {
     throw new AppError(403, 'Bạn chỉ có thể xóa tài liệu bạn tải lên', 'FORBIDDEN')

@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs'
-import { sequelize, User } from '../../src/models/index.js'
+import jwt from 'jsonwebtoken'
+import { sequelize, User, Project, ProjectMember, Task } from '../../src/models/index.js'
 
 // Xóa dữ liệu mọi bảng (giữ schema) để mỗi test bắt đầu từ CSDL rỗng.
 export const truncateAll = async () => {
@@ -21,5 +22,18 @@ export const createUser = async ({ password = 'password123', ...attrs } = {}) =>
     ...attrs,
     password: await bcrypt.hash(password, 4),
   })
+
+// Token giống token do /auth/login cấp, để test không phải đăng nhập lại mỗi lần.
+export const tokenFor = (user) =>
+  jwt.sign({ userId: user.id, role: user.role, department: user.department }, process.env.JWT_SECRET)
+
+export const createProject = (attrs = {}) =>
+  Project.create({ name: 'Căn hộ Vinhomes Ocean Park', branch: 'NORTH', status: 'IN_PROGRESS', ...attrs })
+
+export const addMember = (project, user, roleInProject = 'WORKER') =>
+  ProjectMember.create({ projectId: project.id, userId: user.id, roleInProject })
+
+export const createTask = (project, attrs = {}) =>
+  Task.create({ projectId: project.id, title: 'Thi công trần thạch cao', ...attrs })
 
 export const closeDb = () => sequelize.close()

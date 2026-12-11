@@ -33,6 +33,7 @@ router.post(
     body('department').optional().isIn(['DESIGN', 'TECHNICAL', 'CONSTRUCTION']),
     body('dueDate').optional().isISO8601(),
     body('priority').optional().isIn(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),
+    body('status').optional().isIn(['TODO', 'IN_PROGRESS', 'PENDING_REVIEW', 'DONE', 'CANCELLED']),
     validate
   ],
   asyncHandler(taskController.createTask)

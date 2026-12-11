@@ -1,6 +1,7 @@
-import { sequelize } from '../models/index.js'
-import { QueryTypes } from 'sequelize'
+import { sequelize, Project, Task, ProjectMember } from '../models/index.js'
+import { Op, QueryTypes, fn, col, literal } from 'sequelize'
 import ExcelJS from 'exceljs'
+import { assertCanViewProject } from '../utils/project-auth.js'
 
 const DEPARTMENT_LABELS = {
   DESIGN: 'Thiết kế',
@@ -26,6 +27,66 @@ const PROJECT_TYPE_LABELS = {
   COMMERCIAL: 'Thương mại',
   OFFICE: 'Văn phòng',
   OTHER: 'Khác',
+}
+
+// Số liệu trang Tổng quan. ADMIN thấy toàn công ty, vai trò khác chỉ thấy dự án mình tham gia.
+export const getDashboardMetrics = async ({ userId, role }) => {
+  const projectWhere = { status: 'IN_PROGRESS' }
+  const taskWhere = {}
+
+  if (role !== 'ADMIN') {
+    const memberships = await ProjectMember.findAll({ where: { userId }, attributes: ['projectId'] })
+    const projectIds = memberships.map(m => m.projectId)
+    projectWhere.id = { [Op.in]: projectIds }
+    taskWhere.projectId = { [Op.in]: projectIds }
+  }
+
+  const [activeProjects, recentProjects, pendingReviews, completedTasks, overdueTasks] = await Promise.all([
+    Project.count({ where: projectWhere }),
+    Project.findAll({
+      where: projectWhere,
+      attributes: ['id', 'name', 'address', 'status'],
+      limit: 5,
+      order: [['updatedAt', 'DESC']],
+    }),
+    Task.count({ where: { ...taskWhere, status: 'PENDING_REVIEW' } }),
+    Task.count({ where: { ...taskWhere, status: 'DONE' } }),
+    Task.count({
+      where: {
+        ...taskWhere,
+        status: { [Op.notIn]: ['DONE', 'CANCELLED'] },
+        dueDate: { [Op.lt]: new Date() },
+      },
+    }),
+  ])
+
+  // Một truy vấn GROUP BY cho cả 5 dự án, thay vì 2 truy vấn đếm cho mỗi dự án (N+1).
+  const taskCounts = recentProjects.length === 0 ? [] : await Task.findAll({
+    where: { projectId: { [Op.in]: recentProjects.map(p => p.id) } },
+    attributes: [
+      'projectId',
+      [fn('COUNT', col('id')), 'total'],
+      [literal("COUNT(*) FILTER (WHERE status = 'DONE')"), 'done'],
+    ],
+    group: ['projectId'],
+    raw: true,
+  })
+  const countsByProject = new Map(taskCounts.map(c => [c.projectId, c]))
+
+  const projectList = recentProjects.map(project => {
+    const counts = countsByProject.get(project.id)
+    const total = Number(counts?.total ?? 0)
+    const done = Number(counts?.done ?? 0)
+    return {
+      id: project.id,
+      name: project.name,
+      address: project.address || 'N/A',
+      progress: total > 0 ? (done / total) * 100 : 0,
+      status: project.status,
+    }
+  })
+
+  return { activeProjects, pendingReviews, overdueTasks, completedTasks, projectList }
 }
 
 export const getKPIMetrics = async (filters = {}) => {
@@ -366,7 +427,9 @@ export const getKPITrend = async (months = 6, department, branch) => {
 }
 
 // Burndown Chart daily remaining tasks for a project
-export const getBurndown = async (projectId) => {
+export const getBurndown = async (projectId, user) => {
+  await assertCanViewProject(projectId, user)
+
   // Get project date range
   const projectQuery = `
     SELECT 

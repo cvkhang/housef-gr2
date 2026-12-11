@@ -1,3 +1,4 @@
+import { validatedBody } from '../middleware/validate.js'
 import * as taskService from '../services/task.service.js'
 
 export const getAllTasks = async (req, res) => {
@@ -16,7 +17,7 @@ export const getProjectTasks = async (req, res) => {
 
 export const createTask = async (req, res) => {
   const { projectId } = req.params
-  const data = await taskService.createTask(projectId, req.body, req.user)
+  const data = await taskService.createTask(projectId, validatedBody(req), req.user)
   res.status(201).json({ success: true, data })
 }
 
@@ -26,7 +27,7 @@ export const getTaskById = async (req, res) => {
 }
 
 export const updateTask = async (req, res) => {
-  const data = await taskService.updateTask(req.params.id, req.body, req.user)
+  const data = await taskService.updateTask(req.params.id, validatedBody(req), req.user)
   res.status(200).json({ success: true, data })
 }
 

@@ -84,7 +84,8 @@ function TaskFormContent({ onClose, projectId: initialProjectId }) {
       return;
     }
     setIsLoading(true);
-    createTaskMutation.mutate(formData, {
+    // Ô ngày để trống thì không gửi, server chỉ nhận ngày dạng ISO.
+    createTaskMutation.mutate({ ...formData, dueDate: formData.dueDate || undefined }, {
       onSettled: () => setIsLoading(false)
     });
   };

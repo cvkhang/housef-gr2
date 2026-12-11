@@ -6,6 +6,7 @@ import { BRANCH_VALUES } from '../utils/constants.js'
 import {
   canManageProject,
   isProjectLead,
+  assertCanViewProject,
   getUserProjectIds,
   MANAGEMENT_ROLES,
   ALL_PROJECT_ROLES,
@@ -126,15 +127,11 @@ export const getProjectById = async (id, user) => {
 
   if (!project) throw new AppError(404, 'Không tìm thấy dự án', 'PROJECT_NOT_FOUND')
 
-  // Kiểm tra quyền truy cập
-  if (user.role === 'STAFF') {
-    const isMember = project.members.some(m => m.userId === user.userId)
-    if (!isMember) throw new AppError(403, 'Bạn không có quyền xem dự án này', 'FORBIDDEN')
-  }
+  await assertCanViewProject(id, user)
 
-  // Load thống kê công việc
-  const totalTasks = await Task.count({ where: { projectId: id } })
-  const doneTasks = await Task.count({ where: { projectId: id, status: 'DONE' } })
+  // Thống kê từ danh sách task đã tải ở trên, không truy vấn đếm lại.
+  const totalTasks = project.tasks.length
+  const doneTasks = project.tasks.filter(t => t.status === 'DONE').length
 
   // Derive trưởng/phó dự án từ members
   const leads = project.members

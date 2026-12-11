@@ -1,10 +1,12 @@
 import { TaskComment, User, Task } from '../models/index.js'
 import AppError from '../utils/app-error.js'
 import { logActivity } from './activity.service.js'
+import { assertCanViewProject } from '../utils/project-auth.js'
 
 export const getTaskComments = async (taskId, user, { page = 1, limit = 20 }) => {
   const task = await Task.findByPk(taskId)
   if (!task) throw new AppError(404, 'Task not found', 'TASK_NOT_FOUND')
+  await assertCanViewProject(task.projectId, user)
 
   const offset = (page - 1) * limit
 
@@ -31,6 +33,7 @@ export const getTaskComments = async (taskId, user, { page = 1, limit = 20 }) =>
 export const createComment = async (taskId, content, user) => {
   const task = await Task.findByPk(taskId)
   if (!task) throw new AppError(404, 'Task not found', 'TASK_NOT_FOUND')
+  await assertCanViewProject(task.projectId, user)
 
   const comment = await TaskComment.create({
     taskId,
