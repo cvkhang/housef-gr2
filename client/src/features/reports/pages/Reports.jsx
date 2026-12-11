@@ -12,8 +12,6 @@ import { BudgetWaterfallChart } from '../components/BudgetWaterfallChart'
 import { FileDown, RefreshCw, BarChart2, PieChart, TrendingUp } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { BRANCH_LABELS, DEPARTMENT_LABELS } from '@/lib/constants'
-import html2canvas from 'html2canvas-pro'
-import { jsPDF } from 'jspdf'
 
 export const Reports = () => {
   const [activeTab, setActiveTab] = useState('kpi')
@@ -88,6 +86,12 @@ export const Reports = () => {
       const pdfBgRgb = isLight ? [250, 248, 246] : [19, 20, 20]
       const pdfTextRgb = isLight ? [77, 76, 75] : [130, 130, 130]
       const pdfLineRgb = isLight ? [201, 197, 192] : [40, 40, 40]
+
+      // Thư viện PDF nặng (~400 KB) nên chỉ tải khi người dùng bấm xuất PDF.
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+        import('html2canvas-pro'),
+        import('jspdf'),
+      ])
 
       // Initialize PDF (Landscape A4: 297mm width x 210mm height)
       const pdf = new jsPDF({

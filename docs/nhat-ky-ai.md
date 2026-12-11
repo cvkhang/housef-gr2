@@ -6,6 +6,16 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 11/12/2026 · Client: tải trang theo nhu cầu (code splitting)
+
+- **Làm gì:** Các trang trong `client/src/app/router.jsx` được nạp bằng `React.lazy` + `Suspense`; `AppShell` bọc `<Outlet />` trong `Suspense` để sidebar và topbar vẫn hiện khi trang con đang tải. Trang Báo cáo chỉ tải `jspdf` và `html2canvas-pro` khi người dùng bấm xuất PDF (`import()` động).
+- **Vì sao:** Trước đây toàn bộ ứng dụng nằm trong một file JS 1,7 MB, mở trang đăng nhập cũng phải tải thư viện vẽ biểu đồ và xuất PDF. Nay file chính còn khoảng 400 KB; biểu đồ, Kanban, PDF tách thành file riêng.
+- **File chính:** `client/src/app/router.jsx`, `client/src/app/layouts/AppShell.jsx`, `client/src/features/reports/pages/Reports.jsx`.
+- **Nên hiểu:** bundle, code splitting, lazy loading; đánh đổi: lần đầu mở một trang có thêm một request nhỏ.
+- **Kiểm tra:** lint và build client đạt. Chạy thử toàn hệ thống (server + CSDL Postgres có dữ liệu mẫu + bản build client) bằng trình duyệt tự động: đăng nhập, mở Tổng quan, Dự án, chi tiết dự án, form tạo dự án/công việc/người dùng (mở, đóng, mở lại), Công việc, chi tiết công việc, Báo cáo, Nhật ký: không có lỗi JavaScript. Gọi API bằng tài khoản STAFF: xem được công việc, dự án của mình, bị chặn ở `/reports/kpi`.
+
+---
+
 ## 11/12/2026 · Server: log lỗi, kiểm tra biến môi trường, giới hạn đăng nhập, gộp code tải file
 
 - **Làm gì:**

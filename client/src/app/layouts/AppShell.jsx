@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
@@ -18,7 +18,10 @@ export default function AppShell() {
 
         {/* Scrollable Content */}
         <div className="p-12 max-w-[1600px] mx-auto w-full">
-          <Outlet />
+          {/* Giữ sidebar, topbar khi trang con đang tải */}
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>

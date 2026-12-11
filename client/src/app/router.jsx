@@ -1,13 +1,16 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import AppShell from './layouts/AppShell'
-import Dashboard from '../features/dashboard/pages/Dashboard'
-import ActivityLog from '../features/dashboard/pages/ActivityLog'
-import ProjectsList from '../features/projects/pages/ProjectsList'
-import ProjectDetail from '../features/projects/pages/ProjectDetail'
-import Tasks from '../features/tasks/pages/Tasks'
-import TaskDetail from '../features/tasks/pages/TaskDetail'
-import UsersList from '../features/users/pages/UsersList'
-import { Reports } from '../features/reports/pages/Reports'
+
+// Mỗi trang là một file JS riêng, chỉ tải khi người dùng mở trang đó.
+const Dashboard = lazy(() => import('../features/dashboard/pages/Dashboard'))
+const ActivityLog = lazy(() => import('../features/dashboard/pages/ActivityLog'))
+const ProjectsList = lazy(() => import('../features/projects/pages/ProjectsList'))
+const ProjectDetail = lazy(() => import('../features/projects/pages/ProjectDetail'))
+const Tasks = lazy(() => import('../features/tasks/pages/Tasks'))
+const TaskDetail = lazy(() => import('../features/tasks/pages/TaskDetail'))
+const UsersList = lazy(() => import('../features/users/pages/UsersList'))
+const Reports = lazy(() => import('../features/reports/pages/Reports').then((m) => ({ default: m.Reports })))
 import Login from '../features/auth/pages/Login'
 import useAuthStore from '../stores/useAuthStore'
 
@@ -27,7 +30,7 @@ function AppRouter() {
   const backgroundLocation = location.state?.backgroundLocation;
 
   return (
-    <>
+    <Suspense fallback={null}>
       <Routes location={backgroundLocation || location}>
         <Route path="/login" element={<Login />} />
         
@@ -52,7 +55,7 @@ function AppRouter() {
            <Route path="/tasks/:taskId" element={<TaskDetail />} />
         </Routes>
       )}
-    </>
+    </Suspense>
   )
 }
 
