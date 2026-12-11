@@ -82,3 +82,4 @@ Thứ tự làm: 1 → 2 → 3 → 4 → 5. Không thêm tính năng ngoài danh
 - Commit nhỏ theo từng phần, message dạng `feat(contracts): ...`, viết bằng tiếng Anh như các commit cũ.
 - **Commit và PR không được có bất kỳ dòng ghi công nào cho Claude**: không `Co-Authored-By: Claude`, không "Generated with Claude Code", không link session.
 - Không commit file `.env`.
+- Mỗi bước làm xong (đã chạy lint/test) thì commit và push thẳng lên `master`, không cần hỏi lại. Sai thì revert commit sau. Không force push.
