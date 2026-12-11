@@ -21,6 +21,8 @@ const startEmbedded = async () => {
     password: 'postgres',
     port: EMBEDDED_PORT,
     persistent: false,
+    // Windows mặc định tạo cụm với encoding WIN1252, không chứa được tiếng Việt trong migration.
+    initdbFlags: ['--encoding=UTF8', '--locale=C'],
     onLog: () => {},
   })
   if (fs.existsSync(EMBEDDED_DIR)) fs.rmSync(EMBEDDED_DIR, { recursive: true, force: true })
