@@ -51,7 +51,7 @@ const runFile = async (client, file) => {
   } catch (err) {
     // Nếu file có BEGIN mà lỗi giữa chừng thì phải ROLLBACK để kết nối dùng tiếp được.
     await client.query('ROLLBACK').catch(() => {})
-    throw new Error(`${path.basename(file)}: ${err.message}`)
+    throw new Error(`${path.basename(file)}: ${err.message}`, { cause: err })
   }
 }
 

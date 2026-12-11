@@ -1,11 +1,9 @@
 import { Op } from 'sequelize'
-import { Task, Project, User, TaskEvidence, TaskReview, TaskComment, ProjectMember, TaskAttachment } from '../models/index.js'
+import { Task, Project, User, TaskEvidence, TaskReview, TaskComment, TaskAttachment } from '../models/index.js'
 import AppError from '../utils/app-error.js'
 import { getIO } from '../config/socket.js'
 import {
   canManageProject,
-  isProjectMember,
-  getUserProjectIds,
   getUserManagedProjectIds,
 } from '../utils/project-auth.js'
 import { logActivity } from './activity.service.js'
@@ -111,7 +109,8 @@ export const createTask = async (projectId, taskData, user) => {
   return task
 }
 
-export const getTaskDetails = async (id, user) => {
+// TODO: chưa kiểm tra người xem có thuộc dự án của task không (xem ghi chú ĐATN).
+export const getTaskDetails = async (id, _user) => {
   const task = await Task.findByPk(id, {
     include: [
       { model: Project, as: 'project', attributes: ['id', 'name'] },

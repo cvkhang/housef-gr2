@@ -7,7 +7,6 @@ import {
   canManageProject,
   isProjectLead,
   getUserProjectIds,
-  getUserManagedProjectIds,
   MANAGEMENT_ROLES,
   ALL_PROJECT_ROLES,
 } from '../utils/project-auth.js'

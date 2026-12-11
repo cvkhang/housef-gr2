@@ -27,7 +27,7 @@ export const initSocket = (server) => {
       socket.user = payload // { userId, role, department }
 
       next()
-    } catch (error) {
+    } catch {
       next(new Error('Authentication error'))
     }
   })

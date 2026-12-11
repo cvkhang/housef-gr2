@@ -21,7 +21,7 @@ export const uploadMultipleEvidences = async (taskId, files, user) => {
     const fileName = `${uuidv4()}.${fileExt}`
     const filePath = `tasks/${taskId}/${fileName}`
 
-    const { data, error } = await supabase.storage
+    const { error } = await supabase.storage
       .from('evidences')
       .upload(filePath, file.buffer, {
         contentType: file.mimetype,

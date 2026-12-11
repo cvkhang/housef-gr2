@@ -2,7 +2,6 @@ import { v4 as uuidv4 } from 'uuid'
 import { Task, TaskAttachment } from '../models/index.js'
 import { supabase } from '../config/supabase.js'
 import AppError from '../utils/app-error.js'
-import { canManageProject } from '../utils/project-auth.js'
 
 export const uploadMultipleAttachments = async (taskId, files, user) => {
   const task = await Task.findByPk(taskId)
@@ -14,7 +13,7 @@ export const uploadMultipleAttachments = async (taskId, files, user) => {
     const fileName = `${uuidv4()}.${fileExt}`
     const filePath = `attachments/${taskId}/${fileName}`
 
-    const { data, error } = await supabase.storage
+    const { error } = await supabase.storage
       .from('evidences')
       .upload(filePath, file.buffer, {
         contentType: file.mimetype,

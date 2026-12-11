@@ -1,4 +1,4 @@
-import { Project, Task, ProjectMember, sequelize } from '../models/index.js'
+import { Project, Task, ProjectMember } from '../models/index.js'
 import { Op } from 'sequelize'
 import * as reportService from '../services/report.service.js'
 
