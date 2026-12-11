@@ -3,7 +3,6 @@ import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import morgan from 'morgan'
-import { sequelize } from './config/database.js'
 import errorHandler from './middleware/error-handler.js'
 import authRoutes from './routes/auth.routes.js'
 import userRoutes from './routes/user.routes.js'
@@ -15,7 +14,6 @@ import activityRoutes from './routes/activity.routes.js'
 import reportRoutes from './routes/report.routes.js'
 
 const app = express()
-const PORT = process.env.PORT || 3000
 
 app.use(helmet())
 app.get('/api/v1/health', (req, res) => {
@@ -33,7 +31,7 @@ app.use(cors({
   },
   credentials: true,
 }))
-app.use(morgan('dev'))
+if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'))
 app.use(express.json({ limit: '10mb' }))
 app.use(express.urlencoded({ extended: true }))
 
@@ -54,30 +52,5 @@ app.use((req, res) => {
 })
 
 app.use(errorHandler)
-
-import http from 'http'
-import { initSocket } from './config/socket.js'
-
-const server = http.createServer(app)
-
-async function startServer() {
-  try {
-    await sequelize.authenticate()
-    console.log('[DB] Connected to PostgreSQL via Supabase')
-
-    initSocket(server)
-    console.log('[Socket] Initialized Socket.io')
-
-    server.listen(PORT, () => {
-      console.log(`[Server] Running on http://localhost:${PORT}`)
-      console.log(`[Server] Environment: ${process.env.NODE_ENV || 'development'}`)
-    })
-  } catch (error) {
-    console.error('[DB] Connection failed:', error.message)
-    process.exit(1)
-  }
-}
-
-startServer()
 
 export default app

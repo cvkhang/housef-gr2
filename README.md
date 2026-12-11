@@ -22,6 +22,29 @@ npm install
 npm run dev
 ```
 
+### Cơ sở dữ liệu
+
+Schema nằm trong `database/migrations/`, dữ liệu mẫu trong `database/seeds/` (mật khẩu mọi tài khoản mẫu: `password123`). Các lệnh chạy trong `server/`, dùng `DATABASE_URL` trong `server/.env`:
+
+```bash
+npm run db:status              # migration nào đã chạy
+npm run db:migrate             # chạy migration mới
+npm run db:seed                # nạp dữ liệu mẫu vào CSDL trống
+npm run db:reset -- --yes      # xóa sạch, migrate và seed lại
+npm run db:baseline -- 002_add_branch.sql   # CSDL cũ đã có bảng: đánh dấu migration đã chạy
+```
+
+Đặt `PROTECTED_DB_REFS` (ref project Supabase dùng để demo) trong `.env` để chặn seed/reset nhầm vào CSDL đó.
+
+### Kiểm thử
+
+```bash
+cd server
+npm test
+```
+
+Test API dùng Jest + Supertest. Nếu có biến `TEST_DATABASE_URL` thì test chạy trên CSDL đó (bị xóa sạch mỗi lần chạy, không được là Supabase); nếu không, test tự bật một Postgres nhúng trong thư mục tạm.
+
 ### Client
 
 ```bash
