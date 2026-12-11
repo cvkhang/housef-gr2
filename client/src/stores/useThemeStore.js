@@ -1,31 +1,35 @@
 import { create } from 'zustand';
 
+const STORAGE_KEY = 'housef-theme';
+
 const getInitialTheme = () => {
-  const saved = localStorage.getItem('housef-theme');
-  if (saved) return saved;
-  return 'light';
+  const saved = localStorage.getItem(STORAGE_KEY);
+  return saved === 'dark' ? 'dark' : 'light';
+};
+
+const applyTheme = (theme) => {
+  document.documentElement.classList.toggle('dark', theme === 'dark');
 };
 
 const useThemeStore = create((set) => ({
   theme: getInitialTheme(),
 
+  setTheme: (theme) => {
+    localStorage.setItem(STORAGE_KEY, theme);
+    applyTheme(theme);
+    set({ theme });
+  },
+
   toggleTheme: () => set((state) => {
     const next = state.theme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('housef-theme', next);
-
-    document.documentElement.classList.add('theme-transitioning');
-    document.documentElement.classList.toggle('light', next === 'light');
-
-    setTimeout(() => {
-      document.documentElement.classList.remove('theme-transitioning');
-    }, 350);
-
+    localStorage.setItem(STORAGE_KEY, next);
+    applyTheme(next);
     return { theme: next };
   }),
 
   initTheme: () => {
     const theme = getInitialTheme();
-    document.documentElement.classList.toggle('light', theme === 'light');
+    applyTheme(theme);
     return set({ theme });
   },
 }));

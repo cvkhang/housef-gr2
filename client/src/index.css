@@ -1,64 +1,84 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  /* Surface tones */
-  --color-surface-container-lowest: #000000;
-  --color-surface-container-low: #131313;
-  --color-surface-container: #191a1a;
-  --color-surface-container-high: #1f2020;
-  --color-surface-container-highest: #252626;
-  --color-surface: #0e0e0e;
-  --color-surface-dim: #0e0e0e;
-  --color-surface-bright: #2b2c2c;
-  --color-on-surface: #e7e5e5;
-  --color-on-surface-variant: #acabab;
-  
-  /* Primary — Golden Bronze */
-  --color-primary: #c89f59;
-  --color-on-primary: #513d1e;
-  --color-primary-dim: #d2b48c;
-  --color-primary-container: #584324;
-  --color-on-primary-container: #ebcba2;
+/* =========================================================
+   Design tokens — DESIGN.md mục 9
+   ========================================================= */
 
-  /* Error */
-  --color-error: #ee7d77;
-  --color-on-error: #490106;
-  --color-error-container: #7f2927;
-  --color-error-dim: #bb5551;
-  
-  /* Outline */
-  --color-outline-variant: #474848;
-  --color-outline: #757575;
-  
-  /* Semantic Colors — Dark */
-  --color-success: #4ade80;
-  --color-success-dim: #22c55e;
-  --color-warning: #fbbf24;
-  --color-warning-dim: #f59e0b;
-  --color-info: #60a5fa;
-  --color-info-dim: #3b82f6;
-  --color-danger: #f87171;
-  --color-danger-dim: #ef4444;
-  --color-orange: #fb923c;
-  --color-violet: #a78bfa;
-  
-  /* Fonts */
-  --font-manrope: "Manrope", sans-serif;
-  --font-inter: "Inter", sans-serif;
+:root {
+  --bg: #f6f6f3; --surface: #fcfcfa; --subtle: #efefeb;
+  --border: #e2e2dc; --border-strong: #cfcfc7; --border-input: #8e8e85;
+  --text: #1d1d1b; --text-secondary: #57574f; --text-tertiary: #6e6e66;
+  --brand: #4f6b2e; --brand-hover: #435a27; --brand-soft: #eef2e4; --brand-text: #3f5624; --on-brand: #ffffff;
+  --success: #0e7a62; --success-soft: #e3f3ee;
+  --warning: #9a5b00; --warning-soft: #fbf0dc;
+  --danger: #b4281f; --danger-soft: #fbe9e7;
+  --info: #1f5fa6; --info-soft: #e6eef8;
+  --elevation-overlay: 0 1px 2px rgb(29 29 27 / 0.06), 0 8px 24px rgb(29 29 27 / 0.12);
+  color-scheme: light;
 }
 
-.light {
+.dark {
+  --bg: #131312; --surface: #1a1a18; --subtle: #222220;
+  --border: #2f2f2c; --border-strong: #3d3d39; --border-input: #6b6b64;
+  --text: #ecece8; --text-secondary: #a8a8a0; --text-tertiary: #85857d;
+  --brand: #8fac5e; --brand-hover: #9fbb6e; --brand-soft: #25301a; --brand-text: #a9c47a; --on-brand: #131312;
+  --success: #4cc3a1; --success-soft: #14302a;
+  --warning: #e0a44a; --warning-soft: #33271a;
+  --danger: #f0776b; --danger-soft: #3a1d1a;
+  --info: #79aef0; --info-soft: #1a2738;
+  --elevation-overlay: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-input: var(--border-input);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
+  --color-on-brand: var(--on-brand);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --shadow-overlay: var(--elevation-overlay);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}
+
+/* =========================================================
+   Token cũ (GR2) — chỉ giữ cho các trang chưa làm lại.
+   Xóa khi trang cuối cùng đã chuyển sang token mới.
+   Mặc định là bộ sáng cũ, .dark ghi đè bằng bộ tối cũ.
+   Các tên trùng (surface, success, warning, info, danger)
+   đã nhường cho token mới ở trên.
+   ========================================================= */
+
+@theme {
   --color-surface-container-lowest: #ffffff;
   --color-surface-container-low: #f5f3f0;
   --color-surface-container: #efecea;
   --color-surface-container-high: #e9e6e3;
   --color-surface-container-highest: #d1ccc7;
-  --color-surface: #faf8f6;
   --color-surface-dim: #dbd9d6;
   --color-surface-bright: #faf8f6;
   --color-on-surface: #1c1b1a;
   --color-on-surface-variant: #4d4c4b;
-  
+
   --color-primary: #8B6914;
   --color-on-primary: #ffffff;
   --color-primary-dim: #7C5C2B;
@@ -69,53 +89,105 @@
   --color-on-error: #ffffff;
   --color-error-container: #ffdad6;
   --color-error-dim: #93000a;
-  
+
   --color-outline-variant: #c9c5c0;
   --color-outline: #7d7873;
-  
-  /* Semantic Colors — Light */
-  --color-success: #15803d;
+
   --color-success-dim: #166534;
-  --color-warning: #a16207;
   --color-warning-dim: #854d0e;
-  --color-info: #2563eb;
   --color-info-dim: #1d4ed8;
-  --color-danger: #dc2626;
   --color-danger-dim: #b91c1c;
   --color-orange: #c2410c;
   --color-violet: #7c3aed;
+
+  /* Font cũ trỏ sang Be Vietnam Pro để toàn app dùng một font */
+  --font-manrope: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-inter: "Be Vietnam Pro", system-ui, sans-serif;
 }
 
-@layer base {
-  body {
-    @apply bg-surface text-on-surface font-manrope overflow-x-hidden;
-  }
+.dark {
+  --color-surface-container-lowest: #000000;
+  --color-surface-container-low: #131313;
+  --color-surface-container: #191a1a;
+  --color-surface-container-high: #1f2020;
+  --color-surface-container-highest: #252626;
+  --color-surface-dim: #0e0e0e;
+  --color-surface-bright: #2b2c2c;
+  --color-on-surface: #e7e5e5;
+  --color-on-surface-variant: #acabab;
+
+  --color-primary: #c89f59;
+  --color-on-primary: #513d1e;
+  --color-primary-dim: #d2b48c;
+  --color-primary-container: #584324;
+  --color-on-primary-container: #ebcba2;
+
+  --color-error: #ee7d77;
+  --color-on-error: #490106;
+  --color-error-container: #7f2927;
+  --color-error-dim: #bb5551;
+
+  --color-outline-variant: #474848;
+  --color-outline: #757575;
+
+  --color-success-dim: #22c55e;
+  --color-warning-dim: #f59e0b;
+  --color-info-dim: #3b82f6;
+  --color-danger-dim: #ef4444;
+  --color-orange: #fb923c;
+  --color-violet: #a78bfa;
 }
 
+/* Tiện ích chuyển động cũ, còn dùng ở trang GR2. Xóa cùng token cũ. */
 @layer utilities {
-  .bezier-transition {
-    transition: all 0.6s cubic-bezier(0.19, 1, 0.22, 1);
-  }
+  .bezier-transition,
   .cubic-transition {
     transition: all 0.6s cubic-bezier(0.19, 1, 0.22, 1);
   }
 }
 
-/* Theme transition */
-html.theme-transitioning,
-html.theme-transitioning *,
-html.theme-transitioning *::before,
-html.theme-transitioning *::after {
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease !important;
+/* ========================================================= */
+
+@layer base {
+  body {
+    @apply bg-bg text-text font-sans text-sm antialiased overflow-x-hidden;
+  }
+
+  ::selection {
+    background-color: var(--brand-soft);
+    color: var(--text);
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
 }
 
-/* Scrollbar */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Thanh cuộn */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
 ::-webkit-scrollbar {
-  width: 4px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-surface);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-surface-container-highest);
+  background: var(--border-strong);
+  border-radius: 4px;
 }

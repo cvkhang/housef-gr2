@@ -83,7 +83,7 @@ export const Reports = () => {
       }
 
       // Check if light mode is active and set dynamic colors
-      const isLight = document.documentElement.classList.contains('light')
+      const isLight = !document.documentElement.classList.contains('dark')
       const pdfBgColor = isLight ? '#faf8f6' : '#131414'
       const pdfBgRgb = isLight ? [250, 248, 246] : [19, 20, 20]
       const pdfTextRgb = isLight ? [77, 76, 75] : [130, 130, 130]
