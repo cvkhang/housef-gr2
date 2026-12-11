@@ -1,10 +1,10 @@
 // Quản lý CSDL: chạy migration và dữ liệu mẫu từ thư mục database/.
 //
-//   npm run db:status               xem migration nào đã chạy, nào chưa
-//   npm run db:migrate              chạy các migration chưa chạy
-//   npm run db:seed                 nạp dữ liệu mẫu (chỉ khi CSDL chưa có người dùng)
-//   npm run db:reset -- --yes       xóa sạch schema public, migrate rồi seed lại
-//   npm run db:baseline -- <file>   đánh dấu các migration tới <file> là đã chạy
+//   yarn db:status               xem migration nào đã chạy, nào chưa
+//   yarn db:migrate              chạy các migration chưa chạy
+//   yarn db:seed                 nạp dữ liệu mẫu (chỉ khi CSDL chưa có người dùng)
+//   yarn db:reset --yes       xóa sạch schema public, migrate rồi seed lại
+//   yarn db:baseline <file>   đánh dấu các migration tới <file> là đã chạy
 //                                   (dùng cho CSDL cũ đã có sẵn bảng từ GR2)
 //
 // CSDL lấy từ DATABASE_URL trong server/.env. Biến PROTECTED_DB_REFS (danh sách
@@ -120,7 +120,7 @@ const main = async () => {
     throw new Error('DATABASE_URL trỏ vào CSDL demo. Thêm --allow-protected nếu chắc chắn muốn migrate.')
   }
   if (command === 'reset' && !args.includes('--yes')) {
-    throw new Error('reset xóa toàn bộ dữ liệu. Chạy lại với: npm run db:reset -- --yes')
+    throw new Error('reset xóa toàn bộ dữ liệu. Chạy lại với: yarn db:reset --yes')
   }
 
   const client = createClient(url)
@@ -146,7 +146,7 @@ const main = async () => {
         console.log('Đã tạo lại CSDL và nạp dữ liệu mẫu.')
         break
       case 'baseline':
-        if (!args[0]) throw new Error('Cần tên file migration, ví dụ: npm run db:baseline -- 002_add_branch.sql')
+        if (!args[0]) throw new Error('Cần tên file migration, ví dụ: yarn db:baseline 002_add_branch.sql')
         await baseline(client, args[0])
         break
       default:

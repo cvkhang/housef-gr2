@@ -50,10 +50,10 @@ Thứ tự làm: 1 → 2 → 3 → 4 → 5. Không thêm tính năng ngoài danh
 
 ## Lệnh
 
-- Client: `cd client && npm install && npm run dev` (cổng 5173), `npm run build`, `npm run lint`.
-- Server: `cd server && npm install && npm run dev` (cổng 3000, API ở `/api/v1`), `npm run lint`.
-- Test: `cd server && npm test` (Jest + Supertest, test trong `server/tests/`). Dùng `TEST_DATABASE_URL` nếu có (không được là Supabase), nếu không tự bật Postgres nhúng (embedded-postgres). CI: `.github/workflows/ci.yml`.
-- CSDL (trong `server/`): `npm run db:status | db:migrate | db:seed`, `npm run db:reset -- --yes`, `npm run db:baseline -- <file>`. Script: `server/scripts/db.js`; bảng `schema_migrations` ghi migration đã chạy. `PROTECTED_DB_REFS` trong `.env` chặn seed/reset vào CSDL demo.
+- Client: `cd client && yarn install && yarn dev` (cổng 5173), `yarn build`, `yarn lint`. Dùng yarn 1 (classic) cho cả client và server, không dùng npm (lock file là `yarn.lock`).
+- Server: `cd server && yarn install && yarn dev` (cổng 3000, API ở `/api/v1`), `yarn lint`.
+- Test: `cd server && yarn test` (Jest + Supertest, test trong `server/tests/`). Dùng `TEST_DATABASE_URL` nếu có (không được là Supabase), nếu không tự bật Postgres nhúng (embedded-postgres). CI: `.github/workflows/ci.yml`.
+- CSDL (trong `server/`): `yarn db:status | db:migrate | db:seed`, `yarn db:reset --yes`, `yarn db:baseline <file>`. Script: `server/scripts/db.js`; bảng `schema_migrations` ghi migration đã chạy. `PROTECTED_DB_REFS` trong `.env` chặn seed/reset vào CSDL demo.
 - Server khởi động từ `src/server.js`; `src/app.js` chỉ export app Express (để Supertest dùng).
 
 ## Quy ước code (giữ đúng cách GR2 đang làm)
