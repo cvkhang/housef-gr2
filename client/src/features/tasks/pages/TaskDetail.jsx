@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import {
   X, History, Trash2, Pencil, Check, XCircle, Send, Upload,
   Camera, Paperclip, Calendar, User, Flag, MessageSquare,
@@ -127,17 +127,17 @@ export default function TaskDetail() {
     return batches;
   }, [task]);
 
-  useEffect(() => {
-    if (task) {
-      setEditForm({
-        title: task.title,
-        description: task.description || '',
-        dueDate: task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : '',
-        assigneeId: task.assigneeId ?? '',
-        priority: task.priority ?? 'MEDIUM'
-      });
-    }
-  }, [task]);
+  // Nạp dữ liệu task vào form ngay khi bấm "Chỉnh sửa", không đồng bộ bằng useEffect.
+  const startEditing = () => {
+    setEditForm({
+      title: task.title,
+      description: task.description || '',
+      dueDate: task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : '',
+      assigneeId: task.assigneeId ?? '',
+      priority: task.priority ?? 'MEDIUM'
+    });
+    setIsEditing(true);
+  };
 
   const handleSave = () => {
     const updateData = {};
@@ -178,16 +178,7 @@ export default function TaskDetail() {
     }
   };
 
-  const handleCancelEdit = () => {
-    setEditForm({
-      title: task.title,
-      description: task.description || '',
-      dueDate: task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : '',
-      assigneeId: task.assigneeId ?? '',
-      priority: task.priority ?? 'MEDIUM'
-    });
-    setIsEditing(false);
-  };
+  const handleCancelEdit = () => setIsEditing(false);
 
   const handleDelete = () => {
     if (confirm('Bạn có chắc chắn muốn xóa công việc này? Thao tác không thể hoàn tác.')) {
@@ -287,7 +278,7 @@ export default function TaskDetail() {
                 <>
                   {isManager && (
                     <div className="flex items-center bg-surface-container-high rounded-sm p-1">
-                      <button onClick={() => setIsEditing(true)} className="p-2 hover:bg-primary/10 hover:text-primary transition-all rounded text-on-surface-variant" title="Chỉnh sửa">
+                      <button onClick={startEditing} className="p-2 hover:bg-primary/10 hover:text-primary transition-all rounded text-on-surface-variant" title="Chỉnh sửa">
                         <Pencil size={18} />
                       </button>
                       <button onClick={handleDelete} className="p-2 hover:bg-error/10 hover:text-error transition-all rounded text-on-surface-variant" title="Xóa công việc">

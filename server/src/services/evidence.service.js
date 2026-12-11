@@ -1,4 +1,4 @@
-import { v4 as uuidv4 } from 'uuid'
+import { randomUUID } from 'node:crypto'
 import { Task, TaskEvidence } from '../models/index.js'
 import { supabase } from '../config/supabase.js'
 import AppError from '../utils/app-error.js'
@@ -18,7 +18,7 @@ export const uploadMultipleEvidences = async (taskId, files, user) => {
 
   for (const file of files) {
     const fileExt = file.originalname.split('.').pop()
-    const fileName = `${uuidv4()}.${fileExt}`
+    const fileName = `${randomUUID()}.${fileExt}`
     const filePath = `tasks/${taskId}/${fileName}`
 
     const { error } = await supabase.storage
