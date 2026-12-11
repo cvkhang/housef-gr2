@@ -18,6 +18,7 @@ Hệ thống quản lý dự án thiết kế và thi công nội thất. Hỗ t
 
 ```bash
 cd server
+cp .env.example .env   # rồi điền giá trị thật
 yarn install
 yarn dev
 ```

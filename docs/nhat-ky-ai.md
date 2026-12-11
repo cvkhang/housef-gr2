@@ -6,6 +6,23 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 11/12/2026 · Server: log lỗi, kiểm tra biến môi trường, giới hạn đăng nhập, gộp code tải file
+
+- **Làm gì:**
+  - `config/env.js` dừng server ngay khi thiếu `DATABASE_URL` hoặc `JWT_SECRET`, và là nơi duy nhất đọc `CLIENT_URL` (dùng chung cho CORS của API và Socket.IO; trước đây Socket.IO chỉ nhận được một origin). Thêm `server/.env.example` liệt kê mọi biến.
+  - `error-handler.js`: lỗi 5xx luôn được ghi log (trước đây chỉ log khi `NODE_ENV=development`, nên lỗi trên Render bị nuốt mất). Lỗi multer (file quá lớn) và JSON sai cú pháp trả 400 thay vì 500. Lỗi validate trả kèm `details` (trường nào sai).
+  - Giới hạn 20 lần đăng nhập / 15 phút / IP bằng `express-rate-limit`; `trust proxy` để lấy đúng IP người dùng khi chạy sau proxy của Render.
+  - Gộp đoạn tải file lên Supabase bị chép lặp ở `evidence.service.js` và `attachment.service.js` vào `storage.service.js`. Phần mở rộng file lấy theo loại file đã kiểm tra, không theo tên file người dùng gửi.
+  - Socket.IO chỉ nhận token qua `auth`, không qua query string. Giảm giới hạn body JSON từ 10 MB xuống 1 MB (file đi qua multer).
+  - Thêm 3 test trong `server/tests/api/errors.test.js`.
+- **Vì sao:** lỗi không có log thì không sửa được; thiếu giới hạn đăng nhập thì dò mật khẩu được; code chép lặp thì sửa một chỗ quên chỗ kia.
+- **File chính:** `server/src/config/env.js`, `server/src/app.js`, `server/src/middleware/{error-handler,upload}.js`, `server/src/routes/auth.routes.js`, `server/src/services/storage.service.js`, `server/.env.example`.
+- **Nên hiểu:** fail fast khi cấu hình sai; brute-force và rate limiting; vì sao không tin tên file và header do client gửi; nguyên tắc DRY ở mức vừa phải (gộp khi đã lặp thật, không tạo lớp trừu tượng trước).
+- **Chưa làm, cần sinh viên quyết:** tài khoản bị khoá vẫn dùng được token cũ đến khi hết hạn (mặc định 1 ngày), vì middleware không tra CSDL. Lọc dự án theo chi nhánh cho MANAGER/BOD trong `getProjects` không chạy vì token không chứa `branch`.
+- **Kiểm tra:** 15/15 test server đạt, lint đạt.
+
+---
+
 ## 11/12/2026 · Server: chặn gán hàng loạt, kiểm tra quyền theo dự án, bỏ truy vấn N+1
 
 - **Làm gì:**

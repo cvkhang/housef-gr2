@@ -1,12 +1,19 @@
 import multer from 'multer'
 import AppError from '../utils/app-error.js'
 
-const storage = multer.memoryStorage()
+// Loại file được phép tải lên và phần mở rộng lưu trên Storage.
+// Phần mở rộng lấy theo loại file, không lấy theo tên file người dùng gửi.
+export const ALLOWED_FILE_TYPES = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'application/pdf': 'pdf',
+  'application/msword': 'doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+}
 
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
-  
-  if (allowedTypes.includes(file.mimetype)) {
+  if (ALLOWED_FILE_TYPES[file.mimetype]) {
     cb(null, true)
   } else {
     cb(new AppError(400, 'Invalid file type. Only JPG, PNG, WEBP, PDF, DOC, DOCX are allowed.', 'INVALID_FILE_TYPE'), false)
@@ -14,7 +21,7 @@ const fileFilter = (req, file, cb) => {
 }
 
 export const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: {
     fileSize: 10 * 1024 * 1024 // 10MB
   },

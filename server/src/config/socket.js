@@ -1,13 +1,14 @@
 import { Server } from 'socket.io'
 import jwt from 'jsonwebtoken'
 import { ProjectMember } from '../models/index.js'
+import { allowedOrigins } from './env.js'
 
 let io
 
 export const initSocket = (server) => {
   io = new Server(server, {
     cors: {
-      origin: process.env.CLIENT_URL || 'http://localhost:5173',
+      origin: allowedOrigins,
       credentials: true,
     },
   })
@@ -15,7 +16,8 @@ export const initSocket = (server) => {
   // Middleware for Authentication
   io.use(async (socket, next) => {
     try {
-      const token = socket.handshake.auth?.token || socket.handshake.query?.token
+      // Chỉ nhận token qua auth, không qua query string (URL dễ bị ghi vào log).
+      const token = socket.handshake.auth?.token
       if (!token) {
         const err = new Error('Authentication error')
         err.data = { content: 'Please provide a valid token' }
@@ -50,9 +52,6 @@ export const initSocket = (server) => {
     } catch (err) {
       console.error('[Socket] Error fetching projects for user', userId, err)
     }
-
-    socket.on('disconnect', () => {
-    })
   })
 
   return io
