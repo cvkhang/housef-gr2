@@ -37,7 +37,7 @@ jobs:
       - run: yarn lint
       - run: yarn test
 
-  client-build:
+  client:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -50,4 +50,5 @@ jobs:
           cache: yarn
           cache-dependency-path: client/yarn.lock
       - run: yarn install --frozen-lockfile
+      - run: yarn lint
       - run: yarn build

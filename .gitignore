@@ -25,3 +25,7 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
+
+# Chỉ có trên máy sinh viên, không đưa lên GitHub
+docs/datn/
+CLAUDE.local.md

@@ -6,6 +6,21 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 11/12/2026 · Bộ quy tắc cho agent (AGENTS.md), nhật ký AI, chốt lint và CI
+
+- **Làm gì:**
+  - Thêm `AGENTS.md`: một nguồn quy tắc duy nhất cho mọi agent: bối cảnh và phạm vi ĐATN, trạng thái hiện tại, lệnh, kiến trúc, checklist bảo mật và hiệu năng, danh sách lỗi kiểu AI đã gặp trong repo, quy trình và "định nghĩa xong việc", cách ghi nhật ký. `CLAUDE.md` rút gọn còn phần riêng cho Claude Code và nạp `AGENTS.md` bằng dòng `@AGENTS.md`.
+  - Nhật ký này (`docs/nhat-ky-ai.md`) thành bắt buộc: mỗi thay đổi code kèm một mục, commit cùng lúc.
+  - ESLint: thêm `prefer-const`, `no-var`, `eqeqeq` cho cả hai bên; server cấm spread `req.body` (gợi ý dùng `validatedBody`); `yarn lint` dừng cả khi có cảnh báo (`--max-warnings 0`).
+  - CI chạy thêm `yarn lint` cho client.
+  - `.gitignore` chặn `docs/datn/` và `CLAUDE.local.md` để không lỡ đẩy lên GitHub.
+- **Vì sao:** quy tắc chỉ nằm trong `CLAUDE.md` thì agent khác (Codex, Cursor) không đọc; quy tắc chỉ viết bằng chữ thì dễ bị bỏ qua, nên những gì kiểm được bằng máy (lint, CI) thì để máy kiểm.
+- **File chính:** `AGENTS.md`, `CLAUDE.md`, `client/eslint.config.js`, `server/eslint.config.js`, `.github/workflows/ci.yml`, `.gitignore`, `README.md`.
+- **Nên hiểu:** vai trò của linter và CI như "hàng rào" tự động; vì sao giữ một nguồn tài liệu duy nhất (single source of truth).
+- **Kiểm tra:** lint client và server đạt với rule mới (0 lỗi, 0 cảnh báo), thử một file vi phạm `...req.body` thì ESLint báo lỗi đúng; 15/15 test server đạt; build client đạt.
+
+---
+
 ## 11/12/2026 · Client: tải trang theo nhu cầu (code splitting)
 
 - **Làm gì:** Các trang trong `client/src/app/router.jsx` được nạp bằng `React.lazy` + `Suspense`; `AppShell` bọc `<Outlet />` trong `Suspense` để sidebar và topbar vẫn hiện khi trang con đang tải. Trang Báo cáo chỉ tải `jspdf` và `html2canvas-pro` khi người dùng bấm xuất PDF (`import()` động).

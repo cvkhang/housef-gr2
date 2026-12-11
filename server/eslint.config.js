@@ -14,6 +14,14 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      'prefer-const': 'error',
+      'no-var': 'error',
+      eqeqeq: ['error', 'smart'],
+      // Chống gán hàng loạt: không đưa nguyên req.body vào model, dùng validatedBody(req).
+      'no-restricted-syntax': ['error', {
+        selector: "SpreadElement[argument.type='MemberExpression'][argument.object.name='req'][argument.property.name='body']",
+        message: 'Không spread req.body. Dùng validatedBody(req) từ middleware/validate.js.',
+      }],
     },
   },
   {

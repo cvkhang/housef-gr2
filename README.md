@@ -56,6 +56,11 @@ yarn dev
 
 Mặc định client chạy tại `http://localhost:5173`, server tại `http://localhost:3000`.
 
+## Quy tắc code và nhật ký AI
+
+- `AGENTS.md`: quy tắc chung cho mọi AI agent (Claude Code, Codex, Cursor...) và người viết code: kiến trúc, bảo mật, hiệu năng, lỗi cần tránh, định nghĩa xong việc. `CLAUDE.md` nạp lại file này.
+- `docs/nhat-ky-ai.md`: nhật ký mọi thay đổi do AI thực hiện, mới nhất ở trên.
+
 ## Cấu trúc
 
 ```
