@@ -1,47 +1,67 @@
-import React, { useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { CheckCircle, AlertTriangle, Info, X } from 'lucide-react';
+import toast, { Toaster, ToastBar } from 'react-hot-toast';
+import { AlertCircle, X } from 'lucide-react';
 
-export default function Toast({ 
-  message, 
-  type = 'info', 
-  isVisible, 
-  onClose,
-  duration = 3000
-}) {
-  useEffect(() => {
-    if (isVisible && duration > 0) {
-      const timer = setTimeout(() => {
-        onClose();
-      }, duration);
-      return () => clearTimeout(timer);
-    }
-  }, [isVisible, duration, onClose]);
-
-  if (!isVisible) return null;
-
-  const config = {
-    success: { icon: CheckCircle, cls: "border-success/20 bg-success/10 text-success" },
-    error: { icon: AlertTriangle, cls: "border-error/20 bg-error/10 text-error" },
-    info: { icon: Info, cls: "border-outline-variant/30 bg-surface-container-highest text-on-surface" },
-    warning: { icon: AlertTriangle, cls: "border-primary/30 bg-primary/10 text-primary" },
-  };
-
-  const { icon: Icon, cls } = config[type] || config.info;
-
-  return createPortal(
-    <div className="fixed bottom-8 right-8 z-[100] animate-in slide-in-from-bottom-5 fade-in duration-300">
-      <div className={`flex items-center p-4 border shadow-xl ${cls} min-w-[300px]`}>
-        <Icon size={20} className="mr-4 shrink-0" />
-        <p className="text-sm font-bold tracking-wide flex-1 mr-6">{message}</p>
-        <button 
-          onClick={onClose}
-          className="text-current opacity-70 hover:opacity-100 transition-opacity p-1"
+/**
+ * Cấu hình toast chung (DESIGN.md mục 6.8), đặt một lần trong App.jsx.
+ * Gọi bằng react-hot-toast như cũ: toast.success('Đã gửi khách duyệt'), toast.error('…').
+ * - Máy tính: góc dưới bên phải. Điện thoại: phía trên thanh điều hướng dưới đáy.
+ * - Tự tắt sau 4 giây; lỗi thì không tự tắt, có nút đóng.
+ */
+export default function AppToaster() {
+  return (
+    <Toaster
+      position="bottom-right"
+      gutter={8}
+      containerClassName="toast-container"
+      toastOptions={{
+        duration: 4000,
+        error: { duration: Infinity },
+        className: 'toast',
+        style: {
+          background: 'var(--surface)',
+          color: 'var(--text)',
+          border: '1px solid var(--border)',
+          borderRadius: '6px',
+          boxShadow: 'var(--elevation-overlay)',
+          fontSize: '14px',
+          lineHeight: '20px',
+          padding: '8px 12px',
+          maxWidth: '420px',
+        },
+        success: { iconTheme: { primary: 'var(--success)', secondary: 'var(--surface)' } },
+        loading: { iconTheme: { primary: 'var(--brand)', secondary: 'var(--border)' } },
+      }}
+    >
+      {(t) => (
+        <ToastBar
+          toast={t}
+          style={{
+            ...t.style,
+            animation: t.visible ? 'toast-in 200ms ease-out' : 'toast-out 150ms ease-out forwards',
+          }}
         >
-          <X size={16} />
-        </button>
-      </div>
-    </div>,
-    document.getElementById('root') || document.body
+          {({ icon, message }) => (
+            <>
+              {t.type === 'error' ? <ErrorIcon /> : icon}
+              {message}
+              {t.type === 'error' && (
+                <button
+                  type="button"
+                  onClick={() => toast.dismiss(t.id)}
+                  aria-label="Đóng thông báo"
+                  className="-mr-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-text-secondary hover:bg-subtle hover:text-text"
+                >
+                  <X size={16} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              )}
+            </>
+          )}
+        </ToastBar>
+      )}
+    </Toaster>
   );
+}
+
+function ErrorIcon() {
+  return <AlertCircle size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-danger" />;
 }

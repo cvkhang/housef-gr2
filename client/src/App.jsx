@@ -1,29 +1,27 @@
+import { lazy, Suspense } from 'react'
+import { useLocation } from 'react-router-dom'
 import AppRouter from './app/router.jsx'
-import { Toaster } from 'react-hot-toast'
+import AppToaster from './components/ui/Toast.jsx'
 import ServerWakeup from './components/ServerWakeup.jsx'
 
+// Trang xem thử component, chỉ có khi chạy dev (không vào bản build).
+const DevUiPage = import.meta.env.DEV ? lazy(() => import('./features/dev-ui/pages/DevUiPage.jsx')) : null
+
 function App() {
+  const { pathname } = useLocation()
+
+  if (DevUiPage && pathname.startsWith('/dev/ui')) {
+    return (
+      <Suspense fallback={null}>
+        <AppToaster />
+        <DevUiPage />
+      </Suspense>
+    )
+  }
+
   return (
     <ServerWakeup>
-      <Toaster 
-        position="bottom-right" 
-        toastOptions={{
-          style: {
-            background: 'var(--color-surface-container-low)',
-            color: 'var(--color-on-surface)',
-            border: '1px solid var(--color-outline-variant)',
-            borderRadius: '4px',
-            fontSize: '14px',
-            padding: '16px',
-          },
-          error: {
-            iconTheme: {
-              primary: 'var(--color-error)',
-              secondary: 'var(--color-on-error)',
-            },
-          },
-        }} 
-      />
+      <AppToaster />
       <AppRouter />
     </ServerWakeup>
   )

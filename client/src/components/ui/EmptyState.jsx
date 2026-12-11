@@ -1,27 +1,11 @@
-import React from 'react';
-
-export default function EmptyState({ 
-  icon: Icon, 
-  title, 
-  description, 
-  action 
-}) {
+// DESIGN.md mục 6.8: icon 24 px, không đặt trong vòng tròn màu; một tiêu đề, một câu giải thích, một nút.
+export default function EmptyState({ icon: Icon, title, description, action, className = '' }) {
   return (
-    <div className="w-full flex flex-col items-center justify-center p-16 text-center border border-dashed border-outline-variant/20 bg-surface-container-low/50">
-      {Icon && (
-        <div className="w-20 h-20 mb-6 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface-variant">
-          <Icon size={32} strokeWidth={1.5} />
-        </div>
-      )}
-      <h3 className="text-xl font-bold tracking-tight text-on-surface mb-2">{title}</h3>
-      {description && (
-        <p className="text-sm font-medium text-on-surface-variant max-w-sm mb-8">
-          {description}
-        </p>
-      )}
-      {action && (
-        <div>{action}</div>
-      )}
+    <div className={`flex flex-col items-center justify-center gap-2 px-6 py-12 text-center ${className}`}>
+      {Icon && <Icon size={24} strokeWidth={1.75} aria-hidden="true" className="mb-1 text-text-tertiary" />}
+      <p className="text-sm font-medium text-text">{title}</p>
+      {description && <p className="max-w-sm text-sm text-text-secondary">{description}</p>}
+      {action && <div className="mt-3">{action}</div>}
     </div>
   );
 }

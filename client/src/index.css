@@ -191,3 +191,18 @@
   background: var(--border-strong);
   border-radius: 4px;
 }
+
+/* Toast (components/ui/Toast.jsx): trên điện thoại nằm phía trên thanh điều hướng dưới đáy */
+@media (max-width: 767px) {
+  .toast-container {
+    bottom: calc(72px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes toast-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

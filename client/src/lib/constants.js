@@ -125,3 +125,20 @@ export const ENTITY_TYPE_LABELS = {
   EVIDENCE: 'Bằng chứng',
   COMMENT: 'Bình luận',
 }
+
+// Nhóm màu của StatusBadge (DESIGN.md mục 6.4):
+// neutral · info · warning · success · danger
+export const TASK_STATUS_TONES = {
+  TODO: 'neutral',
+  IN_PROGRESS: 'info',
+  PENDING_REVIEW: 'warning',
+  DONE: 'success',
+  CANCELLED: 'neutral',
+}
+
+export const PROJECT_STATUS_TONES = {
+  PLANNING: 'neutral',
+  IN_PROGRESS: 'info',
+  COMPLETED: 'success',
+  CANCELLED: 'neutral',
+}
