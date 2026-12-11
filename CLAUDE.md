@@ -62,7 +62,7 @@ Thứ tự làm: 1 → 2 → 3 → 4 → 5. Không thêm tính năng ngoài danh
 - Lỗi nghiệp vụ ném `new AppError(statusCode, message, code)` từ `utils/app-error.js`.
 - Quyền trong dự án dùng helper ở `utils/project-auth.js` (LEAD, DEPUTY là quản lý; SUPERVISOR, DESIGNER, WORKER là thực thi). Quyền của CUSTOMER thêm vào cùng chỗ này, không rải kiểm tra quyền trong controller.
 - Hằng số trạng thái, vai trò đặt trong `server/src/utils/constants.js` và `client/src/lib/constants.js`.
-- Schema CSDL quản lý bằng file SQL trong `database/migrations/` (đánh số `NNN_ten.sql`), dữ liệu mẫu trong `database/seeds/`. Bảng mới thì viết file migration SQL mới, đồng thời viết model Sequelize tương ứng. Không dùng `sequelize.sync({ alter: true })` trên CSDL thật. Chạy migration trên project Supabase dùng để phát triển, không chạy thẳng lên CSDL đang dùng để demo.
+- Schema CSDL quản lý bằng file SQL trong `database/migrations/` (đánh số `NNN_ten.sql`), dữ liệu mẫu trong `database/seeds/`. Bảng mới thì viết file migration SQL mới, đồng thời viết model Sequelize tương ứng. Không dùng `sequelize.sync({ alter: true })` trên CSDL thật. Dev và demo dùng chung một project Supabase: migrate được, nhưng không chạy db:reset/db:seed khi đã có dữ liệu.
 - Xóa mềm (soft delete) và ghi nhật ký hoạt động như các bảng hiện có. Tiền lưu kiểu DECIMAL, không dùng float.
 - Client tổ chức theo `src/features/<module>/{api,components,hooks,pages}`. Mỗi module mới (contracts, customer-portal, acceptance, materials, warranty) làm theo cấu trúc này.
 - Tên file kebab-case, component PascalCase, hàm và biến camelCase.
