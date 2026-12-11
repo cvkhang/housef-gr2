@@ -38,7 +38,7 @@ Thứ tự làm: 1 → 2 → 3 → 4 → 5. Không thêm tính năng ngoài danh
 ## Trạng thái hiện tại (cập nhật 11/12/2026)
 
 - Đã xong: repo tách từ GR2, tag `gr2-final`, `.gitignore` chặn `.env`.
-- Đã xong (11/12, commit trên máy, chưa push): xóa file trùng ở client; gộp migration/seed vào `database/migrations` + `database/seeds` với `server/scripts/db.js`; dựng Jest + Supertest (6 test đăng nhập), workflow CI.
+- Đã xong (11/12, đã push, CI đạt): xóa file trùng ở client; gộp migration/seed vào `database/migrations` + `database/seeds` với `server/scripts/db.js`; baseline migration 001–003 trên Supabase; dựng Jest + Supertest (6 test đăng nhập); ESLint cho server; workflow CI; chuyển sang yarn.
 - Các quyết định thiết kế đã chốt (mô hình khách hàng C, thanh toán theo thực tế, pdfmake...) ghi ở cuối `docs/datn/quyet-dinh.md`.
 - Việc tiếp theo: lập kế hoạch (plan mode) cho phân hệ 1: bảng, migration SQL, model, API, luồng trạng thái phiếu phát sinh, màn hình. Chờ sinh viên duyệt rồi mới code.
 - Khi xong một mục, cập nhật mục "Trạng thái hiện tại" này.
