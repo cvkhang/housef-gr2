@@ -18,7 +18,7 @@ router.get(
     query('page').optional().isInt({ min: 1 }).toInt(),
     query('limit').optional().isInt({ min: 1, max: 100 }).toInt(),
     query('status').optional({ checkFalsy: true }).isIn(['PLANNING', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']),
-    query('branch').optional({ checkFalsy: true }).isIn(['NORTH', 'CENTRAL', 'SOUTH']),
+    query('branch').optional({ checkFalsy: true }).isIn(['ALL', 'NORTH', 'CENTRAL', 'SOUTH']),
     validate
   ],
   asyncHandler(projectController.getProjects)

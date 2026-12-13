@@ -33,11 +33,11 @@ export const getProjects = async (user, { page = 1, limit = 10, status, search, 
     where.name = { [Op.iLike]: `%${search}%` }
   }
 
-  // Filter theo chi nhánh (từ query param)
-  if (branch && BRANCH_VALUES.includes(branch)) {
+  // Lọc chi nhánh: branch=NORTH|CENTRAL|SOUTH lọc theo chi nhánh đó, branch=ALL không lọc.
+  // Không truyền branch: MANAGER/BOD có chi nhánh mặc định chỉ thấy dự án chi nhánh của mình.
+  if (BRANCH_VALUES.includes(branch)) {
     where.branch = branch
   } else if (!branch) {
-    // Scope theo chi nhánh của user (MANAGER/BOD có branch -> chỉ thấy dự án chi nhánh của họ)
     const isScopedRole = user.role === 'MANAGER' || user.role === 'BOD'
     if (isScopedRole && user.branch) {
       where.branch = user.branch

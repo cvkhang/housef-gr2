@@ -25,6 +25,8 @@ export const login = async (email, password) => {
     userId: user.id,
     role: user.role,
     department: user.department,
+    // Dùng để lọc mặc định danh sách dự án theo chi nhánh cho MANAGER/BOD.
+    branch: user.branch,
   }
 
   const token = jwt.sign(payload, secret, { expiresIn })
@@ -37,6 +39,7 @@ export const login = async (email, password) => {
       email: user.email,
       role: user.role,
       department: user.department,
+      branch: user.branch,
       avatarUrl: user.avatarUrl,
     }
   }
@@ -44,7 +47,7 @@ export const login = async (email, password) => {
 
 export const getUserContext = async (userId) => {
   const user = await User.findByPk(userId, {
-    attributes: ['id', 'fullName', 'email', 'avatarUrl', 'role', 'department', 'status']
+    attributes: ['id', 'fullName', 'email', 'avatarUrl', 'role', 'department', 'branch', 'status']
   })
   
   if (!user) {

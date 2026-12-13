@@ -25,7 +25,7 @@ export const createUser = async ({ password = 'password123', ...attrs } = {}) =>
 
 // Token giống token do /auth/login cấp, để test không phải đăng nhập lại mỗi lần.
 export const tokenFor = (user) =>
-  jwt.sign({ userId: user.id, role: user.role, department: user.department }, process.env.JWT_SECRET)
+  jwt.sign({ userId: user.id, role: user.role, department: user.department, branch: user.branch }, process.env.JWT_SECRET)
 
 export const createProject = (attrs = {}) =>
   Project.create({ name: 'Căn hộ Vinhomes Ocean Park', branch: 'NORTH', status: 'IN_PROGRESS', ...attrs })

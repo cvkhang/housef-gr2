@@ -6,6 +6,16 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 13/12/2026 · Sửa bộ lọc dự án theo chi nhánh cho MANAGER/BOD
+
+- **Làm gì:** Token đăng nhập và thông tin người dùng (`/auth/login`, `/auth/me`) có thêm `branch`. API `GET /projects` nhận `branch=ALL` (không lọc), `branch=NORTH|CENTRAL|SOUTH` (lọc theo chi nhánh đó); không truyền `branch` thì MANAGER/BOD có chi nhánh chỉ thấy dự án chi nhánh của mình. Trang Danh mục dự án: MANAGER/BOD mở ra thấy sẵn chi nhánh của mình trong ô lọc, chọn "Tất cả chi nhánh" để xem hết. Thêm 3 test trong `server/tests/api/project-branch.test.js`.
+- **Vì sao:** code GR2 đã có ý lọc theo chi nhánh, nhưng đọc `user.branch` từ token mà token không chứa trường này, nên bộ lọc không bao giờ chạy. Ô lọc ở client để trống lại ghi "Tất cả chi nhánh", nếu chỉ sửa server thì nhãn sẽ sai, nên client gửi rõ `ALL`.
+- **File chính:** `server/src/services/{auth,project}.service.js`, `server/src/routes/project.routes.js`, `client/src/features/projects/pages/ProjectsList.jsx`.
+- **Nên hiểu:** payload JWT là dữ liệu chụp lúc đăng nhập: đổi chi nhánh của một người thì họ phải đăng nhập lại mới có hiệu lực. Bộ lọc này là *mặc định hiển thị*, không phải phân quyền: BOD vẫn được chọn xem chi nhánh khác.
+- **Kiểm tra:** 18/18 test server đạt, lint server và client đạt, build client đạt.
+
+---
+
 ## 11/12/2026 · Bộ quy tắc cho agent (AGENTS.md), nhật ký AI, chốt lint và CI
 
 - **Làm gì:**

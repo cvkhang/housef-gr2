@@ -8,6 +8,7 @@ import Badge from '../../../components/ui/Badge';
 import BranchBadge from '../../../components/ui/BranchBadge';
 import Card from '../../../components/ui/Card';
 import ProjectForm from '../components/ProjectForm';
+import useAuthStore from '../../../stores/useAuthStore';
 import ReportTableSortHeader from '../../reports/components/report-table-sort-header';
 import { PROJECT_ROLE_LABELS, PROJECT_STATUS_LABELS } from '../../../lib/constants';
 
@@ -65,7 +66,10 @@ export default function ProjectsList() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState('');
-  const [branchFilter, setBranchFilter] = useState('');
+  const user = useAuthStore((state) => state.user);
+  // MANAGER/BOD mặc định xem chi nhánh của mình; "Tất cả chi nhánh" gửi ALL để bỏ lọc.
+  const isBranchScoped = ['MANAGER', 'BOD'].includes(user?.role) && !!user?.branch;
+  const [branchFilter, setBranchFilter] = useState(isBranchScoped ? user.branch : 'ALL');
   const [sortState, setSortState] = useState({ key: 'name', direction: 'asc' });
 
   const { data, isLoading } = useQuery({
@@ -148,7 +152,7 @@ export default function ProjectsList() {
               onChange={(e) => { setBranchFilter(e.target.value); setPage(1); }}
               className="appearance-none bg-surface-container-high text-on-surface text-xs font-bold uppercase tracking-widest px-6 py-4 pr-12 border border-transparent hover:border-outline-variant/20 focus:ring-0 cursor-pointer outline-none transition-colors"
             >
-              <option value="">Tất cả chi nhánh</option>
+              <option value="ALL">Tất cả chi nhánh</option>
               <option value="NORTH">Miền Bắc</option>
               <option value="CENTRAL">Miền Trung</option>
               <option value="SOUTH">Miền Nam</option>
