@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchUsers, createUser, updateUser, deleteUser } from '../api/userApi';
 import toast from 'react-hot-toast';
 
@@ -6,7 +6,7 @@ export const useUsers = (filters = {}) => {
   return useQuery({
     queryKey: ['users', filters],
     queryFn: () => fetchUsers(filters),
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
   });
 };
 
