@@ -1,4 +1,5 @@
 import Card from '@/components/ui/Card'
+import Skeleton from '@/components/ui/Skeleton'
 import ChartTooltipContent from '@/components/ui/chart-tooltip-content'
 import {
   CHART_THEME,
@@ -12,22 +13,17 @@ import {
   Tooltip as RechartsTooltip, ResponsiveContainer, ReferenceLine
 } from 'recharts'
 
-
 export const BurndownChart = ({ burndownData, isLoading = false }) => {
   if (isLoading) {
     return (
-      <Card className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
-      </Card>
+      <Skeleton className="h-64" />
     )
   }
 
   if (!burndownData || !burndownData.data || burndownData.data.length === 0) {
     return (
       <Card className="flex flex-col items-center justify-center gap-3 h-64">
-        <span className="text-text-secondary text-xs font-semibold">
-          Không đủ dữ liệu burndown
-        </span>
+        <span className="text-sm text-text-secondary">Chưa đủ dữ liệu để vẽ biểu đồ burndown.</span>
         <span className="text-text-secondary text-xs opacity-50">
           Cần có ngày bắt đầu và kết thúc dự án
         </span>

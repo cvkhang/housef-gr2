@@ -15,7 +15,7 @@ import {
 } from 'recharts'
 
 const BUDGET_LEGEND_PAYLOAD = [
-  { value: 'Ngân sách ban đầu', type: 'square', color: '#7D7873' },
+  { value: 'Ngân sách ban đầu', type: 'square', color: CHART_THEME.neutral },
   { value: 'Chi phí trong ngân sách', type: 'square', color: CHART_THEME.primary },
   { value: 'Chi phí vượt ngân sách', type: 'square', color: CHART_THEME.danger },
 ]
@@ -112,7 +112,7 @@ export const BudgetWaterfallChart = ({ data = [] }) => {
               })}
             />
             <Legend {...getChartLegendProps({ payload: BUDGET_LEGEND_PAYLOAD })} />
-            <Bar dataKey="budget" name="Ngân sách ban đầu" fill="#7D7873" />
+            <Bar dataKey="budget" name="Ngân sách ban đầu" fill={CHART_THEME.neutral} />
             <Bar dataKey="actualCost" name="Chi phí sau thi công" fill={CHART_THEME.primary}>
               {chartData.map((entry) => (
                 <Cell

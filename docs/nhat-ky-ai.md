@@ -6,6 +6,22 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 13/12/2026 · Chuyển toàn bộ màn hình sang nền giao diện mới, gỡ token cũ
+
+- **Làm gì:**
+  - Tổng quan: một dải số liệu (dự án đang chạy, việc chờ duyệt, quá hạn, đã xong), bảng dự án đang chạy, hoạt động gần đây; câu hoạt động không còn tô màu hay viết hoa.
+  - Dự án: danh sách dùng `Table` chung, bộ lọc, trang và sắp xếp lưu trên URL; form tạo/sửa dự án, thành viên dự án chuyển sang `Drawer` (panel trượt từ phải). Chi tiết dự án: phần thông tin dạng lưới, tab Công việc/Tiến độ lưu trên URL, nút sửa/xoá chỉ hiện cho ADMIN/MANAGER (khớp quyền ở server).
+  - Công việc: chi tiết công việc, gửi minh chứng (có nút chụp ảnh trên điện thoại), duyệt và chấm điểm đều là `Drawer`; kanban dùng thẻ mới.
+  - Người dùng, Nhật ký hoạt động, Báo cáo quản trị: dùng `PageHeader`, `Select`, `Table`, `Pagination`, `ConfirmDialog` chung; bảng KPI nhân viên và bảng tài chính dự án chuyển sang `Table`; gọi API báo cáo gom vào `features/reports/api/reportApi.js`; phần xuất PDF tách ra `utils/export-report-pdf.js`, màu PDF lấy theo token đang dùng.
+  - Thêm component `PageHeader`, `ProgressBar`, `Pagination`; xoá component không còn dùng (`Modal`, `StatCard`, `TaskCard`, `FileUpload`, `KpiBarChart`, `ScoreDisplay`, các dòng bảng báo cáo riêng). Gỡ toàn bộ token màu, font và hiệu ứng cũ của GR2 khỏi `index.css`.
+- **Vì sao:** sinh viên muốn làm lại toàn bộ frontend theo `DESIGN.md` trước khi làm phân hệ mới, để phân hệ mới chỉ cần ghép component có sẵn.
+- **File chính:** `client/src/components/ui/`, `client/src/features/{dashboard,projects,tasks,users,reports}/`, `client/src/index.css`, `client/src/app/router.jsx`.
+- **Nên hiểu:** trạng thái lọc, trang, tab lưu trên URL (`useSearchParamState`) nên tải lại trang hay gửi link vẫn giữ nguyên chỗ đang xem. Drawer giữ ngữ cảnh danh sách phía sau, chỉ dùng hộp xác nhận cho thao tác không hoàn tác được (xoá). Mọi màu lấy từ token CSS nên giao diện tối tự đổi theo, kể cả biểu đồ.
+- **Chưa làm, cần sinh viên quyết:** (1) `html2canvas-pro` khai báo cần Node ≥ 24, máy dev và CI đang dùng Node 22 nên phải cài với `--ignore-engines`; nếu CI báo lỗi lúc cài thì nâng Node trong CI hoặc khoá phiên bản cũ hơn. (2) Form tạo công việc tải tệp đính kèm vào mục minh chứng (giữ như GR2), nên tách thành tệp đính kèm thật. (3) Sắp xếp ở danh sách dự án, người dùng chỉ sắp trong trang hiện tại vì API chưa hỗ trợ sắp xếp. (4) Biểu đồ Gantt không tự cuộn tới hôm nay khi dữ liệu mẫu nằm xa ngày hiện tại.
+- **Kiểm tra:** `yarn lint` (0 lỗi, 0 cảnh báo) và `yarn build` ở client đạt sau mỗi commit; chụp màn hình bằng Playwright ở 1440 px và 375 px, sáng và tối, đo không còn tràn ngang trên điện thoại; thử xuất Excel và PDF ở tab KPI và Tài chính đều tải được tệp.
+
+---
+
 ## 13/12/2026 · Khung giao diện mới: sidebar, thanh trên, điều hướng trên điện thoại
 
 - **Làm gì:** Làm lại khung ứng dụng theo `DESIGN.md` mục 5: sidebar 240 px thu gọn còn 64 px (nhớ lựa chọn trong `localStorage`, máy tính bảng mặc định thu gọn), menu chia nhóm (Báo cáo, Quản trị); thanh trên 56 px có đường dẫn trang, ô tìm dự án theo tên (chuyển sang `/projects?search=`), thông báo và menu tài khoản (đổi sáng/tối, đăng xuất). Dưới 768 px ẩn sidebar, thêm thanh dưới đáy 4 mục: Việc của tôi, Dự án, Thông báo, Tài khoản. Thêm trang `/notifications` và `/account` (trang Tài khoản trên điện thoại liệt kê các mục còn lại để không mất chức năng). Bỏ trang "Cài đặt" đang để trống. Làm lại trang đăng nhập, màn hình chờ máy chủ, `Avatar` (chữ cái đầu, không gọi dịch vụ ảnh bên ngoài), thêm `Popover` cho menu xổ. Đưa `DESIGN.md` lên repo.

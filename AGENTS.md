@@ -34,6 +34,7 @@ Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 1
 
 - Đã xong: tách repo từ GR2; gộp migration/seed vào `database/` với `server/scripts/db.js`; Jest + Supertest (18 test); ESLint client và server; CI; chuyển sang yarn; token và component UI mới theo DESIGN.md (trang xem thử `/dev/ui` khi chạy dev).
 - Đã xong (11/12): dọn tech debt và lỗ hổng, xem `docs/nhat-ky-ai.md`.
+- Đã xong (13/12): làm lại toàn bộ frontend theo `DESIGN.md` (khung sidebar/thanh trên/điều hướng điện thoại, mọi trang GR2 dùng component chung, form và chi tiết dạng Drawer, gỡ token cũ). Trang mới chỉ ghép từ `client/src/components/ui`.
 - Việc tiếp theo: lập kế hoạch cho phân hệ 1 (bảng, migration SQL, model, API, luồng trạng thái phiếu phát sinh, màn hình). Chờ sinh viên duyệt rồi mới code.
 - Đã chốt giữ nguyên (13/12): tài khoản bị khoá vẫn dùng được token cũ đến khi hết hạn (mặc định 1 ngày).
 - Khi xong một mục, cập nhật mục này.
