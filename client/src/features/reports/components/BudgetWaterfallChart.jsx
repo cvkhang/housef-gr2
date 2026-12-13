@@ -26,10 +26,10 @@ export const BudgetWaterfallChart = ({ data = [] }) => {
   if (projectsWithBudget.length === 0) {
     return (
       <Card className="flex flex-col items-center justify-center gap-3 min-h-[200px]">
-        <span className="text-on-surface-variant text-[10px] uppercase font-bold tracking-widest">
+        <span className="text-text-secondary text-xs font-semibold">
           Chưa có dự án nào có ngân sách
         </span>
-        <span className="text-on-surface-variant text-[10px] opacity-50">
+        <span className="text-text-secondary text-xs opacity-50">
           Cập nhật ngân sách dự án để xem so sánh kế hoạch và thực tế
         </span>
       </Card>
@@ -60,18 +60,18 @@ export const BudgetWaterfallChart = ({ data = [] }) => {
     <Card className="flex flex-col gap-8">
       <div className="flex items-end justify-between">
         <div>
-          <h3 className="text-[0.6875rem] uppercase tracking-[0.2em] font-black text-on-surface mb-1">
-            Ngân Sách: Kế Hoạch và Thực Tế
+          <h3 className="text-lg font-semibold text-text">
+            Ngân sách: kế hoạch và thực tế
           </h3>
-          <p className="text-[10px] text-on-surface-variant uppercase tracking-widest">
+          <p className="text-xs text-text-secondary">
             So sánh ngân sách ban đầu và chi phí sau thi công — {projectsWithBudget.length} dự án
           </p>
         </div>
         <div className="text-right">
-          <span className={`text-xl font-light tracking-tighter ${netVarianceMeta.textClass}`}>
+          <span className={`text-xl font-normal ${netVarianceMeta.textClass}`}>
             {netVariance >= 0 ? '+' : '-'}{formatCompactVND(Math.abs(netVariance))}
           </span>
-          <p className="text-[9px] uppercase tracking-widest font-bold text-on-surface-variant mt-1">
+          <p className="text-xs font-semibold text-text-secondary mt-1">
             {netVarianceMeta.label} ròng
           </p>
         </div>

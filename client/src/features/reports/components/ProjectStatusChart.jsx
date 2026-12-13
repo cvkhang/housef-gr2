@@ -13,7 +13,7 @@ export const ProjectStatusChart = ({ data = [] }) => {
   if (!data || data.length === 0) {
     return (
       <Card className="flex items-center justify-center min-h-[140px]">
-        <div className="text-on-surface-variant text-[10px] uppercase font-bold tracking-widest">
+        <div className="text-text-secondary text-xs font-semibold">
           Không có dữ liệu dự án
         </div>
       </Card>
@@ -30,18 +30,18 @@ export const ProjectStatusChart = ({ data = [] }) => {
     <Card className="flex flex-col gap-6">
       <div className="flex items-end justify-between">
         <div>
-          <h3 className="text-[0.6875rem] uppercase tracking-[0.2em] font-black text-on-surface mb-1">
-            Tổng Quan Dự Án
+          <h3 className="text-lg font-semibold text-text">
+            Tổng quan dự án
           </h3>
-          <p className="text-[10px] text-on-surface-variant uppercase tracking-widest">
+          <p className="text-xs text-text-secondary">
             Phân bố trạng thái — {total} dự án
           </p>
         </div>
-        <span className="text-3xl font-light tracking-tighter text-on-surface">{total}</span>
+        <span className="text-2xl font-normal text-text">{total}</span>
       </div>
 
       {/* Stacked horizontal bar */}
-      <div className="h-3 w-full flex overflow-hidden bg-surface-container-highest">
+      <div className="h-3 w-full flex overflow-hidden bg-subtle">
         {statusOrder.map(status => {
           const count = statusMap[status] || 0
           const pct = total > 0 ? (count / total) * 100 : 0
@@ -49,7 +49,7 @@ export const ProjectStatusChart = ({ data = [] }) => {
           return (
             <div
               key={status}
-              className="h-full transition-all duration-700"
+              className="h-full transition-all"
               style={{
                 width: `${pct}%`,
                 backgroundColor: STATUS_COLORS[status] || CHART_THEME.neutral,
@@ -71,11 +71,11 @@ export const ProjectStatusChart = ({ data = [] }) => {
                 className="w-2 h-2 shrink-0"
                 style={{ backgroundColor: STATUS_COLORS[status] || CHART_THEME.neutral }}
               />
-              <span className="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant">
+              <span className="text-xs font-semibold text-text-secondary">
                 {PROJECT_STATUS_LABELS[status] || status}
               </span>
-              <span className="text-xs font-bold text-on-surface tabular-nums">{count}</span>
-              <span className="text-[10px] text-on-surface-variant tabular-nums">({pct}%)</span>
+              <span className="text-xs font-semibold text-text tabular-nums">{count}</span>
+              <span className="text-xs text-text-secondary tabular-nums">({pct}%)</span>
             </div>
           )
         })}

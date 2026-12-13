@@ -17,7 +17,7 @@ export const BurndownChart = ({ burndownData, isLoading = false }) => {
   if (isLoading) {
     return (
       <Card className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
       </Card>
     )
   }
@@ -25,10 +25,10 @@ export const BurndownChart = ({ burndownData, isLoading = false }) => {
   if (!burndownData || !burndownData.data || burndownData.data.length === 0) {
     return (
       <Card className="flex flex-col items-center justify-center gap-3 h-64">
-        <span className="text-on-surface-variant text-[10px] uppercase font-bold tracking-widest">
+        <span className="text-text-secondary text-xs font-semibold">
           Không đủ dữ liệu burndown
         </span>
-        <span className="text-on-surface-variant text-[10px] opacity-50">
+        <span className="text-text-secondary text-xs opacity-50">
           Cần có ngày bắt đầu và kết thúc dự án
         </span>
       </Card>
@@ -53,21 +53,21 @@ export const BurndownChart = ({ burndownData, isLoading = false }) => {
     <Card className="flex flex-col gap-6">
       <div className="flex items-end justify-between">
         <div>
-          <h3 className="text-[0.6875rem] uppercase tracking-[0.2em] font-black text-on-surface mb-1">
-            Burndown Chart
+          <h3 className="text-lg font-semibold text-text">
+            Biểu đồ burndown
           </h3>
-          <p className="text-[10px] text-on-surface-variant uppercase tracking-widest">
+          <p className="text-xs text-text-secondary">
             Lý tưởng và thực tế — {totalTasks} công việc
           </p>
         </div>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <div className="w-4 h-0 border-t-2 border-dashed" style={{ borderColor: CHART_THEME.axis }} />
-            <span className="text-[9px] uppercase tracking-widest font-bold text-on-surface-variant">Lý tưởng</span>
+            <span className="text-xs font-semibold text-text-secondary">Lý tưởng</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-0.5 bg-primary" />
-            <span className="text-[9px] uppercase tracking-widest font-bold text-on-surface-variant">Thực tế</span>
+            <div className="w-4 h-0.5 bg-brand" />
+            <span className="text-xs font-semibold text-text-secondary">Thực tế</span>
           </div>
         </div>
       </div>

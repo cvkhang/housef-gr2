@@ -21,7 +21,7 @@ const ACTION_DOT_CONFIG = {
   UPDATE:        { Icon: Edit3,         color: 'text-info',    ring: 'bg-info/15 ring-info/30' },
   DELETE:        { Icon: Trash2,        color: 'text-danger',     ring: 'bg-danger/15 ring-danger/30' },
   STATUS_CHANGE: { Icon: RefreshCw,     color: 'text-warning',   ring: 'bg-warning/15 ring-warning/30' },
-  UPLOAD:        { Icon: Upload,        color: 'text-primary',     ring: 'bg-primary/15 ring-primary/30' },
+  UPLOAD:        { Icon: Upload,        color: 'text-brand-text',     ring: 'bg-brand-soft ring-brand' },
   REVIEW:        { Icon: CheckCircle,   color: 'text-violet',  ring: 'bg-violet/15 ring-violet/30' },
   COMMENT:       { Icon: MessageSquare, color: 'text-info',     ring: 'bg-info/15 ring-info/30' },
 };
@@ -82,20 +82,20 @@ export default function ActivityLog() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h2 className="text-4xl font-extrabold tracking-tighter text-on-surface mb-1">Nhật ký Hoạt động</h2>
-          <p className="text-on-surface-variant text-sm">
-            Toàn bộ thao tác trong hệ thống — <span className="text-primary font-bold">{total}</span> bản ghi.
+          <h2 className="text-2xl font-semibold text-text mb-1">Nhật ký Hoạt động</h2>
+          <p className="text-text-secondary text-sm">
+            Toàn bộ thao tác trong hệ thống — <span className="text-brand-text font-semibold">{total}</span> bản ghi.
           </p>
         </div>
         {/* Filter */}
-        <div className="flex items-center gap-2 text-on-surface-variant">
+        <div className="flex items-center gap-2 text-text-secondary">
           <Filter size={14} />
-          <span className="text-[10px] font-bold uppercase tracking-widest">Lọc theo:</span>
+          <span className="text-xs font-semibold">Lọc theo:</span>
           <div className="relative">
             <select
               value={entityTypeFilter}
               onChange={e => { setEntityTypeFilter(e.target.value); setPage(1); }}
-              className="appearance-none bg-surface-container-high text-on-surface text-xs font-bold uppercase tracking-widest pl-3 pr-8 py-2.5 border border-transparent hover:border-outline-variant/20 outline-none cursor-pointer transition-colors rounded-sm"
+              className="appearance-none bg-subtle text-text text-xs font-semibold pl-3 pr-8 py-2.5 border border-transparent hover:border-border outline-none cursor-pointer transition-colors rounded-sm"
             >
               <option value="">Tất cả</option>
               {Object.entries(ENTITY_TYPE_LABELS).map(([v, l]) => (
@@ -112,13 +112,13 @@ export default function ActivityLog() {
         <div className="space-y-8">
           {Array(3).fill(0).map((_, i) => (
             <div key={i} className="space-y-4">
-              <div className="h-4 w-24 bg-surface-container-high animate-pulse rounded" />
+              <div className="h-4 w-24 bg-subtle animate-pulse rounded" />
               {Array(3).fill(0).map((_, j) => (
                 <div key={j} className="flex gap-4">
-                  <div className="w-8 h-8 rounded-full bg-surface-container-high animate-pulse shrink-0" />
+                  <div className="w-8 h-8 rounded-full bg-subtle animate-pulse shrink-0" />
                   <div className="flex-1 space-y-2 pt-1">
-                    <div className="h-4 bg-surface-container-high animate-pulse rounded w-3/4" />
-                    <div className="h-3 bg-surface-container-high animate-pulse rounded w-1/3" />
+                    <div className="h-4 bg-subtle animate-pulse rounded w-3/4" />
+                    <div className="h-3 bg-subtle animate-pulse rounded w-1/3" />
                   </div>
                 </div>
               ))}
@@ -126,10 +126,10 @@ export default function ActivityLog() {
           ))}
         </div>
       ) : activities.length === 0 ? (
-        <div className="py-24 flex flex-col items-center gap-4 text-on-surface-variant">
+        <div className="py-24 flex flex-col items-center gap-4 text-text-secondary">
           <Activity size={40} className="opacity-20" />
           <p className="font-medium">Không có hoạt động nào.</p>
-          <p className="text-sm text-on-surface-variant/60">Thử thay đổi bộ lọc.</p>
+          <p className="text-sm text-text-secondary">Thử thay đổi bộ lọc.</p>
         </div>
       ) : (
         <div className="space-y-10">
@@ -137,22 +137,22 @@ export default function ActivityLog() {
             <div key={gIdx} className="space-y-0">
               {/* Day header */}
               <div className="flex items-center gap-4 mb-6">
-                <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-[0.2em] whitespace-nowrap">
+                <span className="text-xs font-semibold text-text-secondary whitespace-nowrap">
                   {group.label}
                 </span>
-                <div className="flex-1 h-px bg-outline-variant/10" />
+                <div className="flex-1 h-px bg-border" />
               </div>
 
               {/* Items */}
               <div className="relative ml-4">
                 {/* Vertical line */}
-                <div className="absolute left-3.5 top-0 bottom-0 w-px bg-outline-variant/15" />
+                <div className="absolute left-3.5 top-0 bottom-0 w-px bg-border" />
 
                 <div className="space-y-1">
                   {group.items.map((activity) => {
                     const cfg = ACTION_DOT_CONFIG[activity.action] || {
                       Icon: Activity,
-                      color: 'text-on-surface-variant', ring: 'bg-surface-container ring-outline-variant/20',
+                      color: 'text-text-secondary', ring: 'bg-subtle ring-border',
                     };
                     const { Icon } = cfg;
                     const isClickable = !!ENTITY_ROUTES[activity.entityType];
@@ -168,15 +168,15 @@ export default function ActivityLog() {
                         <div
                           onClick={() => isClickable && handleEntityClick(activity)}
                           className={`flex-1 flex items-start justify-between py-3 px-4 mb-1 rounded-sm border border-transparent transition-all duration-150
-                            ${isClickable
-                              ? 'hover:bg-surface-container hover:border-outline-variant/10 cursor-pointer'
-                              : ''
-                            }`}
+ ${isClickable
+ ? 'hover:bg-subtle hover:border-border cursor-pointer'
+ : ''
+ }`}
                         >
                           <div className="space-y-1.5 min-w-0">
                             {/* User + action sentence */}
-                            <p className="text-sm text-on-surface-variant leading-relaxed">
-                              <span className="font-bold text-on-surface mr-1.5">
+                            <p className="text-sm text-text-secondary leading-relaxed">
+                              <span className="font-semibold text-text mr-1.5">
                                 {activity.user?.fullName || 'Hệ thống'}
                               </span>
                               {buildActivitySentence(activity)}
@@ -184,15 +184,15 @@ export default function ActivityLog() {
 
                             {/* Meta tags */}
                             <div className="flex items-center flex-wrap gap-2">
-                              <span className={`text-[10px] font-bold uppercase tracking-wider ${cfg.color}`}>
+                              <span className={`text-xs font-semibold ${cfg.color}`}>
                                 {ACTIVITY_ACTION_LABELS[activity.action] || activity.action}
                               </span>
-                              <span className="text-[10px] text-on-surface-variant/40 font-mono">
+                              <span className="text-xs text-text-secondary">
                                 {ENTITY_TYPE_LABELS[activity.entityType] || activity.entityType}
                                 {activity.entityId ? ` #${activity.entityId}` : ''}
                               </span>
                               {isClickable && (
-                                <span className="text-[10px] text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                                <span className="text-xs text-brand-text opacity-0 group-hover:opacity-100 transition-opacity">
                                   → Mở
                                 </span>
                               )}
@@ -200,7 +200,7 @@ export default function ActivityLog() {
                           </div>
 
                           {/* Timestamp */}
-                          <span className="text-[10px] font-mono text-on-surface-variant/40 shrink-0 ml-4 mt-0.5 whitespace-nowrap">
+                          <span className="text-xs text-text-secondary shrink-0 ml-4 mt-0.5 whitespace-nowrap">
                             {formatTime(activity.createdAt)}
                           </span>
                         </div>
@@ -216,25 +216,25 @@ export default function ActivityLog() {
 
       {/* Pagination */}
       {!isLoading && totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4 border-t border-outline-variant/10">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+        <div className="flex items-center justify-between pt-4 border-t border-border">
+          <p className="text-xs font-semibold text-text-secondary">
             Trang {page} / {totalPages}
           </p>
           <div className="flex items-center gap-2">
             <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-              className="w-9 h-9 border border-outline-variant/10 flex items-center justify-center text-on-surface-variant hover:border-primary hover:text-primary transition-all disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed">
+              className="w-9 h-9 border border-border flex items-center justify-center text-text-secondary hover:border-brand hover:text-brand-text transition-all disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed">
               <ChevronLeft size={15} />
             </button>
             {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => i + 1).map(p => (
               <button key={p} onClick={() => setPage(p)}
-                className={`w-9 h-9 border flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${
-                  p === page ? 'bg-primary/10 text-primary border-primary/20' : 'border-outline-variant/10 text-on-surface-variant hover:border-primary hover:text-primary'
-                }`}>
+                className={`w-9 h-9 border flex items-center justify-center text-xs font-semibold transition-all cursor-pointer ${
+ p === page ? 'bg-brand-soft text-brand-text border-brand' : 'border-border text-text-secondary hover:border-brand hover:text-brand-text'
+ }`}>
                 {p}
               </button>
             ))}
             <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-              className="w-9 h-9 border border-outline-variant/10 flex items-center justify-center text-on-surface-variant hover:border-primary hover:text-primary transition-all disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed">
+              className="w-9 h-9 border border-border flex items-center justify-center text-text-secondary hover:border-brand hover:text-brand-text transition-all disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed">
               <ChevronRight size={15} />
             </button>
           </div>

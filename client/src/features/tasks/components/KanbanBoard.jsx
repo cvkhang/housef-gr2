@@ -19,73 +19,72 @@ import { useDroppable } from '@dnd-kit/core';
 import TaskReviewModal from './TaskReviewModal';
 import EvidenceUploadModal from './EvidenceUploadModal';
 import useAuthStore from '../../../stores/useAuthStore';
+import toast from 'react-hot-toast';
+import { Plus } from 'lucide-react';
+import Button from '../../../components/ui/Button';
+import { TASK_STATUS_LABELS } from '../../../lib/constants';
 
-// Internal Column Component
-function KanbanColumn({ title, statusKey, colorClass, tasks, isLoading, onUploadClick, onAddCardClick, onAddCardInline, activeProjectId }) {
+const COLUMNS = ['TODO', 'IN_PROGRESS', 'PENDING_REVIEW', 'DONE'];
+
+function KanbanColumn({ statusKey, tasks, isLoading, onUploadClick, onAddCardClick, onAddCardInline, activeProjectId }) {
   const [isAdding, setIsAdding] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
-  
+
   const { setNodeRef } = useDroppable({
     id: statusKey,
-    data: {
-      type: 'Column',
-      columnId: statusKey,
-    }
+    data: { type: 'Column', columnId: statusKey },
   });
-
-  const taskIds = tasks.map(t => t.id);
 
   const handleAddSubmit = () => {
     if (!newTaskTitle.trim()) {
       setIsAdding(false);
       return;
     }
-    
-    if (activeProjectId) {
-      // Direct inline create
-      onAddCardInline(newTaskTitle, statusKey);
-      setNewTaskTitle('');
-      setIsAdding(false);
-    } else {
-      // Global board needs project selection, so open full modal
-      // We pass title maybe? Let's just open modal.
-      alert('Vui lòng chọn một Dự án ở Bộ lọc phía trên để thêm thẻ nhanh.');
+    if (!activeProjectId) {
+      // Bảng chung nhiều dự án: chưa biết thêm vào dự án nào.
+      toast.error('Chọn một dự án ở bộ lọc phía trên để thêm nhanh công việc.');
+      return;
     }
+    onAddCardInline(newTaskTitle, statusKey);
+    setNewTaskTitle('');
+    setIsAdding(false);
   };
 
+  const canAdd = onAddCardInline || onAddCardClick;
+
   return (
-    <div className="w-[320px] flex flex-col h-full max-h-full bg-surface-container-high/80 rounded-xl shrink-0 overflow-hidden outline outline-1 outline-outline-variant/10 shadow-sm">
-      <div className={`flex items-center justify-between px-4 py-3 cursor-grab bg-surface-container-high z-10 shadow-sm ${statusKey === 'PENDING_REVIEW' ? 'border-b border-primary/40' : ''}`}>
-        <h3 className={`text-[11px] font-bold uppercase tracking-widest ${colorClass}`}>{title}</h3>
-        <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${statusKey === 'PENDING_REVIEW' ? 'bg-primary text-on-primary' : 'bg-surface-container-highest text-on-surface-variant'}`}>
-          {tasks.length}
-        </span>
-      </div>
-      
-      <div className="flex-1 overflow-y-auto overflow-x-hidden p-2 custom-scrollbar" ref={setNodeRef}>
-        <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
-          <div className="space-y-2 min-h-[100px] p-1">
-            {isLoading ? (
-              Array(2).fill(0).map((_, i) => <Skeleton key={i} className="h-32 w-full mb-3 shadow-md rounded-lg bg-surface-container-highest" />)
-            ) : tasks.length > 0 ? (
-              tasks.map(task => (
-                <SortableTaskCard 
-                  key={task.id} 
-                  task={task} 
-                  onUploadClick={onUploadClick ? () => onUploadClick(task.id) : undefined} 
-                />
-              ))
-            ) : null}
+    <section
+      aria-label={TASK_STATUS_LABELS[statusKey]}
+      className="flex max-h-full w-72 shrink-0 flex-col rounded-md border border-border bg-subtle"
+    >
+      <header className="flex h-10 items-center justify-between px-3">
+        <h3 className="text-sm font-medium text-text">{TASK_STATUS_LABELS[statusKey]}</h3>
+        <span className="text-sm text-text-secondary tabular-nums">{tasks.length}</span>
+      </header>
+
+      <div ref={setNodeRef} className="min-h-24 flex-1 overflow-x-hidden overflow-y-auto px-2 pb-2">
+        <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
+          <div className="flex flex-col gap-2">
+            {isLoading
+              ? Array.from({ length: 2 }).map((_, i) => <Skeleton key={i} className="h-24 w-full" />)
+              : tasks.map((task) => (
+                  <SortableTaskCard
+                    key={task.id}
+                    task={task}
+                    onUploadClick={onUploadClick ? () => onUploadClick(task.id) : undefined}
+                  />
+                ))}
           </div>
         </SortableContext>
-        
+
         {isAdding && (
-          <div className="p-1 mt-2">
+          <div className="mt-2">
             <textarea
               autoFocus
-              className="w-full bg-surface-container-highest text-on-surface p-3 rounded-lg shadow-md resize-none outline-none focus:ring-1 focus:ring-primary text-[15px]"
+              aria-label="Tên công việc mới"
+              className="w-full resize-none rounded-md border border-border-input bg-surface p-2 text-base text-text placeholder:text-text-tertiary focus:border-brand focus:outline-none md:text-sm"
               rows={3}
-              placeholder="Nhập tiêu đề công việc..."
+              placeholder="Ví dụ: Lắp tủ bếp trên…"
               value={newTaskTitle}
               onChange={(e) => setNewTaskTitle(e.target.value)}
               onKeyDown={(e) => {
@@ -96,36 +95,32 @@ function KanbanColumn({ title, statusKey, colorClass, tasks, isLoading, onUpload
                 if (e.key === 'Escape') setIsAdding(false);
               }}
             />
-            <div className="flex items-center mt-2 space-x-2">
-               <button 
-                 onClick={handleAddSubmit}
-                 className="bg-primary text-on-primary text-xs font-bold px-4 py-1.5 rounded hover:bg-primary-dim transition-colors"
-               >
-                 Thêm thẻ
-               </button>
-               <button 
-                 onClick={() => setIsAdding(false)}
-                 className="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container-highest transition-colors"
-               >
-                 ✕
-               </button>
+            <div className="mt-2 flex gap-2">
+              <Button size="sm" onClick={handleAddSubmit}>
+                Thêm công việc
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setIsAdding(false)}>
+                Hủy
+              </Button>
             </div>
           </div>
         )}
       </div>
-      
-      {/* Footer Add Button */}
-      {!isAdding && onAddCardClick && (
-         <div className="p-2 border-t border-outline-variant/5 bg-surface-container-high/50">
-           <button 
-             onClick={() => setIsAdding(true)}
-             className="w-full text-left px-3 py-2 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors rounded-lg flex items-center group"
-           >
-             <span className="mr-2 text-lg leading-none group-hover:text-primary transition-colors">+</span> Thêm Thẻ
-           </button>
-         </div>
+
+      {!isAdding && canAdd && (
+        <div className="border-t border-border p-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={Plus}
+            className="w-full justify-start"
+            onClick={() => (onAddCardInline ? setIsAdding(true) : onAddCardClick())}
+          >
+            Thêm công việc
+          </Button>
+        </div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -236,51 +231,21 @@ export default function KanbanBoard({ tasks, isLoading, onTaskStatusChange, onUp
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex space-x-3 h-full min-w-max items-start">
-        <KanbanColumn 
-          title="Cần làm" 
-          statusKey="TODO" 
-          colorClass="text-on-surface-variant" 
-          tasks={groupedTasks['TODO']} 
-          isLoading={isLoading}
-          onUploadClick={onUploadClick}
-          onAddCardClick={onAddCardClick}
-          onAddCardInline={onAddCardInline}
-          activeProjectId={activeProjectId}
-        />
-        <KanbanColumn 
-          title="Đang tiến hành" 
-          statusKey="IN_PROGRESS" 
-          colorClass="text-primary" 
-          tasks={groupedTasks['IN_PROGRESS']} 
-          isLoading={isLoading}
-          onUploadClick={onUploadClick}
-          onAddCardClick={onAddCardClick}
-          onAddCardInline={onAddCardInline}
-          activeProjectId={activeProjectId}
-        />
-        <KanbanColumn 
-          title="Chờ duyệt" 
-          statusKey="PENDING_REVIEW" 
-          colorClass="text-on-surface" 
-          tasks={groupedTasks['PENDING_REVIEW']} 
-          isLoading={isLoading}
-          onUploadClick={onUploadClick}
-          onAddCardClick={onAddCardClick}
-          onAddCardInline={onAddCardInline}
-          activeProjectId={activeProjectId}
-        />
-        <KanbanColumn 
-          title="Hoàn thành" 
-          statusKey="DONE" 
-          colorClass="text-on-surface-variant" 
-          tasks={groupedTasks['DONE']} 
-          isLoading={isLoading}
-          onUploadClick={onUploadClick}
-          onAddCardClick={onAddCardClick}
-          onAddCardInline={onAddCardInline}
-          activeProjectId={activeProjectId}
-        />
+      <div className="-mx-4 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
+        <div className="flex min-w-max items-start gap-3">
+          {COLUMNS.map((status) => (
+            <KanbanColumn
+              key={status}
+              statusKey={status}
+              tasks={groupedTasks[status]}
+              isLoading={isLoading}
+              onUploadClick={onUploadClick}
+              onAddCardClick={onAddCardClick}
+              onAddCardInline={onAddCardInline}
+              activeProjectId={activeProjectId}
+            />
+          ))}
+        </div>
       </div>
 
       <DragOverlay dropAnimation={dropAnimation}>

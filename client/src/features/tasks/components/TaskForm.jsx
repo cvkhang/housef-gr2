@@ -1,215 +1,173 @@
 import { useState } from 'react';
-import { X, Upload, File } from 'lucide-react';
-import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query';
-import apiClient from '../../../lib/apiClient';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import { Paperclip } from 'lucide-react';
+import Button from '../../../components/ui/Button';
+import DateInput from '../../../components/ui/DateInput';
+import Drawer from '../../../components/ui/Drawer';
+import Input from '../../../components/ui/Input';
+import Select from '../../../components/ui/Select';
+import Textarea from '../../../components/ui/Textarea';
+import { PRIORITY_LABELS } from '../../../lib/constants';
 import { fetchProjects } from '../../projects/api/projectApi';
+import { taskApi } from '../api/taskApi';
 
-// Chỉ mount nội dung khi mở: hook luôn được gọi theo cùng thứ tự và state tự reset mỗi lần mở.
-export default function TaskForm(props) {
-  if (!props.isOpen) return null;
-  return <TaskFormContent {...props} />;
-}
+const FORM_ID = 'task-form';
+const PRIORITY_OPTIONS = Object.entries(PRIORITY_LABELS).map(([value, label]) => ({ value, label }));
 
-function TaskFormContent({ onClose, projectId: initialProjectId }) {
-
+// Panel tạo công việc. projectId: đã biết dự án (trang chi tiết dự án) thì ẩn ô chọn dự án.
+export default function TaskForm({ isOpen, onClose, projectId: fixedProjectId }) {
   const queryClient = useQueryClient();
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    priority: 'MEDIUM',
-    dueDate: '',
-  });
-  
-  // We'll store an array of File objects here
-  const [evidenceFiles, setEvidenceFiles] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [dirty, setDirty] = useState(false);
 
-  const [projectId, setProjectId] = useState(initialProjectId || '');
-  
-  const { data: projectsRes } = useQuery({
-    queryKey: ['projects', { limit: 100 }],
-    queryFn: () => fetchProjects({ limit: 100 }),
-    enabled: !initialProjectId,
-  });
-  
-  const projects = projectsRes?.projects || [];
+  const close = () => {
+    setDirty(false);
+    onClose();
+  };
 
-  const createTaskMutation = useMutation({
-    mutationFn: async (taskPayload) => {
-      if (!projectId) throw new Error('Vui lòng chọn dự án');
-      const res = await apiClient.post(`/projects/${projectId}/tasks`, taskPayload);
-      return res.data.data;
-    },
-    onSuccess: (newTask) => {
-      // If we have files, upload them
-      if (evidenceFiles.length > 0) {
-        uploadEvidencesMutation.mutate({ taskId: newTask.id, files: evidenceFiles });
-      } else {
-        queryClient.invalidateQueries({ queryKey: ['projects', projectId] });
-        queryClient.invalidateQueries({ queryKey: ['tasks'] });
-        onClose();
-      }
-    }
-  });
-
-  const uploadEvidencesMutation = useMutation({
-    mutationFn: async ({ taskId, files }) => {
-      const formData = new FormData();
-      // append all files
-      files.forEach((file) => {
-        formData.append('files', file);
-      });
-      const res = await apiClient.post(`/tasks/${taskId}/evidences`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-      return res.data.data;
+  // Tạo công việc rồi tải tệp đính kèm (nếu có) trong cùng một lần bấm.
+  const mutation = useMutation({
+    mutationFn: async ({ projectId, payload, files }) => {
+      const task = await taskApi.createTask(projectId, payload);
+      if (files.length > 0) await taskApi.uploadEvidence(task.id, files);
+      return task;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['projects', projectId] });
+      queryClient.invalidateQueries({ queryKey: ['projects'] });
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
-      onClose();
-    }
+      toast.success('Đã tạo công việc');
+      close();
+    },
   });
 
-  const handleFileChange = (e) => {
-    if (e.target.files) {
-      setEvidenceFiles(Array.from(e.target.files));
-    }
+  return (
+    <Drawer
+      open={isOpen}
+      onClose={close}
+      title="Tạo công việc"
+      dirty={dirty}
+      footer={
+        <>
+          <Button variant="secondary" onClick={close}>
+            Hủy
+          </Button>
+          <Button type="submit" form={FORM_ID} loading={mutation.isPending}>
+            Tạo công việc
+          </Button>
+        </>
+      }
+    >
+      {isOpen && (
+        <TaskFormBody
+          fixedProjectId={fixedProjectId}
+          pending={mutation.isPending}
+          onSubmit={mutation.mutate}
+          onDirty={() => setDirty(true)}
+        />
+      )}
+    </Drawer>
+  );
+}
+
+function TaskFormBody({ fixedProjectId, pending, onSubmit, onDirty }) {
+  const [form, setForm] = useState({ title: '', description: '', priority: 'MEDIUM', dueDate: null });
+  const [projectId, setProjectId] = useState(fixedProjectId ?? '');
+  const [files, setFiles] = useState([]);
+  const [errors, setErrors] = useState({});
+
+  const projectsQuery = useQuery({
+    queryKey: ['projects', { limit: 100 }],
+    queryFn: () => fetchProjects({ limit: 100 }),
+    enabled: !fixedProjectId,
+  });
+  const projects = projectsQuery.data?.projects ?? [];
+
+  const update = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
+    onDirty();
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!projectId) {
-      alert("Vui lòng chọn Dự án cho công việc này.");
+    const nextErrors = {};
+    if (!form.title.trim()) nextErrors.title = 'Nhập tên công việc';
+    if (!projectId) nextErrors.projectId = 'Chọn dự án cho công việc này';
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      e.currentTarget.querySelector('[aria-invalid="true"]')?.focus();
       return;
     }
-    setIsLoading(true);
-    // Ô ngày để trống thì không gửi, server chỉ nhận ngày dạng ISO.
-    createTaskMutation.mutate({ ...formData, dueDate: formData.dueDate || undefined }, {
-      onSettled: () => setIsLoading(false)
+    onSubmit({
+      projectId,
+      files,
+      payload: { ...form, dueDate: form.dueDate || undefined, description: form.description || undefined },
     });
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface/85 backdrop-blur-md">
-      <div className="bg-surface-container-low w-full max-w-2xl max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl relative">
-        <button 
-          onClick={onClose}
-          className="absolute top-6 right-6 z-50 text-on-surface-variant hover:text-on-surface transition-colors"
-        >
-          <X size={24} />
-        </button>
-
-        <form onSubmit={handleSubmit} className="p-10 space-y-8">
-          <div>
-             <h2 className="text-2xl font-bold tracking-tight text-on-surface">Tạo Công việc mới</h2>
-             <p className="text-on-surface-variant text-sm mt-1">Điền thông tin bên dưới để giao việc cho đội ngũ.</p>
-          </div>
-
-          <div className="space-y-5">
-            <div className="space-y-2">
-              <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Tên Công việc *</label>
-              <input 
-                required
-                value={formData.title}
-                onChange={e => setFormData({ ...formData, title: e.target.value })}
-                className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface focus:outline-none focus:border-primary transition-colors"
-                placeholder="VD: Lắp đặt hệ thống điện..."
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Mô tả</label>
-              <textarea 
-                value={formData.description}
-                onChange={e => setFormData({ ...formData, description: e.target.value })}
-                className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface h-32 resize-none focus:outline-none focus:border-primary transition-colors"
-                placeholder="Nhập mô tả chi tiết yêu cầu công việc..."
-              />
-            </div>
-            
-            {!initialProjectId && (
-              <div className="space-y-2">
-                <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Thuộc Dự án *</label>
-                <select 
-                  required
-                  value={projectId}
-                  onChange={e => setProjectId(e.target.value)}
-                  className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface focus:outline-none focus:border-primary appearance-none cursor-pointer"
-                >
-                  <option value="" disabled>-- Chọn dự án --</option>
-                  {projects.map(p => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-5">
-              <div className="space-y-2">
-                <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Độ ưu tiên</label>
-                <select 
-                  value={formData.priority}
-                  onChange={e => setFormData({ ...formData, priority: e.target.value })}
-                  className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface focus:outline-none focus:border-primary appearance-none cursor-pointer"
-                >
-                  <option value="LOW">Thấp</option>
-                  <option value="MEDIUM">Trung bình</option>
-                  <option value="HIGH">Cao</option>
-                  <option value="URGENT">Khẩn cấp</option>
-                </select>
-              </div>
-              <div className="space-y-2">
-                <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Hạn chót</label>
-                <input 
-                  type="date"
-                  value={formData.dueDate}
-                  onChange={e => setFormData({ ...formData, dueDate: e.target.value })}
-                  className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface focus:outline-none focus:border-primary"
-                />
-              </div>
-            </div>
-
-            {/* Multiple File Upload Section */}
-            <div className="space-y-2">
-              <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Tài liệu / Bằng chứng (Nhiều tệp)</label>
-              <div className="border-2 border-dashed border-outline-variant/20 p-6 flex flex-col items-center justify-center relative hover:bg-surface-container-highest transition-colors cursor-pointer group">
-                <input 
-                  type="file" 
-                  multiple 
-                  onChange={handleFileChange}
-                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                />
-                <Upload size={24} className="text-on-surface-variant mb-2 group-hover:text-primary transition-colors" />
-                <span className="text-sm font-bold text-on-surface">Nhấp chọn hoặc Kéo thả tệp tin</span>
-                <span className="text-xs text-on-surface-variant mt-1">Đã chọn {evidenceFiles.length} tệp</span>
-              </div>
-              
-              {evidenceFiles.length > 0 && (
-                <div className="mt-4 space-y-2">
-                  {evidenceFiles.map((file, i) => (
-                    <div key={i} className="flex items-center space-x-2 text-xs text-on-surface-variant bg-surface-container-highest p-2 border border-outline-variant/10">
-                      <File size={14} className="text-primary" />
-                      <span className="truncate flex-1">{file.name}</span>
-                      <span>{(file.size / 1024 / 1024).toFixed(2)} MB</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="pt-6">
-            <button 
-              type="submit" 
-              disabled={isLoading}
-              className="w-full bg-primary text-on-primary py-4 font-bold uppercase tracking-widest text-xs hover:bg-primary-dim transition-colors disabled:opacity-50"
-            >
-              {isLoading ? 'Đang xử lý...' : 'Tạo mới'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <form id={FORM_ID} onSubmit={handleSubmit} noValidate>
+      <fieldset disabled={pending} className="flex flex-col gap-4">
+        <Input
+          label="Tên công việc"
+          required
+          value={form.title}
+          onChange={(e) => update('title', e.target.value)}
+          error={errors.title}
+          placeholder="Ví dụ: Lắp tủ bếp trên phòng bếp…"
+        />
+        {!fixedProjectId && (
+          <Select
+            label="Dự án"
+            required
+            placeholder={projectsQuery.isLoading ? 'Đang tải danh sách dự án…' : 'Chọn dự án'}
+            value={projectId}
+            onChange={(e) => {
+              setProjectId(e.target.value);
+              setErrors((prev) => ({ ...prev, projectId: undefined }));
+              onDirty();
+            }}
+            error={errors.projectId}
+            options={projects.map((p) => ({ value: String(p.id), label: p.name }))}
+          />
+        )}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Select label="Độ ưu tiên" options={PRIORITY_OPTIONS} value={form.priority} onChange={(e) => update('priority', e.target.value)} />
+          <DateInput label="Hạn hoàn thành" value={form.dueDate} onChange={(v) => update('dueDate', v)} />
+        </div>
+        <Textarea
+          label="Mô tả"
+          value={form.description}
+          onChange={(e) => update('description', e.target.value)}
+          placeholder="Ví dụ: Lắp theo bản vẽ phiên bản 3, kiểm tra cân bằng trước khi bắt vít…"
+        />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="task-files" className="text-sm font-medium text-text">
+            Tệp đính kèm
+          </label>
+          <input
+            id="task-files"
+            type="file"
+            multiple
+            onChange={(e) => {
+              setFiles(Array.from(e.target.files ?? []));
+              onDirty();
+            }}
+            className="text-sm text-text-secondary file:mr-3 file:h-9 file:cursor-pointer file:rounded-md file:border file:border-border-strong file:bg-surface file:px-3 file:text-sm file:font-medium file:text-text hover:file:bg-subtle"
+          />
+          {files.length > 0 && (
+            <ul className="mt-1 flex flex-col gap-1">
+              {files.map((file) => (
+                <li key={file.name} className="flex items-center gap-2 text-sm text-text-secondary">
+                  <Paperclip size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span className="flex-1 truncate">{file.name}</span>
+                  <span className="tabular-nums">{(file.size / 1024 / 1024).toFixed(1).replace('.', ',')} MB</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </fieldset>
+    </form>
   );
 }

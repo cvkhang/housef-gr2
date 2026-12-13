@@ -16,6 +16,11 @@ export const taskApi = {
     return data.data; // Using standardized response struct
   },
 
+  createTask: async (projectId, payload) => {
+    const { data } = await apiClient.post(`/projects/${projectId}/tasks`, payload);
+    return data.data;
+  },
+
   updateTaskStatus: async (taskId, status) => {
     const { data } = await apiClient.patch(`/tasks/${taskId}/status`, { status });
     return data.data;

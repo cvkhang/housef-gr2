@@ -22,42 +22,29 @@ export default function ChartTooltipContent({
   const summaryText = typeof summary === 'function' ? summary({ label, payload: rows }) : summary
 
   return (
-    <div className="min-w-60 max-w-80 bg-surface-container-low/95 backdrop-blur-xl p-3 text-on-surface shadow-[0_20px_40px_rgba(0,0,0,0.28)] ring-1 ring-outline-variant/25">
+    <div className="max-w-80 min-w-56 rounded-md border border-border bg-surface p-3 text-text shadow-overlay">
       {heading && (
-        <div className="mb-3 border-b border-outline-variant/10 pb-2">
-          <p className="text-[10px] uppercase tracking-[0.18em] font-black text-on-surface">
-            {heading}
-          </p>
-          {summaryText && (
-            <p className="mt-1 text-[10px] leading-relaxed text-on-surface-variant">
-              {summaryText}
-            </p>
-          )}
+        <div className="mb-2 border-b border-border pb-2">
+          <p className="text-sm font-semibold text-text">{heading}</p>
+          {summaryText && <p className="mt-1 text-xs text-text-secondary">{summaryText}</p>}
         </div>
       )}
 
-      <div className="space-y-1.5">
+      <dl className="flex flex-col gap-1.5">
         {rows.map((item) => {
           const itemColor = item.color || item.fill || item.stroke || CHART_THEME.primary
           const itemName = nameFormatter ? nameFormatter(item.name || item.dataKey, item) : item.name || item.dataKey
           const itemValue = valueFormatter ? valueFormatter(item.value, item) : formatDefaultValue(item.value)
 
           return (
-            <div
-              key={`${item.dataKey}-${itemName}`}
-              className="grid grid-cols-[0.25rem_1fr_auto] items-center gap-3 bg-surface/55 px-2.5 py-2"
-            >
-              <span className="h-full min-h-7" style={{ backgroundColor: itemColor }} />
-              <span className="min-w-0 truncate text-[10px] uppercase tracking-[0.12em] font-bold text-on-surface-variant">
-                {itemName}
-              </span>
-              <span className="text-xs font-black tabular-nums text-on-surface">
-                {itemValue}
-              </span>
+            <div key={`${item.dataKey}-${itemName}`} className="flex items-center gap-2 text-sm">
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: itemColor }} />
+              <dt className="min-w-0 flex-1 truncate text-text-secondary">{itemName}</dt>
+              <dd className="font-medium text-text tabular-nums">{itemValue}</dd>
             </div>
           )
         })}
-      </div>
+      </dl>
     </div>
   )
 }

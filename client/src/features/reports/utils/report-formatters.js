@@ -35,9 +35,9 @@ export const getBranchLabel = (branch) => BRANCH_LABELS[branch] || branch || ''
 
 export const getKpiScoreMeta = (score = 0) => {
   if (score >= 90) return { label: 'Xuất sắc', textClass: 'text-success', barClass: 'bg-success' }
-  if (score >= 75) return { label: 'Tốt', textClass: 'text-primary', barClass: 'bg-primary' }
+  if (score >= 75) return { label: 'Tốt', textClass: 'text-brand-text', barClass: 'bg-brand' }
   if (score >= 60) return { label: 'Đạt', textClass: 'text-warning', barClass: 'bg-warning' }
-  return { label: 'Cần cải thiện', textClass: 'text-error', barClass: 'bg-error' }
+  return { label: 'Cần cải thiện', textClass: 'text-danger', barClass: 'bg-danger' }
 }
 
 export const getVarianceMeta = (variance = 0) => {
@@ -45,5 +45,5 @@ export const getVarianceMeta = (variance = 0) => {
     return { label: 'Tiết kiệm', textClass: 'text-success', color: 'var(--color-success)' }
   }
 
-  return { label: 'Vượt ngân sách', textClass: 'text-error', color: '#f87171' }
+  return { label: 'Vượt ngân sách', textClass: 'text-danger', color: 'var(--color-danger)' }
 }

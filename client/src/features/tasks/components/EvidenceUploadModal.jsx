@@ -107,27 +107,27 @@ function EvidenceUploadModalContent({ onClose, taskId }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end md:items-center justify-center p-0 md:p-4 bg-surface/85 backdrop-blur-md">
-      <div className="bg-surface-container-low w-full md:max-w-xl max-h-[90vh] flex flex-col shadow-2xl relative animate-in slide-in-from-bottom-5 md:slide-in-from-bottom-0 md:zoom-in-95 duration-300">
+    <div className="fixed inset-0 z-[60] flex items-end md:items-center justify-center p-0 md:p-4 bg-surface">
+      <div className="bg-surface w-full md:max-w-xl max-h-[90vh] flex flex-col relative duration-300">
         <button 
           onClick={handleClose}
           disabled={uploadEvidencesMutation.isPending}
-          className="absolute top-5 right-5 z-20 text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-50"
+          className="absolute top-5 right-5 z-20 text-text-secondary hover:text-text transition-colors disabled:opacity-50"
         >
           <X size={24} />
         </button>
 
         <form onSubmit={handleSubmit} className="flex flex-col h-full overflow-hidden">
-          <div className="p-6 pb-4 border-b border-outline-variant/10">
-             <h2 className="text-xl font-bold tracking-tight text-on-surface">Báo cáo Hoàn thành</h2>
-             <p className="text-on-surface-variant text-sm mt-1">Chụp ảnh hiện trường hoặc tải lên bằng chứng.</p>
+          <div className="p-6 pb-4 border-b border-border">
+             <h2 className="text-xl font-semibold text-text">Báo cáo Hoàn thành</h2>
+             <p className="text-text-secondary text-sm mt-1">Chụp ảnh hiện trường hoặc tải lên bằng chứng.</p>
           </div>
 
-          <div className="p-6 overflow-y-auto w-full no-scrollbar flex-1 space-y-6">
+          <div className="p-6 overflow-y-auto w-full flex-1 space-y-6">
             
             {/* Upload Area */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="border-2 border-dashed border-outline-variant/20 p-6 flex flex-col items-center justify-center relative hover:bg-surface-container-highest transition-colors cursor-pointer group aspect-square">
+              <div className="border-2 border-dashed border-border p-6 flex flex-col items-center justify-center relative hover:bg-subtle transition-colors cursor-pointer group aspect-square">
                 <input 
                   type="file" 
                   accept="image/*"
@@ -137,11 +137,11 @@ function EvidenceUploadModalContent({ onClose, taskId }) {
                   disabled={uploadEvidencesMutation.isPending || isCompressing}
                   className="absolute inset-0 opacity-0 cursor-pointer w-full h-full disabled:cursor-not-allowed"
                 />
-                <Camera size={32} className="text-on-surface-variant mb-3 group-hover:text-primary transition-colors" />
-                <span className="text-sm font-bold text-on-surface text-center">Mở máy ảnh</span>
+                <Camera size={32} className="text-text-secondary mb-3 group-hover:text-brand-text transition-colors" />
+                <span className="text-sm font-semibold text-text text-center">Mở máy ảnh</span>
               </div>
               
-              <div className="border-2 border-dashed border-outline-variant/20 p-6 flex flex-col items-center justify-center relative hover:bg-surface-container-highest transition-colors cursor-pointer group aspect-square">
+              <div className="border-2 border-dashed border-border p-6 flex flex-col items-center justify-center relative hover:bg-subtle transition-colors cursor-pointer group aspect-square">
                 <input 
                   type="file" 
                   multiple 
@@ -149,32 +149,32 @@ function EvidenceUploadModalContent({ onClose, taskId }) {
                   disabled={uploadEvidencesMutation.isPending || isCompressing}
                   className="absolute inset-0 opacity-0 cursor-pointer w-full h-full disabled:cursor-not-allowed"
                 />
-                <Upload size={32} className="text-on-surface-variant mb-3 group-hover:text-primary transition-colors" />
-                <span className="text-sm font-bold text-on-surface text-center">Tải lên tệp</span>
+                <Upload size={32} className="text-text-secondary mb-3 group-hover:text-brand-text transition-colors" />
+                <span className="text-sm font-semibold text-text text-center">Tải lên tệp</span>
               </div>
             </div>
 
             {/* Previews */}
             {previews.length > 0 && (
-              <div className="space-y-3 pt-4 border-t border-outline-variant/10">
-                <h3 className="text-xs font-bold text-on-surface-variant uppercase tracking-widest flex items-center justify-between">
+              <div className="space-y-3 pt-4 border-t border-border">
+                <h3 className="text-xs font-semibold text-text-secondary flex items-center justify-between">
                   Tệp đính kèm ({previews.length})
-                  {isCompressing && <span className="text-primary italic normal-case text-[0.6875rem]">Đang xử lý ảnh...</span>}
+                  {isCompressing && <span className="text-brand-text italic normal-case text-xs">Đang xử lý ảnh...</span>}
                 </h3>
                 <div className="space-y-2 max-h-60 pr-2">
                   {previews.map((preview, i) => (
-                    <div key={i} className="flex items-center p-3 bg-surface-container-highest border border-outline-variant/5 group">
+                    <div key={i} className="flex items-center p-3 bg-subtle border border-border group">
                       {preview.isImage && preview.url ? (
                         <img src={preview.url} alt="preview" className="w-12 h-12 object-cover mr-4" />
                       ) : (
-                        <div className="w-12 h-12 flex items-center justify-center bg-surface-container mr-4">
-                          <File size={20} className="text-on-surface-variant" />
+                        <div className="w-12 h-12 flex items-center justify-center bg-subtle mr-4">
+                          <File size={20} className="text-text-secondary" />
                         </div>
                       )}
                       
                       <div className="flex-1 truncate mr-4">
-                        <p className="text-sm font-medium text-on-surface truncate">{preview.name}</p>
-                        <p className="text-xs text-on-surface-variant">
+                        <p className="text-sm font-medium text-text truncate">{preview.name}</p>
+                        <p className="text-xs text-text-secondary">
                           {evidenceFiles[i] ? (evidenceFiles[i].size / 1024 / 1024).toFixed(2) + ' MB' : ''}
                         </p>
                       </div>
@@ -183,7 +183,7 @@ function EvidenceUploadModalContent({ onClose, taskId }) {
                         type="button"
                         onClick={() => removeFile(i)}
                         disabled={uploadEvidencesMutation.isPending}
-                        className="p-2 text-on-surface-variant hover:text-error hover:bg-error/10 transition-colors disabled:opacity-50"
+                        className="p-2 text-text-secondary hover:text-danger hover:bg-danger-soft transition-colors disabled:opacity-50"
                       >
                         <Trash2 size={18} />
                       </button>
@@ -195,14 +195,14 @@ function EvidenceUploadModalContent({ onClose, taskId }) {
             
             {/* Progress Bar */}
             {uploadEvidencesMutation.isPending && (
-              <div className="space-y-2 mt-4 pt-4 border-t border-outline-variant/10">
+              <div className="space-y-2 mt-4 pt-4 border-t border-border">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-on-surface font-medium">Đang tải lên báo cáo...</span>
-                  <span className="text-primary font-bold">{uploadProgress}%</span>
+                  <span className="text-text font-medium">Đang tải lên báo cáo...</span>
+                  <span className="text-brand-text font-semibold">{uploadProgress}%</span>
                 </div>
-                <div className="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+                <div className="w-full bg-subtle h-1 rounded-full overflow-hidden">
                   <div 
-                    className="bg-primary h-full transition-all duration-300 ease-out"
+                    className="bg-brand h-full transition-all duration-300 ease-out"
                     style={{ width: `${uploadProgress}%` }}
                   />
                 </div>
@@ -210,11 +210,11 @@ function EvidenceUploadModalContent({ onClose, taskId }) {
             )}
           </div>
 
-          <div className="p-6 mt-auto border-t border-outline-variant/10 bg-surface-container-low">
+          <div className="p-6 mt-auto border-t border-border bg-surface">
             <button 
               type="submit" 
               disabled={uploadEvidencesMutation.isPending || isCompressing || evidenceFiles.length === 0}
-              className="w-full bg-primary text-on-primary py-4 font-bold uppercase tracking-widest text-[0.6875rem] hover:bg-primary-dim transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full bg-brand text-on-brand py-4 font-semibold text-xs hover:bg-brand transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {uploadEvidencesMutation.isPending ? 'Đang gửi...' : 'Nộp Báo cáo & Hoàn thành'}
             </button>

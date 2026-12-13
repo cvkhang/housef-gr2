@@ -39,8 +39,8 @@ export const KPIDashboardCharts = ({ data }) => {
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-10">
       <Card className="flex flex-col gap-8">
         <div>
-          <h3 className="text-[0.6875rem] uppercase tracking-[0.2em] font-black text-on-surface mb-1">Khối Lượng Theo Bộ Phận</h3>
-          <p className="text-[10px] text-on-surface-variant uppercase tracking-widest">So sánh tổng việc & tỷ lệ hoàn thành</p>
+          <h3 className="text-lg font-semibold text-text">Khối lượng theo bộ phận</h3>
+          <p className="text-xs text-text-secondary">So sánh tổng việc & tỷ lệ hoàn thành</p>
         </div>
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
@@ -49,7 +49,7 @@ export const KPIDashboardCharts = ({ data }) => {
               margin={{ top: 20, right: 0, left: -20, bottom: 0 }}
             >
               <CartesianGrid {...getChartGridProps()} />
-              <XAxis dataKey="name" {...getChartXAxisProps({ tick: { textTransform: 'uppercase' } })} />
+              <XAxis dataKey="name" {...getChartXAxisProps({ tick: { textTransform: '' } })} />
               <YAxis {...getChartYAxisProps()} />
               <RechartsTooltip 
                 {...getChartTooltipProps({
@@ -74,8 +74,8 @@ export const KPIDashboardCharts = ({ data }) => {
 
       <Card className="flex flex-col gap-8">
         <div>
-          <h3 className="text-[0.6875rem] uppercase tracking-[0.2em] font-black text-on-surface mb-1">Tỷ Trọng Năng Suất</h3>
-          <p className="text-[10px] text-on-surface-variant uppercase tracking-widest">Đóng góp công việc theo khối kiến trúc</p>
+          <h3 className="text-lg font-semibold text-text">Tỷ trọng năng suất</h3>
+          <p className="text-xs text-text-secondary">Đóng góp công việc theo khối kiến trúc</p>
         </div>
         <div className="h-72 w-full flex items-center justify-center">
           {pieData.length > 0 ? (
@@ -110,7 +110,7 @@ export const KPIDashboardCharts = ({ data }) => {
               </RePieChart>
             </ResponsiveContainer>
           ) : (
-             <div className="text-on-surface-variant text-[10px] uppercase font-bold tracking-widest">Không có dữ liệu hoàn thành</div>
+             <div className="text-text-secondary text-xs font-semibold">Không có dữ liệu hoàn thành</div>
           )}
         </div>
       </Card>

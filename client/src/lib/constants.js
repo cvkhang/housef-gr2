@@ -103,6 +103,13 @@ export const PRIORITY = {
   URGENT: 'URGENT',
 }
 
+export const PRIORITY_LABELS = {
+  LOW: 'Thấp',
+  MEDIUM: 'Trung bình',
+  HIGH: 'Cao',
+  URGENT: 'Khẩn cấp',
+}
+
 export const PRIORITY_WEIGHT = {
   [PRIORITY.URGENT]: 2.0,
   [PRIORITY.HIGH]: 1.5,

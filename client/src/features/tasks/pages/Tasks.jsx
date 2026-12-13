@@ -68,8 +68,8 @@ export default function Tasks() {
       {/* Header & Filters */}
       <div className="px-10 pb-6 flex flex-col md:flex-row md:justify-between items-start md:items-end z-40 gap-6 shrink-0 relative">
         <div>
-          <h2 className="text-4xl font-extrabold tracking-tighter text-on-surface mb-2">Ma trận Công việc</h2>
-          <p className="text-on-surface-variant font-medium">
+          <h2 className="text-2xl font-semibold text-text mb-2">Ma trận Công việc</h2>
+          <p className="text-text-secondary font-medium">
              Giao diện quản lý toàn cục các dự án.
           </p>
         </div>
@@ -98,14 +98,14 @@ export default function Tasks() {
 
           <button 
             onClick={() => handleAddCardClick('TODO')}
-            className="bg-primary px-8 py-3 h-[38px] flex items-center justify-center text-on-primary font-bold text-sm tracking-widest uppercase active:scale-95 cubic-transition cursor-pointer rounded-sm hover:bg-primary-dim"
+            className="bg-brand px-8 py-3 h-[38px] flex items-center justify-center text-on-brand font-semibold text-sm transition-colors duration-150 ease-out cursor-pointer rounded-sm hover:bg-brand"
           >
             + THÊM THẺ
           </button>
         </div>
       </div>
 
-      <div className="flex-1 px-10 pb-8 overflow-x-auto overflow-y-hidden custom-scrollbar">
+      <div className="flex-1 px-10 pb-8 overflow-x-auto overflow-y-hidden">
         {error ? (
            <EmptyState message="Không thể tải dữ liệu công việc." />
         ) : (

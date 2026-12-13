@@ -60,14 +60,14 @@ export const ProjectFinancialsTable = ({ data = [] }) => {
   }
 
   return (
-    <Card className="p-0 overflow-hidden bg-surface-container-low animate-in fade-in slide-in-from-bottom-6 duration-1000">
-      <div className="p-6 md:p-8 border-b border-outline-variant/10 space-y-5">
+    <Card padded={false}>
+      <div className="p-6 md:p-8 border-b border-border space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div>
-            <h3 className="text-[0.6875rem] uppercase tracking-[0.2em] font-black text-on-surface mb-1">
-              Tài Chính Dự Án
+            <h3 className="text-lg font-semibold text-text">
+              Tài chính dự án
             </h3>
-            <p className="text-[10px] text-on-surface-variant uppercase tracking-widest">
+            <p className="text-xs text-text-secondary">
               Tiến độ thi công, ngân sách dự kiến và chi phí thực tế
             </p>
           </div>
@@ -80,12 +80,12 @@ export const ProjectFinancialsTable = ({ data = [] }) => {
             />
           </div>
         </div>
-        <p className="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant">
+        <p className="text-xs font-semibold text-text-secondary">
           Hiển thị {sortedRows.length}/{data.length} dự án
         </p>
       </div>
       
-      <div className="overflow-x-auto no-scrollbar">
+      <div className="overflow-x-auto">
         <table className="w-full min-w-[1040px] text-left border-collapse">
           <thead>
             <tr className="bg-surface">
@@ -109,10 +109,10 @@ export const ProjectFinancialsTable = ({ data = [] }) => {
               </ReportTableSortHeader>
             </tr>
           </thead>
-          <tbody className="divide-y divide-outline-variant/5">
+          <tbody className="divide-y divide-border">
             {sortedRows.length === 0 ? (
               <tr>
-                <td colSpan="6" className="py-12 text-center text-on-surface-variant text-[10px] uppercase font-bold tracking-widest">
+                <td colSpan="6" className="py-12 text-center text-text-secondary text-xs font-semibold">
                   Không có dữ liệu phù hợp
                 </td>
               </tr>

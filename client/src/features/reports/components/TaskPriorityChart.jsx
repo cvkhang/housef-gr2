@@ -18,7 +18,7 @@ export const TaskPriorityChart = ({ data = [] }) => {
   if (!data || data.length === 0) {
     return (
       <Card className="flex flex-col items-center justify-center gap-4 min-h-[240px]">
-        <div className="text-on-surface-variant text-[10px] uppercase font-bold tracking-widest">
+        <div className="text-text-secondary text-xs font-semibold">
           Không có dữ liệu phân bổ ưu tiên
         </div>
       </Card>
@@ -41,10 +41,10 @@ export const TaskPriorityChart = ({ data = [] }) => {
   return (
     <Card className="flex flex-col gap-8">
       <div>
-        <h3 className="text-[0.6875rem] uppercase tracking-[0.2em] font-black text-on-surface mb-1">
-          Phân Bổ Ưu Tiên
+        <h3 className="text-lg font-semibold text-text">
+          Phân bổ theo độ ưu tiên
         </h3>
-        <p className="text-[10px] text-on-surface-variant uppercase tracking-widest">
+        <p className="text-xs text-text-secondary">
           Công việc đang hoạt động theo mức ưu tiên
         </p>
       </div>
@@ -83,8 +83,8 @@ export const TaskPriorityChart = ({ data = [] }) => {
           </ResponsiveContainer>
           {/* Center label */}
           <div className="absolute inset-0 z-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="text-3xl font-light tracking-tighter text-on-surface">{total}</span>
-            <span className="text-[8px] uppercase tracking-[0.2em] font-bold text-on-surface-variant mt-1">
+            <span className="text-2xl font-normal text-text">{total}</span>
+            <span className="text-xs font-semibold text-text-secondary mt-1">
               Tổng việc
             </span>
           </div>
@@ -96,13 +96,13 @@ export const TaskPriorityChart = ({ data = [] }) => {
             <div key={i} className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-2.5 h-2.5 shrink-0" style={{ backgroundColor: d.color }} />
-                <span className="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant">
+                <span className="text-xs font-semibold text-text-secondary">
                   {d.name}
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-sm font-bold text-on-surface tabular-nums">{d.value}</span>
-                <span className="text-[10px] text-on-surface-variant font-bold tabular-nums w-10 text-right">
+                <span className="text-sm font-semibold text-text tabular-nums">{d.value}</span>
+                <span className="text-xs text-text-secondary font-semibold tabular-nums w-10 text-right">
                   {total > 0 ? Math.round((d.value / total) * 100) : 0}%
                 </span>
               </div>

@@ -53,10 +53,10 @@ export const KPITrendChart = () => {
     <Card className="flex flex-col gap-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h3 className="text-[0.6875rem] uppercase tracking-[0.2em] font-black text-on-surface mb-1">
-            Xu Hướng KPI
+          <h3 className="text-lg font-semibold text-text">
+            Xu hướng KPI
           </h3>
-          <p className="text-[10px] text-on-surface-variant uppercase tracking-widest">
+          <p className="text-xs text-text-secondary">
             Điểm KPI trung bình theo bộ phận — {months} tháng gần nhất
           </p>
         </div>
@@ -64,16 +64,16 @@ export const KPITrendChart = () => {
         {/* Filters */}
         <div className="flex items-center gap-3 pdf-exclude">
           {/* Month filter */}
-          <div className="flex bg-surface-container-high overflow-hidden">
+          <div className="flex bg-subtle overflow-hidden">
             {MONTH_OPTIONS.map(opt => (
               <button
                 key={opt.value}
                 onClick={() => setMonths(opt.value)}
-                className={`px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                  months === opt.value
-                    ? 'bg-primary text-on-primary'
-                    : 'text-on-surface-variant hover:text-on-surface'
-                }`}
+                className={`px-4 py-2 text-xs font-semibold transition-colors ${
+ months === opt.value
+ ? 'bg-brand text-on-brand'
+ : 'text-text-secondary hover:text-text'
+ }`}
               >
                 {opt.label}
               </button>
@@ -84,7 +84,7 @@ export const KPITrendChart = () => {
           <select
             value={branch}
             onChange={e => setBranch(e.target.value)}
-            className="bg-surface-container-high text-[10px] font-bold uppercase tracking-widest px-4 py-2 text-on-surface-variant outline-none border-none appearance-none cursor-pointer"
+            className="bg-subtle text-xs font-semibold px-4 py-2 text-text-secondary outline-none border-none appearance-none cursor-pointer"
           >
             <option value="ALL">Tất cả chi nhánh</option>
             {Object.entries(BRANCH_LABELS).map(([key, label]) => (
@@ -97,11 +97,11 @@ export const KPITrendChart = () => {
       <div className="h-72 w-full">
         {isLoading ? (
           <div className="flex items-center justify-center h-full">
-            <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
           </div>
         ) : !trendData || trendData.length === 0 ? (
           <div className="flex items-center justify-center h-full">
-            <span className="text-on-surface-variant text-[10px] uppercase font-bold tracking-widest">
+            <span className="text-text-secondary text-xs font-semibold">
               Chưa đủ dữ liệu để hiển thị xu hướng
             </span>
           </div>

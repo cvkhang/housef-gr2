@@ -46,10 +46,10 @@ export const RadarKPIChart = ({ data, label = '', compareData = null, compareLab
   return (
     <Card className="flex flex-col gap-6">
       <div>
-        <h3 className="text-[0.6875rem] uppercase tracking-[0.2em] font-black text-on-surface mb-1">
-          Phân Tích Đa Chiều
+        <h3 className="text-lg font-semibold text-text">
+          Phân tích đa chiều
         </h3>
-        <p className="text-[10px] text-on-surface-variant uppercase tracking-widest">
+        <p className="text-xs text-text-secondary">
           {label ? `${label} — ` : ''}5 tiêu chí KPI (thang 100)
         </p>
       </div>
@@ -105,7 +105,7 @@ export const RadarKPIChart = ({ data, label = '', compareData = null, compareLab
       </div>
 
       {/* Breakdown rows — full Vietnamese labels */}
-      <div className="space-y-3 pt-2 border-t border-outline-variant/10">
+      <div className="space-y-3 pt-2 border-t border-border">
         {Object.keys(CRITERIA_LABELS).map(key => {
           const val = data[key] || 0
           const color = val >= 80 ? 'text-success' : val >= 60 ? 'text-warning' : 'text-danger'
@@ -113,16 +113,16 @@ export const RadarKPIChart = ({ data, label = '', compareData = null, compareLab
 
           return (
             <div key={key} className="flex items-center gap-4">
-              <span className="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant w-32 shrink-0">
+              <span className="text-xs font-semibold text-text-secondary w-32 shrink-0">
                 {CRITERIA_LABELS[key]}
               </span>
-              <div className="flex-1 h-1 bg-surface-container-highest overflow-hidden">
+              <div className="flex-1 h-1 bg-subtle overflow-hidden">
                 <div
-                  className={`h-full ${barColor} transition-all duration-700`}
+                  className={`h-full ${barColor} transition-all `}
                   style={{ width: `${val}%` }}
                 />
               </div>
-              <span className={`text-xs font-bold tabular-nums w-10 text-right ${color}`}>
+              <span className={`text-xs font-semibold tabular-nums w-10 text-right ${color}`}>
                 {Math.round(val)}
               </span>
             </div>

@@ -7,11 +7,11 @@ import { ZoomIn, ZoomOut } from 'lucide-react'
 
 
 const STATUS_STYLE = {
-  TODO: { bg: CHART_THEME.neutral, label: 'text-on-surface-variant' },
-  IN_PROGRESS: { bg: CHART_THEME.primary, label: 'text-primary' },
-  PENDING_REVIEW: { bg: CHART_THEME.warning, label: 'text-on-surface' },
+  TODO: { bg: CHART_THEME.neutral, label: 'text-text-secondary' },
+  IN_PROGRESS: { bg: CHART_THEME.primary, label: 'text-brand-text' },
+  PENDING_REVIEW: { bg: CHART_THEME.warning, label: 'text-text' },
   DONE: { bg: CHART_THEME.success, label: 'text-success' },
-  CANCELLED: { bg: CHART_THEME.surfaceHigh, label: 'text-on-surface-variant' },
+  CANCELLED: { bg: CHART_THEME.surfaceHigh, label: 'text-text-secondary' },
 }
 
 const OVERDUE_STYLE = { bg: CHART_THEME.error }
@@ -134,7 +134,7 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
   if (tasks.length === 0) {
     return (
       <Card className="flex flex-col items-center justify-center gap-3 h-64">
-        <span className="text-on-surface-variant text-[10px] uppercase font-bold tracking-widest">
+        <span className="text-text-secondary text-xs font-semibold">
           Chưa có công việc nào để hiển thị
         </span>
       </Card>
@@ -145,24 +145,24 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
   const LEFT_COL = 220
 
   return (
-    <Card className="p-0 overflow-hidden bg-surface-container-low">
-      <div className="p-6 md:p-8 border-b border-outline-variant/10 space-y-5">
+    <Card padded={false}>
+      <div className="p-6 md:p-8 border-b border-border space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div>
-            <h3 className="text-[0.6875rem] uppercase tracking-[0.2em] font-black text-on-surface mb-1">
-              Gantt Chart
+            <h3 className="text-lg font-semibold text-text">
+              Biểu đồ Gantt
             </h3>
-            <p className="text-[10px] text-on-surface-variant uppercase tracking-widest">
+            <p className="text-xs text-text-secondary">
               Timeline công việc, trạng thái và hạn chót theo ngày
             </p>
           </div>
 
-          <div className="flex items-center bg-surface-container-high overflow-hidden">
-            <button onClick={handleZoomOut} disabled={scale <= 0.25} className="p-2 text-on-surface-variant hover:bg-primary hover:text-on-primary transition-colors disabled:opacity-30 cursor-pointer">
+          <div className="flex items-center bg-subtle overflow-hidden">
+            <button onClick={handleZoomOut} disabled={scale <= 0.25} className="p-2 text-text-secondary hover:bg-brand hover:text-on-brand transition-colors disabled:opacity-30 cursor-pointer">
               <ZoomOut size={14} />
             </button>
-            <span className="px-3 text-[10px] font-black text-on-surface tabular-nums">{Math.round(scale * 100)}%</span>
-            <button onClick={handleZoomIn} disabled={scale >= 4} className="p-2 text-on-surface-variant hover:bg-primary hover:text-on-primary transition-colors disabled:opacity-30 cursor-pointer">
+            <span className="px-3 text-xs font-semibold text-text tabular-nums">{Math.round(scale * 100)}%</span>
+            <button onClick={handleZoomIn} disabled={scale >= 4} className="p-2 text-text-secondary hover:bg-brand hover:text-on-brand transition-colors disabled:opacity-30 cursor-pointer">
               <ZoomIn size={14} />
             </button>
           </div>
@@ -172,12 +172,12 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
           {Object.entries(TASK_STATUS_LABELS).map(([key, label]) => (
             <div key={key} className="flex items-center gap-2">
               <div className="w-2.5 h-2.5 shrink-0" style={{ backgroundColor: STATUS_STYLE[key]?.bg }} />
-              <span className="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant">{label}</span>
+              <span className="text-xs font-semibold text-text-secondary">{label}</span>
             </div>
           ))}
           <div className="flex items-center gap-2">
             <div className="w-2.5 h-2.5 shrink-0" style={{ background: HATCH_PATTERN }} />
-            <span className="text-[10px] uppercase tracking-widest font-bold text-error">Quá hạn</span>
+            <span className="text-xs font-semibold text-danger">Quá hạn</span>
           </div>
         </div>
       </div>
@@ -186,10 +186,10 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
       <div style={{ display: 'grid', gridTemplateColumns: `${LEFT_COL}px 1fr`, overflow: 'hidden' }}>
 
         {/* LEFT: Task names */}
-        <div className="border-r border-outline-variant/10 bg-surface-container-low z-10">
+        <div className="border-r border-border bg-surface z-10">
           {/* Header */}
-          <div className="h-10 flex items-end px-4 pb-1.5 border-b border-outline-variant/10 bg-surface">
-            <span className="text-[10px] uppercase tracking-[0.12em] font-bold text-on-surface-variant">
+          <div className="h-10 flex items-end px-4 pb-1.5 border-b border-border bg-surface">
+            <span className="text-xs font-semibold text-text-secondary">
               Công việc ({sortedTasks.length})
             </span>
           </div>
@@ -198,9 +198,9 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
             const overdue = isOverdue(task)
             const statusStyle = overdue ? OVERDUE_STYLE : (STATUS_STYLE[task.status] || STATUS_STYLE.TODO)
             return (
-              <div key={task.id} className="h-9 flex items-center gap-2.5 px-4 border-b border-outline-variant/5 hover:bg-surface-container/40 transition-colors group">
+              <div key={task.id} className="h-9 flex items-center gap-2.5 px-4 border-b border-border hover:bg-subtle transition-colors group">
                 <div className="w-2 h-2 shrink-0" style={{ backgroundColor: statusStyle.bg }} />
-                <span className="text-[11px] font-medium text-on-surface/90 truncate flex-1 group-hover:text-primary transition-colors">
+                <span className="text-xs font-medium text-text truncate flex-1 group-hover:text-brand-text transition-colors">
                   {task.title}
                 </span>
               </div>
@@ -209,10 +209,10 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
         </div>
 
         {/* RIGHT: Scrollable timeline */}
-        <div ref={scrollRef} style={{ overflowX: 'auto', overflowY: 'hidden' }} className="custom-scrollbar relative">
+        <div ref={scrollRef} style={{ overflowX: 'auto', overflowY: 'hidden' }} className="relative">
           <div style={{ width: `${gridW}px`, minWidth: `${gridW}px` }}>
             {/* Date header */}
-            <div className="h-10 flex border-b border-outline-variant/10 bg-surface">
+            <div className="h-10 flex border-b border-border bg-surface">
               {days.map((day, i) => {
                 const isToday = i === todayIndex
                 const isFirst = day.getDate() === 1
@@ -221,16 +221,16 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
                   <div
                     key={day.toISOString()}
                     className={`shrink-0 flex flex-col items-center justify-end pb-1 relative
-                      ${isToday ? 'bg-primary/10' : isSun ? 'bg-surface/30' : ''}
-                      ${isFirst ? 'border-l border-outline-variant/15' : ''}`}
+ ${isToday ? 'bg-brand-soft' : isSun ? 'bg-surface' : ''}
+ ${isFirst ? 'border-l border-border' : ''}`}
                     style={{ width: `${colWidth}px` }}
                   >
                     {isFirst && (
-                      <span className="absolute top-0.5 left-1 text-[7px] uppercase tracking-wider font-bold text-on-surface-variant/40">
+                      <span className="absolute top-0.5 left-1 text-xs font-semibold text-text-secondary">
                         {['Th1', 'Th2', 'Th3', 'Th4', 'Th5', 'Th6', 'Th7', 'Th8', 'Th9', 'Th10', 'Th11', 'Th12'][day.getMonth()]}
                       </span>
                     )}
-                    <span className={`text-[9px] tabular-nums font-bold ${isToday ? 'text-primary' : isSun ? 'text-on-surface-variant/25' : 'text-on-surface-variant/50'}`}>
+                    <span className={`text-xs tabular-nums font-semibold ${isToday ? 'text-brand-text' : isSun ? 'text-text-secondary' : 'text-text-secondary'}`}>
                       {formatDay(day)}
                     </span>
                   </div>
@@ -317,13 +317,13 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
               const overdueStartPx = Math.max(0, (taskEndMs - startDate.getTime()) / 86400000 * colWidth) - startPx
 
               return (
-                <div key={task.id} className="h-9 relative border-b border-outline-variant/5 group">
+                <div key={task.id} className="h-9 relative border-b border-border group">
                   {/* Background column shading */}
                   <div className="absolute inset-0 flex pointer-events-none">
                     {days.map((day, j) => (
                       <div
                         key={day.toISOString()}
-                        className={`h-full border-r border-outline-variant/5 ${j === todayIndex ? 'bg-primary/5' : day.getDay() === 0 ? 'bg-surface/30' : ''}`}
+                        className={`h-full border-r border-border ${j === todayIndex ? 'bg-brand-soft' : day.getDay() === 0 ? 'bg-surface' : ''}`}
                         style={{ width: `${colWidth}px` }}
                       />
                     ))}
@@ -332,7 +332,7 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
                   {/* Today vertical marker (real-time position) */}
                   {todayIndex >= 0 && (
                     <div
-                      className="absolute top-0 bottom-0 w-px bg-error/40 z-10 pointer-events-none"
+                      className="absolute top-0 bottom-0 w-px bg-danger z-10 pointer-events-none"
                       style={{ 
                         left: `${todayIndex * colWidth + (currentTime.getHours() / 24 + currentTime.getMinutes() / 1440 + currentTime.getSeconds() / 86400) * colWidth}px` 
                       }}
@@ -341,7 +341,7 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
 
                   {/* Bar container with tooltip */}
                   <div
-                    className={`absolute top-1.5 h-6 z-20 hover:brightness-110 transition-all cursor-default ${overdue ? 'animate-pulse' : ''}`}
+                    className={`absolute top-1.5 h-6 z-20 transition-all cursor-default ${overdue ? 'animate-pulse' : ''}`}
                     style={{ left: `${startPx}px`, width: `${totalBarPx}px`, minWidth: '12px' }}
                     onMouseMove={(e) => setTooltip({ visible: true, x: e.clientX, y: e.clientY, task })}
                     onMouseLeave={() => setTooltip(prev => ({ ...prev, visible: false }))}
@@ -355,7 +355,7 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
                         return (
                           <div
                             key={`${seg.status}-${seg.s}-${seg.e}`}
-                            className="h-full border-r border-surface-container-lowest/30 last:border-0"
+                            className="h-full border-r border-border last:border-0"
                             style={{ width: `${segPx}px`, backgroundColor: segStyle.bg }}
                           />
                         )
@@ -381,7 +381,7 @@ export default function GanttChart({ tasks = [], projectStart, projectEnd }) {
                     className="absolute top-1.5 h-6 flex items-center pointer-events-none transition-opacity opacity-50 group-hover:opacity-100 z-10"
                     style={{ left: `${colStart * colWidth + totalBarPx + 8}px` }}
                   >
-                    <span className="text-[10px] text-on-surface-variant font-medium whitespace-nowrap">{task.title}</span>
+                    <span className="text-xs text-text-secondary font-medium whitespace-nowrap">{task.title}</span>
                   </div>
                 </div>
               )

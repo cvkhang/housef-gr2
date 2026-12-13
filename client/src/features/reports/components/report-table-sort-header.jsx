@@ -25,13 +25,13 @@ export default function ReportTableSortHeader({
   const alignmentClass = getAlignmentClass(align)
 
   return (
-    <th className={`py-4 px-6 text-[0.625rem] font-black text-on-surface uppercase tracking-widest border-b border-outline-variant/10 ${alignmentClass}`}>
+    <th className={`py-4 px-6 text-xs font-semibold text-text border-b border-border ${alignmentClass}`}>
       <button
         type="button"
         onClick={() => onSort(sortKey)}
         className={`inline-flex items-center gap-2 ${alignmentClass} transition-colors ${
-          isActive ? 'text-primary' : 'text-on-surface hover:text-primary'
-        }`}
+ isActive ? 'text-brand-text' : 'text-text hover:text-brand-text'
+ }`}
       >
         <span>{children}</span>
         <SortIcon direction={direction} isActive={isActive} />

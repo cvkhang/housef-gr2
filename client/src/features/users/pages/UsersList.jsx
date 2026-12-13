@@ -10,14 +10,14 @@ import { BRANCH_LABELS } from '../../../lib/constants';
 
 const ROLE_LABELS = { ADMIN: 'Admin', MANAGER: 'Quản lý', STAFF: 'Nhân viên', BOD: 'Ban GĐ' };
 const ROLE_COLORS = {
-  ADMIN: 'bg-surface-container-highest text-on-surface border border-outline-variant/30',
-  MANAGER: 'bg-surface-container-high text-on-surface-variant border border-outline-variant/20',
-  BOD: 'bg-primary/10 text-primary border border-primary/20',
-  STAFF: 'bg-surface-container text-on-surface-variant border border-outline-variant/10',
+  ADMIN: 'bg-subtle text-text border border-border',
+  MANAGER: 'bg-subtle text-text-secondary border border-border',
+  BOD: 'bg-brand-soft text-brand-text border border-brand',
+  STAFF: 'bg-subtle text-text-secondary border border-border',
 };
 const DEPT_LABELS = { DESIGN: 'Thiết kế', TECHNICAL: 'Kỹ thuật', CONSTRUCTION: 'Thi công' };
 
-const tableHeaderCellClass = 'py-4 px-6 text-[0.625rem] font-black text-on-surface uppercase tracking-widest border-b border-outline-variant/10';
+const tableHeaderCellClass = 'py-4 px-6 text-xs font-semibold text-text border-b border-border';
 const tableCellClass = 'py-5 px-6';
 
 const SORT_ACCESSORS = {
@@ -114,13 +114,13 @@ export default function UsersList() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <h2 className="text-4xl font-extrabold tracking-tighter text-on-surface mb-2">Quản lý Nhân sự</h2>
-          <p className="text-on-surface-variant font-medium">
-            Tổng số <span className="text-primary font-bold">{total}</span> tài khoản trong hệ thống.
+          <h2 className="text-2xl font-semibold text-text mb-2">Quản lý Nhân sự</h2>
+          <p className="text-text-secondary font-medium">
+            Tổng số <span className="text-brand-text font-semibold">{total}</span> tài khoản trong hệ thống.
           </p>
         </div>
         <button onClick={handleCreate}
-          className="flex items-center gap-2 bg-primary text-on-primary px-6 py-3 text-[0.6875rem] font-bold uppercase tracking-widest hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer">
+          className="flex items-center gap-2 bg-brand text-on-brand px-6 py-3 text-xs font-semibold transition-all cursor-pointer">
           <UserPlus size={16} />
           Tạo tài khoản
         </button>
@@ -129,15 +129,15 @@ export default function UsersList() {
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center gap-3">
         {/* Search */}
-        <form onSubmit={handleSearch} className="flex items-center flex-1 min-w-[240px] bg-surface-container-high border border-transparent hover:border-outline-variant/20 focus-within:border-primary/50 transition-colors">
-          <Search size={16} className="ml-4 text-on-surface-variant shrink-0" />
+        <form onSubmit={handleSearch} className="flex items-center flex-1 min-w-[240px] bg-subtle border border-transparent hover:border-border focus-within:border-brand transition-colors">
+          <Search size={16} className="ml-4 text-text-secondary shrink-0" />
           <input
             value={searchInput}
             onChange={e => setSearchInput(e.target.value)}
             placeholder="Tìm tên, email, chức vụ..."
-            className="flex-1 bg-transparent px-3 py-3 text-sm text-on-surface outline-none placeholder:text-on-surface-variant/50"
+            className="flex-1 bg-transparent px-3 py-3 text-sm text-text outline-none placeholder:text-text-secondary"
           />
-          <button type="submit" className="px-4 py-3 text-[10px] font-bold text-primary uppercase tracking-wider hover:bg-primary/10 transition-colors">
+          <button type="submit" className="px-4 py-3 text-xs font-semibold text-brand-text hover:bg-brand-soft transition-colors">
             Tìm
           </button>
         </form>
@@ -145,51 +145,51 @@ export default function UsersList() {
         {/* Role filter */}
         <div className="relative">
           <select value={roleFilter} onChange={e => { setRoleFilter(e.target.value); setPage(1); }}
-            className="appearance-none bg-surface-container-high text-on-surface text-xs font-bold uppercase tracking-widest pl-4 pr-10 py-3 border border-transparent hover:border-outline-variant/20 focus:ring-0 cursor-pointer outline-none transition-colors">
+            className="appearance-none bg-subtle text-text text-xs font-semibold pl-4 pr-10 py-3 border border-transparent hover:border-border focus:ring-0 cursor-pointer outline-none transition-colors">
             <option value="">Tất cả vai trò</option>
             {Object.entries(ROLE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
-          <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant" />
+          <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-text-secondary" />
         </div>
 
         {/* Branch filter */}
         <div className="relative">
           <select value={branchFilter} onChange={e => { setBranchFilter(e.target.value); setPage(1); }}
-            className="appearance-none bg-surface-container-high text-on-surface text-xs font-bold uppercase tracking-widest pl-4 pr-10 py-3 border border-transparent hover:border-outline-variant/20 focus:ring-0 cursor-pointer outline-none transition-colors">
+            className="appearance-none bg-subtle text-text text-xs font-semibold pl-4 pr-10 py-3 border border-transparent hover:border-border focus:ring-0 cursor-pointer outline-none transition-colors">
             <option value="">Tất cả chi nhánh</option>
             {Object.entries(BRANCH_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
-          <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant" />
+          <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-text-secondary" />
         </div>
 
         {/* Status filter */}
         <div className="relative">
           <select value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setPage(1); }}
-            className="appearance-none bg-surface-container-high text-on-surface text-xs font-bold uppercase tracking-widest pl-4 pr-10 py-3 border border-transparent hover:border-outline-variant/20 focus:ring-0 cursor-pointer outline-none transition-colors">
+            className="appearance-none bg-subtle text-text text-xs font-semibold pl-4 pr-10 py-3 border border-transparent hover:border-border focus:ring-0 cursor-pointer outline-none transition-colors">
             <option value="">Tất cả trạng thái</option>
             <option value="ACTIVE">Đang hoạt động</option>
             <option value="LOCKED">Đã khóa</option>
           </select>
-          <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant" />
+          <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-text-secondary" />
         </div>
       </div>
 
       {/* Table */}
-      <Card className="p-0 overflow-hidden bg-surface-container-low">
+      <Card padded={false}>
         {isLoading ? (
           <div className="p-12 space-y-4">
             {Array(5).fill(0).map((_, i) => (
-              <div key={i} className="h-16 bg-surface-container-high animate-pulse" />
+              <div key={i} className="h-16 bg-subtle animate-pulse" />
             ))}
           </div>
         ) : users.length === 0 ? (
           <div className="p-20 text-center flex flex-col items-center space-y-4">
-            <ShieldCheck size={40} className="text-on-surface-variant opacity-30" />
-            <p className="text-on-surface font-bold">Không tìm thấy người dùng nào.</p>
-            <p className="text-sm text-on-surface-variant">Thử thay đổi bộ lọc hoặc tạo tài khoản mới.</p>
+            <ShieldCheck size={40} className="text-text-secondary opacity-30" />
+            <p className="text-text font-semibold">Không tìm thấy người dùng nào.</p>
+            <p className="text-sm text-text-secondary">Thử thay đổi bộ lọc hoặc tạo tài khoản mới.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto no-scrollbar">
+          <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-left border-collapse">
               <thead>
                 <tr className="bg-surface">
@@ -211,13 +211,13 @@ export default function UsersList() {
                   <th className={`${tableHeaderCellClass} text-right`}>Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-outline-variant/5">
+              <tbody className="divide-y divide-border">
                 {sortedUsers.map(user => (
-                  <tr key={user.id} className="group hover:bg-surface-container/50 transition-colors">
+                  <tr key={user.id} className="group hover:bg-subtle transition-colors">
                     {/* Avatar + Name */}
                     <td className={tableCellClass}>
                       <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 bg-surface-container-high overflow-hidden shrink-0 grayscale">
+                        <div className="w-10 h-10 bg-subtle overflow-hidden shrink-0">
                           <img
                             alt={user.fullName}
                             src={user.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'U')}&background=c89f59&color=000`}
@@ -225,15 +225,15 @@ export default function UsersList() {
                           />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-bold text-on-surface text-sm truncate group-hover:text-primary transition-colors">{user.fullName}</p>
-                          <p className="text-[10px] text-on-surface-variant uppercase tracking-widest truncate mt-1">{user.email}</p>
-                          {user.position && <p className="text-[10px] text-on-surface-variant/60 uppercase tracking-widest mt-1">{user.position}</p>}
+                          <p className="font-semibold text-text text-sm truncate group-hover:text-brand-text transition-colors">{user.fullName}</p>
+                          <p className="text-xs text-text-secondary truncate mt-1">{user.email}</p>
+                          {user.position && <p className="text-xs text-text-secondary mt-1">{user.position}</p>}
                         </div>
                       </div>
                     </td>
                     {/* Role */}
                     <td className={tableCellClass}>
-                      <span className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold uppercase tracking-widest ${ROLE_COLORS[user.role] || 'bg-surface-container-highest text-on-surface-variant'}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold ${ROLE_COLORS[user.role] || 'bg-subtle text-text-secondary'}`}>
                         {ROLE_LABELS[user.role] || user.role}
                       </span>
                     </td>
@@ -243,18 +243,18 @@ export default function UsersList() {
                     </td>
                     {/* Department */}
                     <td className={tableCellClass}>
-                      <Badge className="bg-surface-container-highest border-none text-on-surface-variant">
+                      <Badge className="bg-subtle border-none text-text-secondary">
                         {DEPT_LABELS[user.department] || '—'}
                       </Badge>
                     </td>
                     {/* Status */}
                     <td className={`${tableCellClass} text-center`}>
-                      <span className={`inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold uppercase tracking-widest border ${
-                        user.status === 'ACTIVE'
-                          ? 'bg-primary/10 text-primary border-primary/20'
-                          : 'bg-surface-container-lowest text-on-surface-variant/50 border-outline-variant/10'
-                      }`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${user.status === 'ACTIVE' ? 'bg-primary/70' : 'bg-on-surface-variant/30'}`} />
+                      <span className={`inline-flex items-center gap-1.5 px-2 py-1 text-xs font-semibold border ${
+ user.status === 'ACTIVE'
+ ? 'bg-brand-soft text-brand-text border-brand'
+ : 'bg-surface text-text-secondary border-border'
+ }`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${user.status === 'ACTIVE' ? 'bg-brand' : 'bg-text-secondary'}`} />
                         {user.status === 'ACTIVE' ? 'Hoạt động' : 'Đã khóa'}
                       </span>
                     </td>
@@ -262,16 +262,16 @@ export default function UsersList() {
                     <td className={tableCellClass}>
                       <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button onClick={() => handleEdit(user)}
-                          className="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/10 transition-colors rounded" title="Chỉnh sửa">
+                          className="p-2 text-text-secondary hover:text-brand-text hover:bg-brand-soft transition-colors rounded" title="Chỉnh sửa">
                           <Pencil size={15} />
                         </button>
                         <button onClick={() => handleToggleLock(user)}
-                          className={`p-2 transition-colors rounded ${user.status === 'ACTIVE' ? 'text-on-surface-variant hover:text-warning hover:bg-warning/10' : 'text-warning hover:text-on-surface-variant hover:bg-surface-container'}`}
+                          className={`p-2 transition-colors rounded ${user.status === 'ACTIVE' ? 'text-text-secondary hover:text-warning hover:bg-warning-soft' : 'text-warning hover:text-text-secondary hover:bg-subtle'}`}
                           title={user.status === 'ACTIVE' ? 'Khóa tài khoản' : 'Mở khóa'}>
                           {user.status === 'ACTIVE' ? <Lock size={15} /> : <Unlock size={15} />}
                         </button>
                         <button onClick={() => handleDelete(user)}
-                          className="p-2 text-on-surface-variant hover:text-error hover:bg-error/10 transition-colors rounded" title="Xóa">
+                          className="p-2 text-text-secondary hover:text-danger hover:bg-danger-soft transition-colors rounded" title="Xóa">
                           <Trash2 size={15} />
                         </button>
                       </div>
@@ -287,25 +287,25 @@ export default function UsersList() {
       {/* Pagination */}
       {!isLoading && users.length > 0 && (
         <div className="flex items-center justify-between">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+          <p className="text-xs font-semibold text-text-secondary">
             Hiển thị {users.length}/{total} người dùng
           </p>
           {totalPages > 1 && (
             <div className="flex items-center gap-2">
               <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-                className="w-10 h-10 border border-outline-variant/10 flex items-center justify-center text-on-surface-variant hover:border-primary hover:text-primary transition-all disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">
+                className="w-10 h-10 border border-border flex items-center justify-center text-text-secondary hover:border-brand hover:text-brand-text transition-all disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">
                 <ChevronLeft size={16} />
               </button>
               {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
                 <button key={p} onClick={() => setPage(p)}
-                  className={`w-10 h-10 border flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${
-                    p === page ? 'bg-primary/10 text-primary border-primary/20' : 'border-outline-variant/10 text-on-surface-variant hover:border-primary hover:text-primary'
-                  }`}>
+                  className={`w-10 h-10 border flex items-center justify-center text-xs font-semibold transition-all cursor-pointer ${
+ p === page ? 'bg-brand-soft text-brand-text border-brand' : 'border-border text-text-secondary hover:border-brand hover:text-brand-text'
+ }`}>
                   {p}
                 </button>
               ))}
               <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-                className="w-10 h-10 border border-outline-variant/10 flex items-center justify-center text-on-surface-variant hover:border-primary hover:text-primary transition-all disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">
+                className="w-10 h-10 border border-border flex items-center justify-center text-text-secondary hover:border-brand hover:text-brand-text transition-all disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">
                 <ChevronRight size={16} />
               </button>
             </div>
