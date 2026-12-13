@@ -1,72 +1,154 @@
-import { Search, LogOut, Menu, Sun, Moon } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ChevronRight, LogOut, Moon, PanelLeft, Search, Sun, UserRound } from 'lucide-react';
+import Avatar from '../../components/ui/Avatar';
+import Button from '../../components/ui/Button';
+import Popover from '../../components/ui/Popover';
+import NotificationDropdown from '../../features/notifications/components/NotificationDropdown';
+import { USER_ROLE_LABELS } from '../../lib/constants';
 import useAuthStore from '../../stores/useAuthStore';
 import useThemeStore from '../../stores/useThemeStore';
-import NotificationDropdown from '../../features/notifications/components/NotificationDropdown';
+import { SECTION_LABELS } from './nav-items';
 
-export default function Topbar({ onToggleSidebar, isSidebarOpen }) {
+const DETAIL_LABELS = { projects: 'Chi tiết dự án', tasks: 'Chi tiết công việc' };
+
+// Đường dẫn tới trang hiện tại: "Dự án › Chi tiết dự án".
+function Breadcrumb() {
+  const { pathname } = useLocation();
+  const [section, detail] = pathname.split('/').filter(Boolean);
+  const label = SECTION_LABELS[section] ?? '';
+
+  if (!detail || !DETAIL_LABELS[section]) {
+    return <p className="truncate text-sm font-medium text-text">{label}</p>;
+  }
+  return (
+    <nav aria-label="Vị trí trang" className="flex min-w-0 items-center gap-1.5 text-sm">
+      <Link to={`/${section}`} className="shrink-0 text-text-secondary hover:text-text">
+        {label}
+      </Link>
+      <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-text-tertiary" />
+      <span aria-current="page" className="truncate font-medium text-text">
+        {DETAIL_LABELS[section]}
+      </span>
+    </nav>
+  );
+}
+
+// Tìm dự án theo tên: chuyển sang trang Dự án với ?search=.
+function ProjectSearch() {
+  const navigate = useNavigate();
+  const [term, setTerm] = useState('');
+
+  const submit = (event) => {
+    event.preventDefault();
+    const q = term.trim();
+    navigate(q ? `/projects?search=${encodeURIComponent(q)}` : '/projects');
+  };
+
+  return (
+    <form role="search" onSubmit={submit} className="relative hidden w-72 lg:block">
+      <Search
+        size={16}
+        strokeWidth={1.75}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-tertiary"
+      />
+      <input
+        type="search"
+        value={term}
+        onChange={(e) => setTerm(e.target.value)}
+        aria-label="Tìm dự án theo tên"
+        placeholder="Tìm dự án theo tên…"
+        className="h-9 w-full rounded-md border border-border bg-bg pr-3 pl-9 text-sm text-text placeholder:text-text-tertiary focus:border-brand focus:outline-none"
+      />
+    </form>
+  );
+}
+
+function AccountMenu() {
+  const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
-  const navigate = useNavigate();
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
+
+  const itemClass =
+    'flex h-9 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-text hover:bg-subtle transition-colors duration-150 ease-out';
+
   return (
-    <header className="h-16 flex justify-between items-center px-10 w-full bg-surface z-50 sticky top-0 border-b border-outline-variant/15 shrink-0 transition-all duration-300">
-      <div className="flex items-center flex-1">
-        <button 
-           onClick={onToggleSidebar}
-           className="mr-6 text-on-surface-variant hover:text-primary transition-colors p-2"
-           title={isSidebarOpen ? "Thu gọn menu" : "Mở rộng menu"}
+    <Popover
+      className="w-64"
+      trigger={({ props }) => (
+        <button
+          type="button"
+          aria-label="Tài khoản"
+          className="flex h-9 items-center gap-2 rounded-md pr-2 pl-1 hover:bg-subtle"
+          {...props}
         >
-          <Menu size={20} />
+          <Avatar name={user?.fullName} src={user?.avatarUrl} />
+          <span className="hidden max-w-40 truncate text-sm font-medium text-text lg:block">{user?.fullName}</span>
         </button>
-        <div className="relative w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg" size={18} />
-          <input 
-            className="w-full bg-surface-container-low border-none focus:ring-0 focus:bg-surface-bright text-sm text-on-surface pl-10 py-2 cubic-transition outline-none" 
-            placeholder="Tìm kiếm dự án, công việc..." 
-            type="text"
-          />
-        </div>
-      </div>
-        <div className="flex items-center space-x-6">
-          <NotificationDropdown />
-
-          <button
-            onClick={toggleTheme}
-            className="text-on-surface-variant hover:text-primary transition-colors p-2 cursor-pointer"
-            title={theme === 'dark' ? 'Chuyển sang Light Mode' : 'Chuyển sang Dark Mode'}
-          >
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-
-          <div className="h-6 border-l border-outline-variant/20"></div>
-
-          <div className="flex items-center space-x-4">
-            <div className="text-right">
-              <p className="text-sm font-bold text-on-surface tracking-tight">{user?.fullName || 'System User'}</p>
-              <p className="text-[10px] text-on-surface-variant uppercase tracking-wider">{user?.role || 'Guest'}</p>
-            </div>
-            <div className="w-10 h-10 bg-surface-container-highest overflow-hidden select-none">
-              <img 
-                alt="User Avatar" 
-                className="w-full h-full object-cover" 
-                src={user?.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || 'U')}&background=c89f59&color=0e0e0e`}
-              />
-            </div>
-            <button 
-              onClick={handleLogout}
-              className="text-on-surface-variant hover:text-error cubic-transition ml-2 cursor-pointer p-2"
-              title="Đăng xuất"
-            >
-              <LogOut size={18} strokeWidth={2.5} />
+      )}
+    >
+      {({ close }) => (
+        <div>
+          <div className="border-b border-border px-3 py-3">
+            <p className="truncate text-sm font-medium text-text">{user?.fullName}</p>
+            <p className="truncate text-xs text-text-secondary">
+              {USER_ROLE_LABELS[user?.role] ?? user?.role} · {user?.email}
+            </p>
+          </div>
+          <div className="flex flex-col p-1">
+            <Link to="/account" onClick={close} className={itemClass}>
+              <UserRound size={16} strokeWidth={1.75} aria-hidden="true" />
+              Tài khoản
+            </Link>
+            <button type="button" onClick={toggleTheme} className={itemClass}>
+              {theme === 'dark' ? (
+                <Sun size={16} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Moon size={16} strokeWidth={1.75} aria-hidden="true" />
+              )}
+              {theme === 'dark' ? 'Dùng giao diện sáng' : 'Dùng giao diện tối'}
+            </button>
+            <button type="button" onClick={handleLogout} className={itemClass}>
+              <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
+              Đăng xuất
             </button>
           </div>
         </div>
-    </header>
+      )}
+    </Popover>
   );
 }
 
+// DESIGN.md mục 5.1: cao 56 px; tên trang bên trái; tìm kiếm, thông báo, tài khoản bên phải.
+export default function Topbar({ collapsed, onToggleSidebar }) {
+  return (
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-surface px-4 md:px-6">
+      <div className="-ml-2 hidden md:block">
+        <Button
+          variant="ghost"
+          icon={PanelLeft}
+          onClick={onToggleSidebar}
+          aria-label={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+          title={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+        />
+      </div>
+      <span className="text-base font-semibold text-text md:hidden">HouseF</span>
+      <div className="min-w-0 flex-1">
+        <div className="hidden md:block">
+          <Breadcrumb />
+        </div>
+      </div>
+      <ProjectSearch />
+      <div className="hidden items-center gap-1 md:flex">
+        <NotificationDropdown />
+        <AccountMenu />
+      </div>
+    </header>
+  );
+}

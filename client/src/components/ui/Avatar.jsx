@@ -1,29 +1,27 @@
-import React from 'react';
+const SIZES = {
+  sm: 'size-6 text-xs',
+  md: 'size-8 text-xs',
+  lg: 'size-10 text-sm',
+  xl: 'size-16 text-lg',
+};
 
-export default function Avatar({ 
-  src, 
-  alt = 'Avatar', 
-  name, 
-  size = 'md', 
-  className = '',
-  color = 'c89f59' 
-}) {
-  const sizes = {
-    sm: "w-6 h-6 text-[8px]",
-    md: "w-8 h-8 text-[10px]",
-    lg: "w-10 h-10 text-xs",
-    xl: "w-16 h-16 text-sm"
-  };
+const initialsOf = (name = '') =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(-2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase();
 
-  const imageSrc = src || `https://ui-avatars.com/api/?name=${encodeURIComponent(name || alt)}&background=${color}&color=000`;
-
+// Không có ảnh thì hiện chữ cái đầu của hai từ cuối trong tên (người Việt gọi theo tên cuối).
+export default function Avatar({ src, name = '', size = 'md', className = '' }) {
   return (
-    <div className={`${sizes[size]} bg-surface-container-highest overflow-hidden grayscale hover:grayscale-0 cubic-transition shrink-0 ${className}`}>
-      <img 
-        src={imageSrc} 
-        alt={alt} 
-        className="w-full h-full object-cover shrink-0" 
-      />
-    </div>
+    <span
+      className={`inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-subtle font-medium text-text-secondary ${SIZES[size] ?? SIZES.md} ${className}`}
+    >
+      {src ? <img src={src} alt={name} className="size-full object-cover" /> : <span aria-hidden="true">{initialsOf(name)}</span>}
+      {!src && <span className="sr-only">{name}</span>}
+    </span>
   );
 }

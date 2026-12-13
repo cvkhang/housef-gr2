@@ -1,17 +1,15 @@
-import React, { useState } from 'react';
-import { useNavigate, Navigate } from 'react-router-dom';
-import useAuthStore from '../../../stores/useAuthStore';
+import { useState } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
 import Button from '../../../components/ui/Button';
 import Input from '../../../components/ui/Input';
-import { ArrowRight, Lock, Mail } from 'lucide-react';
+import useAuthStore from '../../../stores/useAuthStore';
 
 export default function Login() {
-  const [email, setEmail] = useState('admin@housef.vn/manager1@housef.vn');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const { login, isLoading, error, isAuthenticated } = useAuthStore();
   const navigate = useNavigate();
 
-  // Redirect if already logged in
   if (isAuthenticated) {
     return <Navigate to="/dashboard" replace />;
   }
@@ -19,82 +17,48 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const success = await login(email, password);
-    if (success) {
-      navigate('/dashboard');
-    }
+    if (success) navigate('/dashboard');
   };
 
   return (
-    <div className="min-h-screen bg-surface flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      
-      {/* Background Decor */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none opacity-20">
-        <div className="absolute -top-1/4 -right-1/4 w-1/2 h-full bg-primary/10 blur-[150px] skew-y-12"></div>
-        <div className="absolute -bottom-1/4 -left-1/4 w-1/2 h-full bg-surface-container-low blur-[100px] -skew-y-12"></div>
-      </div>
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-bg px-4 py-12">
+      <div className="w-full max-w-sm">
+        <p className="mb-8 text-center text-2xl font-semibold text-text">HouseF</p>
 
-      <div className="w-full max-w-lg z-10">
-        <div className="text-center mb-16">
-          <h1 className="text-primary font-black tracking-tighter text-4xl mb-2 uppercase">Housef</h1>
-          <p className="text-[0.6875rem] font-bold text-on-surface-variant uppercase tracking-[0.3em]">Architectural OS</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="bg-surface-container-low p-12 border border-outline-variant/10 shadow-2xl relative">
-          
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
-
-          <h2 className="text-2xl font-bold tracking-tight text-on-surface mb-2">Cổng Truy Cập Hệ Thống</h2>
-          <p className="text-on-surface-variant text-sm mb-8">Yêu cầu xác thực bảo mật.</p>
+        <form onSubmit={handleSubmit} className="rounded-md border border-border bg-surface p-6" noValidate>
+          <h1 className="text-lg font-semibold text-text">Đăng nhập</h1>
+          <p className="mt-1 text-sm text-text-secondary">Dùng tài khoản công ty cấp cho bạn.</p>
 
           {error && (
-            <div className="mb-6 p-4 bg-error/10 border border-error/20 text-error text-[0.6875rem] font-bold uppercase tracking-widest text-center">
+            <p role="alert" className="mt-4 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">
               {error}
-            </div>
+            </p>
           )}
 
-          <div className="space-y-6">
-            <Input 
-              label="Địa chỉ Email"
+          <div className="mt-6 flex flex-col gap-4">
+            <Input
+              label="Email"
               type="email"
-              icon={Mail}
-              placeholder="admin@housef.vn"
+              autoComplete="username"
+              placeholder="Ví dụ: ten@housef.vn…"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
-            
-            <Input 
+            <Input
               label="Mật khẩu"
               type="password"
-              icon={Lock}
-              placeholder="••••••••"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
 
-          <div className="mt-12">
-            <Button 
-              type="submit" 
-              className="w-full relative group overflow-hidden" 
-              size="lg"
-              disabled={isLoading}
-            >
-              <div className="absolute inset-0 w-0 bg-primary-dim group-hover:w-full transition-all duration-500 ease-out z-0"></div>
-              <span className="relative z-10 flex items-center justify-center">
-                {isLoading ? 'Đang xác thực...' : 'Đăng Nhập'}
-                {!isLoading && <ArrowRight size={18} className="ml-3 group-hover:translate-x-1 cubic-transition" />}
-              </span>
-            </Button>
-          </div>
+          <Button type="submit" loading={isLoading} className="mt-6 w-full">
+            Đăng nhập
+          </Button>
         </form>
-
-        <div className="text-center mt-12">
-          <p className="text-[10px] text-on-surface-variant uppercase tracking-[0.2em] font-medium">
-             Dành cho nhân sự được cấp phép. <br/> Mọi truy cập đều được giám sát.
-          </p>
-        </div>
       </div>
     </div>
   );

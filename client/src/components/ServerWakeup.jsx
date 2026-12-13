@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Loader2 } from 'lucide-react';
 
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1').replace(/\/api\/v1\/?$/, '');
 const HEALTH_URL = `${API_BASE}/api/v1/health`;
@@ -6,7 +7,6 @@ const RETRY_INTERVAL_MS = 4000;
 
 export default function ServerWakeup({ children }) {
   const [status, setStatus] = useState('checking'); 
-  const [dots, setDots] = useState('');
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
@@ -35,60 +35,21 @@ export default function ServerWakeup({ children }) {
     return () => clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    if (status === 'ready') return;
-    const id = setInterval(() => setDots(d => d.length >= 3 ? '' : d + '.'), 500);
-    return () => clearInterval(id);
-  }, [status]);
-
   if (status === 'ready') return children;
 
   return (
-    <div className="fixed inset-0 bg-surface flex flex-col items-center justify-center z-50 select-none">
-      {/* Animated ring */}
-      <div className="relative mb-12">
-        <div className="w-20 h-20 rounded-full border border-white/5 absolute inset-0" />
-        <div className="w-20 h-20 rounded-full border-t border-l border-primary animate-spin" />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
-        </div>
-      </div>
-
-      <p className="text-[0.625rem] text-on-surface-variant uppercase tracking-[0.3em] font-bold mb-3">
-        {status === 'checking' ? 'Đang kiểm tra kết nối' : 'Đang khởi động máy chủ'}
+    <div role="status" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-bg px-6 text-center">
+      <Loader2 size={24} strokeWidth={1.75} aria-hidden="true" className="animate-spin text-text-tertiary" />
+      <p className="text-lg font-semibold text-text">
+        {status === 'checking' ? 'Đang kết nối máy chủ' : 'Máy chủ đang khởi động'}
       </p>
-
-      <h2 className="text-2xl font-bold text-on-surface mb-2 tracking-tight">
-        {status === 'checking' ? `Kết nối${dots}` : `Vui lòng chờ${dots}`}
-      </h2>
-
-      <p className="text-sm text-on-surface-variant/60 max-w-xs text-center leading-relaxed">
+      <p className="max-w-xs text-sm text-text-secondary">
         {status === 'checking'
-          ? 'Đang thiết lập kết nối đến máy chủ...'
-          : 'Máy chủ đang trong trạng thái ngủ đông. Quá trình này mất khoảng 30–60 giây.'}
+          ? 'Vui lòng chờ trong giây lát.'
+          : 'Máy chủ miễn phí tự ngủ khi lâu không dùng. Lần mở đầu tiên mất khoảng 30–60 giây.'}
       </p>
-
       {status === 'waking' && elapsed > 0 && (
-        <p className="mt-6 text-xs text-on-surface-variant/40 font-mono tabular-nums">
-          {elapsed}s
-        </p>
-      )}
-
-      {status === 'waking' && (
-        <div className="mt-12 flex flex-col items-center gap-2 opacity-40">
-          <div className="flex gap-1.5">
-            {[0, 1, 2, 3, 4].map(i => (
-              <div
-                key={i}
-                className="w-1 bg-primary rounded-full animate-pulse"
-                style={{
-                  height: `${8 + Math.sin(i * 0.8) * 8}px`,
-                  animationDelay: `${i * 150}ms`,
-                }}
-              />
-            ))}
-          </div>
-        </div>
+        <p className="text-xs text-text-secondary tabular-nums">Đã chờ {elapsed} giây</p>
       )}
     </div>
   );

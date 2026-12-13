@@ -35,6 +35,13 @@ export const USER_ROLE = {
   BOD: 'BOD',
 }
 
+export const USER_ROLE_LABELS = {
+  ADMIN: 'Quản trị hệ thống',
+  MANAGER: 'Quản lý',
+  STAFF: 'Nhân viên',
+  BOD: 'Ban giám đốc',
+}
+
 export const DEPARTMENT = {
   DESIGN: 'DESIGN',
   TECHNICAL: 'TECHNICAL',

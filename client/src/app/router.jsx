@@ -10,6 +10,8 @@ const ProjectDetail = lazy(() => import('../features/projects/pages/ProjectDetai
 const Tasks = lazy(() => import('../features/tasks/pages/Tasks'))
 const TaskDetail = lazy(() => import('../features/tasks/pages/TaskDetail'))
 const UsersList = lazy(() => import('../features/users/pages/UsersList'))
+const NotificationsPage = lazy(() => import('../features/notifications/pages/NotificationsPage'))
+const AccountPage = lazy(() => import('../features/account/pages/AccountPage'))
 const Reports = lazy(() => import('../features/reports/pages/Reports').then((m) => ({ default: m.Reports })))
 import Login from '../features/auth/pages/Login'
 import useAuthStore from '../stores/useAuthStore'
@@ -44,8 +46,8 @@ function AppRouter() {
           <Route path="/users" element={<UsersList />} />
           <Route path="/activity-log" element={<ActivityLog />} />
           <Route path="/reports" element={<Reports />} />
-          
-          <Route path="/settings" element={<div className="text-center p-20 text-on-surface-variant">Settings (In Development)</div>} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/account" element={<AccountPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -6,6 +6,16 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 13/12/2026 · Khung giao diện mới: sidebar, thanh trên, điều hướng trên điện thoại
+
+- **Làm gì:** Làm lại khung ứng dụng theo `DESIGN.md` mục 5: sidebar 240 px thu gọn còn 64 px (nhớ lựa chọn trong `localStorage`, máy tính bảng mặc định thu gọn), menu chia nhóm (Báo cáo, Quản trị); thanh trên 56 px có đường dẫn trang, ô tìm dự án theo tên (chuyển sang `/projects?search=`), thông báo và menu tài khoản (đổi sáng/tối, đăng xuất). Dưới 768 px ẩn sidebar, thêm thanh dưới đáy 4 mục: Việc của tôi, Dự án, Thông báo, Tài khoản. Thêm trang `/notifications` và `/account` (trang Tài khoản trên điện thoại liệt kê các mục còn lại để không mất chức năng). Bỏ trang "Cài đặt" đang để trống. Làm lại trang đăng nhập, màn hình chờ máy chủ, `Avatar` (chữ cái đầu, không gọi dịch vụ ảnh bên ngoài), thêm `Popover` cho menu xổ. Đưa `DESIGN.md` lên repo.
+- **Vì sao:** sinh viên muốn làm lại toàn bộ frontend trước khi làm các phân hệ mới, để phân hệ mới dựng thẳng trên nền mới thay vì làm hai lần.
+- **File chính:** `client/src/app/layouts/{AppShell,Sidebar,Topbar,mobile-nav}.jsx`, `client/src/app/layouts/nav-items.js`, `client/src/features/notifications/components/NotificationList.jsx`, `client/src/features/{account,notifications}/pages/`, `client/src/components/ui/{Avatar,Popover}.jsx`.
+- **Nên hiểu:** menu khai báo một lần trong `nav-items.js` (kèm vai trò được thấy), sidebar, thanh dưới đáy và trang Tài khoản cùng đọc từ đó. Ẩn mục menu chỉ là giao diện, quyền thật vẫn kiểm ở server.
+- **Kiểm tra:** `yarn lint` và `yarn build` ở client đạt; chụp màn hình bằng Playwright ở 1440 px và 375 px, sáng và tối, với server chạy trên Postgres cục bộ có dữ liệu mẫu.
+
+---
+
 ## 13/12/2026 · Sửa bộ lọc dự án theo chi nhánh cho MANAGER/BOD
 
 - **Làm gì:** Token đăng nhập và thông tin người dùng (`/auth/login`, `/auth/me`) có thêm `branch`. API `GET /projects` nhận `branch=ALL` (không lọc), `branch=NORTH|CENTRAL|SOUTH` (lọc theo chi nhánh đó); không truyền `branch` thì MANAGER/BOD có chi nhánh chỉ thấy dự án chi nhánh của mình. Trang Danh mục dự án: MANAGER/BOD mở ra thấy sẵn chi nhánh của mình trong ô lọc, chọn "Tất cả chi nhánh" để xem hết. Thêm 3 test trong `server/tests/api/project-branch.test.js`.
