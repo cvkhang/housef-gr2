@@ -63,11 +63,15 @@ export const taskApi = {
     return data.data;
   },
 
-  uploadEvidence: async (taskId, files) => {
+  // onProgress(phần trăm) để hiện tiến trình tải ảnh trên điện thoại.
+  uploadEvidence: async (taskId, files, onProgress) => {
     const formData = new FormData();
     files.forEach(file => formData.append('files', file));
     const { data } = await apiClient.post(`/tasks/${taskId}/evidences`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress: onProgress
+        ? (event) => onProgress(Math.round((event.loaded * 100) / (event.total || 1)))
+        : undefined,
     });
     return data.data;
   },

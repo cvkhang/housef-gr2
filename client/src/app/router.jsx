@@ -41,8 +41,10 @@ function AppRouter() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/projects" element={<ProjectsList />} />
           <Route path="/projects/:projectId" element={<ProjectDetail />} />
-          <Route path="/tasks" element={<Tasks />} />
-          <Route path="/tasks/:taskId" element={<TaskDetail />} />
+          {/* Mở thẳng link công việc: bảng công việc ở phía sau, chi tiết trong panel trượt */}
+          <Route path="/tasks" element={<Tasks />}>
+            <Route path=":taskId" element={<TaskDetail />} />
+          </Route>
           <Route path="/users" element={<UsersList />} />
           <Route path="/activity-log" element={<ActivityLog />} />
           <Route path="/reports" element={<Reports />} />

@@ -1,744 +1,404 @@
-import { useState, useMemo } from 'react';
-import {
-  X, History, Trash2, Pencil, Check, XCircle, Send, Upload,
-  Camera, Paperclip, Calendar, User, Flag, MessageSquare,
-  ExternalLink, Download, Clock, ChevronLeft, Loader2, AlertCircle
-} from 'lucide-react';
-import toast from 'react-hot-toast';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import {
-  useTaskDetails,
-  useUpdateTaskStatus,
-  useUpdateTask,
-  useDeleteTask,
-  useUploadTaskAttachment,
-  useTaskComments,
-  useCreateComment,
-} from '../hooks/useTasks';
-import { fetchProjectById } from '../../projects/api/projectApi';
-import Skeleton from '../../../components/ui/Skeleton';
+import toast from 'react-hot-toast';
+import { Camera, Check, Download, Paperclip, Pencil, Play, RotateCcw, Send, Trash2, Upload } from 'lucide-react';
+import ApprovalTimeline from '../../../components/ui/ApprovalTimeline';
+import Avatar from '../../../components/ui/Avatar';
+import Button from '../../../components/ui/Button';
+import ConfirmDialog from '../../../components/ui/ConfirmDialog';
+import DateInput from '../../../components/ui/DateInput';
+import Drawer from '../../../components/ui/Drawer';
+import EmptyState from '../../../components/ui/EmptyState';
+import Input from '../../../components/ui/Input';
+import Select from '../../../components/ui/Select';
+import { SkeletonText } from '../../../components/ui/Skeleton';
+import StatusBadge from '../../../components/ui/StatusBadge';
+import Textarea from '../../../components/ui/Textarea';
+import { PRIORITY_LABELS, PROJECT_ROLE_LABELS, TASK_STATUS_LABELS, TASK_STATUS_TONES } from '../../../lib/constants';
+import { formatDateTimeVN, formatDateVN, timeAgo } from '../../../lib/format';
 import useAuthStore from '../../../stores/useAuthStore';
-import TaskReviewModal from '../components/TaskReviewModal';
-import EvidenceUploadModal from '../components/EvidenceUploadModal';
-import { TASK_STATUS_LABELS, PRIORITY, PROJECT_ROLE_LABELS } from '../../../lib/constants';
+import { fetchProjectById } from '../../projects/api/projectApi';
+import EvidenceUploadDrawer from '../components/evidence-upload-drawer';
+import TaskReviewDrawer from '../components/task-review-drawer';
+import {
+  useCreateComment,
+  useDeleteTask,
+  useTaskComments,
+  useTaskDetails,
+  useUpdateTask,
+  useUpdateTaskStatus,
+  useUploadTaskAttachment,
+} from '../hooks/useTasks';
 
-const PRIORITY_LABELS = {
-  LOW: 'Thấp',
-  MEDIUM: 'Trung bình',
-  HIGH: 'Cao',
-  URGENT: 'Khẩn cấp'
+const PRIORITY_OPTIONS = Object.entries(PRIORITY_LABELS).map(([value, label]) => ({ value, label }));
+
+// Câu "ai phải làm gì tiếp" theo trạng thái (DESIGN.md mục 1).
+const NEXT_STEP = {
+  TODO: 'Người làm bấm "Bắt đầu thực hiện" khi nhận việc.',
+  IN_PROGRESS: 'Người làm gửi ảnh minh chứng khi xong để quản lý duyệt.',
+  PENDING_REVIEW: 'Quản lý xem minh chứng rồi duyệt hoặc yêu cầu làm lại.',
+  DONE: 'Công việc đã được duyệt, điểm đã tính vào KPI của người làm.',
+  CANCELLED: 'Công việc đã hủy.',
 };
 
-const PRIORITY_COLORS = {
-  LOW: 'text-info bg-info/10 border-info/20',
-  MEDIUM: 'text-warning bg-warning/10 border-warning/20',
-  HIGH: 'text-orange bg-orange/10 border-orange/20',
-  URGENT: 'text-danger bg-danger/10 border-danger/20'
-};
+const toDateInput = (value) => (value ? new Date(value).toISOString().slice(0, 10) : null);
 
+// Các lần duyệt minh chứng, đưa vào ApprovalTimeline.
+const reviewTimeline = (task) =>
+  (task.reviews ?? []).map((r) => ({
+    id: r.id,
+    actor: r.reviewer?.fullName ?? 'Quản lý',
+    action: r.verdict === 'APPROVED' ? 'đã duyệt hoàn thành' : 'yêu cầu làm lại',
+    tone: r.verdict === 'APPROVED' ? 'success' : 'danger',
+    at: r.createdAt,
+    note: r.comment,
+  }));
+
+/**
+ * Chi tiết công việc trong panel trượt. Mở từ bảng công việc (URL /tasks/:id, giữ trang phía sau),
+ * hoặc mở thẳng link: khi đó trang phía sau là bảng công việc.
+ */
 export default function TaskDetail() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { taskId } = useParams();
-  const { user } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const isManager = ['ADMIN', 'MANAGER', 'BOD'].includes(user?.role);
 
-  const { data: task, isLoading } = useTaskDetails(taskId);
-
-  const { mutate: updateStatus } = useUpdateTaskStatus();
-  const { mutate: updateTask, isPending: isUpdating } = useUpdateTask();
-  const { mutate: deleteTask } = useDeleteTask();
-  const { mutate: uploadAttachment, isPending: isUploadingAttachment } = useUploadTaskAttachment();
-  const { data: commentsData } = useTaskComments(taskId);
-  const { mutate: createComment, isPending: isSendingComment } = useCreateComment();
-
-  // Editing State
+  const { data: task, isLoading, isError } = useTaskDetails(taskId);
   const [isEditing, setIsEditing] = useState(false);
-  const [editForm, setEditForm] = useState({
-    title: '',
-    description: '',
-    dueDate: '',
-    assigneeId: '',
-    priority: ''
-  });
+  const [reviewTarget, setReviewTarget] = useState(null);
+  const [isEvidenceOpen, setIsEvidenceOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const { mutate: updateStatus, isPending: isStarting } = useUpdateTaskStatus();
+  const { mutate: deleteTask, isPending: isDeleting } = useDeleteTask();
 
-  // Modals state
-  const [reviewModalData, setReviewModalData] = useState({ isOpen: false, targetStatus: null });
-  const [evidenceModalOpen, setEvidenceModalOpen] = useState(false);
-  const [commentText, setCommentText] = useState('');
+  const close = () => (location.state?.backgroundLocation ? navigate(-1) : navigate('/tasks'));
 
-  // Fetch project members for assignee dropdown
-  const { data: project, isLoading: isLoadingProject } = useQuery({
-    queryKey: ['projects', task?.projectId],
-    queryFn: () => fetchProjectById(task?.projectId),
-    enabled: !!task?.projectId && isEditing,
-  });
-  const projectMembers = project?.members || [];
+  const startTask = () =>
+    updateStatus({ taskId, status: 'IN_PROGRESS' }, { onSuccess: () => toast.success('Đã chuyển sang đang thi công') });
 
-  // --------------------------------------------------------------------------
-  // Group evidences by submission batches interleaved with reviews
-  // --------------------------------------------------------------------------
-  const submissionBatches = useMemo(() => {
-    if (!task) return [];
+  // Một nút chính ở chân panel, theo bước tiếp theo của công việc.
+  const primaryAction = (() => {
+    if (!task || isEditing) return null;
+    if (task.status === 'TODO')
+      return <Button icon={Play} loading={isStarting} onClick={startTask}>Bắt đầu thực hiện</Button>;
+    if (task.status === 'IN_PROGRESS')
+      return <Button icon={Camera} onClick={() => setIsEvidenceOpen(true)}>Gửi minh chứng</Button>;
+    if (task.status === 'PENDING_REVIEW' && isManager)
+      return (
+        <>
+          <Button variant="secondary" icon={RotateCcw} onClick={() => setReviewTarget('IN_PROGRESS')}>Yêu cầu làm lại</Button>
+          <Button icon={Check} onClick={() => setReviewTarget('DONE')}>Duyệt hoàn thành</Button>
+        </>
+      );
+    return null;
+  })();
 
-    const sortedReviews = [...(task.reviews || [])].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-    const sortedEvidences = [...(task.evidences || [])].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-
-    const batches = [];
-    let currentBatchEvidences = [];
-    let reviewIdx = 0;
-
-    sortedEvidences.forEach(ev => {
-      // If current evidence was uploaded after current review, it belongs to NEXT batch
-      while (reviewIdx < sortedReviews.length && new Date(ev.createdAt) > new Date(sortedReviews[reviewIdx].createdAt)) {
-        batches.push({
-          id: `batch-${reviewIdx}`,
-          evidences: currentBatchEvidences,
-          review: sortedReviews[reviewIdx],
-          timestamp: sortedReviews[reviewIdx].createdAt
-        });
-        currentBatchEvidences = [];
-        reviewIdx++;
-      }
-      currentBatchEvidences.push(ev);
-    });
-
-    // Add any reviews that didn't have accompanying evidences or happened after last evidence
-    while (reviewIdx < sortedReviews.length) {
-      batches.push({
-        id: `batch-${reviewIdx}`,
-        evidences: currentBatchEvidences,
-        review: sortedReviews[reviewIdx],
-        timestamp: sortedReviews[reviewIdx].createdAt
-      });
-      currentBatchEvidences = [];
-      reviewIdx++;
-    }
-
-    // If there are leftover evidences, they are the "Current Submission" (no review yet)
-    if (currentBatchEvidences.length > 0) {
-      batches.push({
-        id: 'latest',
-        evidences: currentBatchEvidences,
-        review: null,
-        timestamp: currentBatchEvidences[0].createdAt
-      });
-    }
-
-    return batches;
-  }, [task]);
-
-  // Nạp dữ liệu task vào form ngay khi bấm "Chỉnh sửa", không đồng bộ bằng useEffect.
-  const startEditing = () => {
-    setEditForm({
-      title: task.title,
-      description: task.description || '',
-      dueDate: task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : '',
-      assigneeId: task.assigneeId ?? '',
-      priority: task.priority ?? 'MEDIUM'
-    });
-    setIsEditing(true);
-  };
-
-  const handleSave = () => {
-    const updateData = {};
-    let hasChanges = false;
-
-    if (editForm.title.trim() && editForm.title !== task.title) {
-      updateData.title = editForm.title;
-      hasChanges = true;
-    }
-    if (editForm.description !== (task.description || '')) {
-      updateData.description = editForm.description;
-      hasChanges = true;
-    }
-    const currentDueDate = task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : '';
-    if (editForm.dueDate !== currentDueDate) {
-      updateData.dueDate = editForm.dueDate || null;
-      hasChanges = true;
-    }
-    const newAssigneeId = editForm.assigneeId === '' ? null : Number(editForm.assigneeId);
-    if (newAssigneeId !== (task.assigneeId ?? null)) {
-      updateData.assigneeId = newAssigneeId;
-      hasChanges = true;
-    }
-    if (editForm.priority && editForm.priority !== task.priority) {
-      updateData.priority = editForm.priority;
-      hasChanges = true;
-    }
-
-    if (hasChanges) {
-      updateTask({ taskId, updateData }, {
-        onSuccess: () => {
-          setIsEditing(false);
-          toast.success('Đã lưu thay đổi.');
-        }
-      });
-    } else {
-      setIsEditing(false);
-    }
-  };
-
-  const handleCancelEdit = () => setIsEditing(false);
-
-  const handleDelete = () => {
-    if (confirm('Bạn có chắc chắn muốn xóa công việc này? Thao tác không thể hoàn tác.')) {
-      deleteTask(taskId, { onSuccess: () => navigate(-1) });
-    }
-  };
-
-  const handleClose = () => navigate(-1);
-
-  const handleAttachmentUpload = (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length === 0) return;
-    uploadAttachment({ taskId, files }, {
-      onSuccess: () => {
-        toast.success('Đã tải lên tài liệu đính kèm.');
-        e.target.value = null;
-      }
-    });
-  };
-
-  const handleSendComment = () => {
-    if (!commentText.trim()) return;
-    createComment({ taskId, content: commentText }, {
-      onSuccess: () => setCommentText('')
-    });
-  };
-
-  const handleStartTask = () => {
-    updateStatus({ taskId, status: 'IN_PROGRESS' }, {
-      onSuccess: () => toast.success('Đã bắt đầu thực hiện công việc.')
-    });
-  };
-
-  const isManager = user?.role === 'ADMIN' || user?.role === 'MANAGER' || user?.role === 'BOD';
-
-  if (isLoading) {
-    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg">
-        <div className="bg-surface w-full max-w-6xl h-[90vh] p-12 overflow-hidden border border-border">
-          <div className="flex gap-12 h-full">
-            <div className="w-2/3 space-y-8">
-              <Skeleton className="h-12 w-3/4 mb-4" />
-              <Skeleton className="h-4 w-1/4 mb-8" />
-              <div className="space-y-4">
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-2/3" />
-              </div>
-            </div>
-            <div className="w-1/3 bg-subtle h-full p-8">
-              <Skeleton className="h-64 w-full" />
-            </div>
-          </div>
+  const footer = !task || isEditing || (!isManager && !primaryAction) ? null : (
+    <>
+      {isManager && (
+        <div className="flex gap-2 sm:mr-auto">
+          <Button variant="secondary" icon={Pencil} onClick={() => setIsEditing(true)}>Sửa</Button>
+          <Button variant="ghost" icon={Trash2} aria-label="Xóa công việc" title="Xóa công việc" onClick={() => setIsDeleteOpen(true)} />
         </div>
-      </div>
-    );
-  }
-
-  if (!task) return null;
+      )}
+      {primaryAction}
+    </>
+  );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-8 bg-bg overflow-hidden">
-      <div className="bg-surface w-full max-w-7xl h-full md:h-[95vh] flex flex-col md:flex-row border border-border overflow-hidden zoom-in duration-300">
+    <>
+      <Drawer
+        open
+        onClose={close}
+        size="lg"
+        title={task?.title ?? 'Công việc'}
+        status={task && <StatusBadge tone={TASK_STATUS_TONES[task.status]}>{TASK_STATUS_LABELS[task.status]}</StatusBadge>}
+        footer={footer}
+      >
+        {isLoading ? (
+          <SkeletonText lines={8} />
+        ) : isError || !task ? (
+          <EmptyState title="Không tìm thấy công việc" description="Công việc có thể đã bị xóa, hoặc bạn không thuộc dự án này." />
+        ) : isEditing ? (
+          <TaskEditForm task={task} onDone={() => setIsEditing(false)} />
+        ) : (
+          <TaskView task={task} />
+        )}
+      </Drawer>
 
-        {/* Left Side: Main Content (Scrollable) */}
-        <div className="flex-1 flex flex-col h-full overflow-y-auto bg-surface border-r border-border">
-          {/* Top Navigation / Status Header */}
-          <div className="sticky top-0 z-20 bg-surface px-8 py-4 flex items-center justify-between border-b border-border">
-            <div className="flex items-center gap-4">
-              <button onClick={handleClose} className="p-2 -ml-2 hover:bg-subtle transition-colors rounded-full text-text-secondary flex items-center gap-2">
-                <ChevronLeft size={20} />
-                <span className="hidden md:inline text-xs font-semibold">Quay lại</span>
-              </button>
-              <div className="h-4 w-[1px] bg-border mx-2" />
-            </div>
+      {task && (
+        <>
+          <TaskReviewDrawer isOpen={Boolean(reviewTarget)} task={task} targetStatus={reviewTarget} onClose={() => setReviewTarget(null)} />
+          <EvidenceUploadDrawer isOpen={isEvidenceOpen} taskId={taskId} onClose={() => setIsEvidenceOpen(false)} />
+          <ConfirmDialog
+            open={isDeleteOpen}
+            onClose={() => setIsDeleteOpen(false)}
+            onConfirm={() => deleteTask(taskId, { onSuccess: close })}
+            loading={isDeleting}
+            tone="danger"
+            title={`Xóa công việc "${task.title}"?`}
+            description="Minh chứng, tệp đính kèm và thảo luận của công việc này cũng bị xóa. Không thể hoàn tác."
+            confirmLabel="Xóa công việc"
+          />
+        </>
+      )}
+    </>
+  );
+}
 
-            <div className="flex items-center gap-3">
-              {isEditing ? (
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={handleCancelEdit}
-                    disabled={isUpdating}
-                    className="text-xs font-semibold px-4 py-2 hover:bg-subtle transition-all disabled:opacity-50"
-                  >
-                    Hủy bỏ
-                  </button>
-                  <button
-                    onClick={handleSave}
-                    disabled={isUpdating}
-                    className="text-xs font-semibold px-6 py-2 bg-brand text-on-brand shadow-primary/20 transition-all flex items-center gap-2"
-                  >
-                    {isUpdating && <Loader2 size={12} className="animate-spin" />}
-                    Lưu thay đổi
-                  </button>
-                </div>
-              ) : (
-                <>
-                  {isManager && (
-                    <div className="flex items-center bg-subtle rounded-sm p-1">
-                      <button onClick={startEditing} className="p-2 hover:bg-brand-soft hover:text-brand-text transition-all rounded text-text-secondary" title="Chỉnh sửa">
-                        <Pencil size={18} />
-                      </button>
-                      <button onClick={handleDelete} className="p-2 hover:bg-danger-soft hover:text-danger transition-all rounded text-text-secondary" title="Xóa công việc">
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
-
-          <div className="p-8 md:p-14 space-y-12">
-            {/* Title Section */}
-            <div>
-              {isEditing ? (
-                <div className="space-y-4">
-                  <label className="text-xs font-semibold text-text-secondary">Tiêu đề công việc</label>
-                  <input
-                    value={editForm.title}
-                    onChange={e => setEditForm({ ...editForm, title: e.target.value })}
-                    className="w-full text-2xl md:text-2xl font-semibold bg-subtle border-b-2 border-brand focus:border-brand p-4 outline-none text-text transition-all"
-                    placeholder="Nhập tiêu đề..."
-                  />
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <span className="bg-brand-soft text-brand-text border border-brand text-xs font-semibold px-3 py-1">
-                      {TASK_STATUS_LABELS[task.status]}
-                    </span>
-                    <span className={`text-xs font-semibold px-3 py-1 border ${PRIORITY_COLORS[task.priority]}`}>
-                      {PRIORITY_LABELS[task.priority]}
-                    </span>
-                  </div>
-                  <h1 className="text-2xl md:text-2xl font-semibold text-text leading-[1.1]">
-                    {task.title}
-                  </h1>
-                </div>
-              )}
-            </div>
-
-            {/* Meta Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 py-10 border-y border-border">
-              <div className="space-y-3">
-                <p className="text-xs font-semibold text-text-secondary flex items-center gap-2">
-                  <User size={12} /> Người làm
-                </p>
-                {isEditing ? (
-                  <div className="relative">
-                    <select
-                      value={editForm.assigneeId}
-                      onChange={e => setEditForm({ ...editForm, assigneeId: e.target.value })}
-                      className="w-full bg-subtle text-xs font-semibold p-3 outline-none border border-border focus:border-brand appearance-none pr-8 transition-all"
-                    >
-                      <option value="">Chưa chỉ định</option>
-                      {projectMembers.map(m => (
-                        <option key={m.user?.id} value={m.user?.id}>
-                          {m.user?.fullName} ({PROJECT_ROLE_LABELS[m.roleInProject] || m.roleInProject})
-                        </option>
-                      ))}
-                    </select>
-                    {isLoadingProject && <Loader2 size={14} className="absolute right-8 top-1/2 -translate-y-1/2 animate-spin text-brand-text" />}
-                    <ChevronLeft size={14} className="absolute right-2 top-1/2 -translate-y-1/2 -rotate-90 text-text-secondary pointer-events-none" />
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-subtle text-xs font-semibold flex items-center justify-center border border-border overflow-hidden">
-                      {task.assignee?.avatarUrl ? (
-                        <img src={task.assignee.avatarUrl} className="w-full h-full object-cover" />
-                      ) : <User size={14} className="text-text-secondary" />}
-                    </div>
-                    <span className="text-sm font-semibold text-text">{task.assignee?.fullName || 'Chưa chỉ định'}</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                <p className="text-xs font-semibold text-text-secondary flex items-center gap-2">
-                  <Calendar size={12} /> Hạn chốt
-                </p>
-                {isEditing ? (
-                  <input
-                    type="date"
-                    value={editForm.dueDate}
-                    onChange={e => setEditForm({ ...editForm, dueDate: e.target.value })}
-                    className="w-full bg-subtle text-xs font-semibold p-3 outline-none border border-border focus:border-brand transition-all"
-                  />
-                ) : (
-                  <div className="flex items-center gap-2 text-text">
-                    <span className="text-sm font-semibold">{task.dueDate ? new Date(task.dueDate).toLocaleDateString('vi-VN') : 'Không có hạn'}</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                <p className="text-xs font-semibold text-text-secondary flex items-center gap-2">
-                  <Flag size={12} /> Độ ưu tiên
-                </p>
-                {isEditing ? (
-                  <div className="relative">
-                    <select
-                      value={editForm.priority}
-                      onChange={e => setEditForm({ ...editForm, priority: e.target.value })}
-                      className="w-full bg-subtle text-xs font-semibold p-3 outline-none border border-border focus:border-brand appearance-none pr-8 transition-all"
-                    >
-                      {Object.keys(PRIORITY).map(p => <option key={p} value={p}>{PRIORITY_LABELS[p]}</option>)}
-                    </select>
-                    <ChevronLeft size={14} className="absolute right-2 top-1/2 -translate-y-1/2 -rotate-90 text-text-secondary pointer-events-none" />
-                  </div>
-                ) : (
-                  <span className={`text-xs font-semibold flex items-center gap-1.5 ${PRIORITY_COLORS[task.priority].split(' ')[0]}`}>
-                    {PRIORITY_LABELS[task.priority]}
-                  </span>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                <p className="text-xs font-semibold text-text-secondary flex items-center gap-2">
-                  <Paperclip size={12} /> Dự án
-                </p>
-                <div className="text-sm font-semibold text-text truncate">{task.project?.name || '—'}</div>
-              </div>
-            </div>
-
-            {/* Description */}
-            <div className="space-y-4">
-              <h3 className="text-xs font-semibold text-text-secondary">Mô tả công việc</h3>
-              {isEditing ? (
-                <textarea
-                  value={editForm.description}
-                  onChange={e => setEditForm({ ...editForm, description: e.target.value })}
-                  rows={8}
-                  className="w-full bg-subtle p-6 text-text outline-none border border-border focus:border-brand transition-all leading-relaxed text-sm"
-                  placeholder="Nhập nội dung chi tiết..."
-                />
-              ) : (
-                <p className="text-text leading-relaxed text-lg whitespace-pre-wrap opacity-80 min-h-[100px]">
-                  {task.description || 'Không có mô tả chi tiết.'}
-                </p>
-              )}
-            </div>
-
-            {/* Attachments Section */}
-            <div className="space-y-8 border-t border-border pt-12">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-semibold text-text flex items-center gap-2">
-                  <Paperclip size={16} className="text-brand-text" /> Tài liệu đính kèm
-                </h4>
-                <label className="cursor-pointer group flex items-center gap-2 text-brand-text text-xs font-semibold bg-brand-soft px-4 py-2 hover:bg-brand-soft transition-all rounded-sm">
-                  {isUploadingAttachment ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                  <span>Tải lên</span>
-                  <input type="file" multiple onChange={handleAttachmentUpload} className="hidden" disabled={isUploadingAttachment} />
-                </label>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {task.attachments?.map(att => (
-                  <a
-                    key={att.id}
-                    href={att.fileUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center p-4 bg-subtle border border-border hover:bg-subtle transition-all group"
-                  >
-                    <div className="w-10 h-10 bg-brand-soft text-brand-text flex items-center justify-center mr-4 shrink-0">
-                      <Paperclip size={18} className="opacity-70 group-hover:opacity-100" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-text truncate pr-4">{att.fileName}</p>
-                      <p className="text-xs text-text-secondary mt-1">{att.fileType?.split('/')[1] || 'DOC'}</p>
-                    </div>
-                    <Download size={14} className="text-text-secondary opacity-0 group-hover:opacity-100 transition-opacity ml-2 shrink-0" />
-                  </a>
-                ))}
-                {(!task.attachments || task.attachments.length === 0) && (
-                  <div className="col-span-2 text-center py-10 border border-dashed border-border rounded-sm opacity-50">
-                    <Paperclip size={24} className="mx-auto text-text-secondary mb-2" />
-                    <p className="text-xs text-text-secondary">Không có tệp đính kèm</p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* NEW: Chronological Submission Timeline */}
-            <div className="space-y-12 border-t border-border pt-12">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-semibold text-text flex items-center gap-2">
-                  <History size={16} className="text-brand-text" /> Nhật ký nộp minh chứng {submissionBatches.length > 0 && `(${submissionBatches.length})`}
-                </h4>
-              </div>
-
-              {submissionBatches.length > 0 ? (
-                <div className="space-y-16 pl-4 border-l border-border">
-                  {submissionBatches.map((batch, index) => (
-                    <div key={batch.id} className="relative">
-                      {/* Timeline Connector Dot */}
-                      <div className={`absolute -left-[21px] top-0 w-3 h-3 rounded-full border-2 bg-surface ${batch.review?.verdict === 'REJECTED' ? 'border-danger' : batch.review?.verdict === 'APPROVED' ? 'border-success' : 'border-brand'}`} />
-
-                      <div className="space-y-6">
-                        <div className="flex items-center justify-between">
-                          <h5 className="text-xs font-semibold text-text">
-                            Lần nộp #{index + 1} {batch.id === 'latest' && <span className="ml-2 text-xs bg-brand-soft text-brand-text px-2 py-0.5 rounded-full">Mới nhất</span>}
-                          </h5>
-                          <span className="text-xs text-text-secondary opacity-50">
-                            {new Date(batch.timestamp).toLocaleString('vi-VN')}
-                          </span>
-                        </div>
-
-                        {/* Photos in this batch */}
-                        {batch.evidences.length > 0 ? (
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                            {batch.evidences.map(ev => (
-                              <div key={ev.id} className="relative group aspect-square bg-subtle overflow-hidden ring-1 ring-border rounded-sm">
-                                <img
-                                  src={ev.fileUrl}
-                                  className="w-full h-full object-cover transition-all"
-                                />
-                                <a href={ev.fileUrl} target="_blank" rel="noreferrer" className="absolute inset-0 bg-bg opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                  <ExternalLink size={14} className="text-on-brand" />
-                                </a>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="text-xs italic text-text-secondary opacity-50 p-4 border border-dashed border-border rounded-sm">
-                            Không có hình ảnh đính kèm trong đợt này.
-                          </div>
-                        )}
-
-                        {/* Review result for this batch */}
-                        {batch.review && (
-                          <div className={`mt-4 p-5 border-l-2 ${batch.review.verdict === 'REJECTED' ? 'bg-danger-soft border-danger' : 'bg-success-soft border-success'}`}>
-                            <div className="flex items-center justify-between mb-3">
-                              <div className={`text-xs font-semibold flex items-center gap-1.5 ${batch.review.verdict === 'REJECTED' ? 'text-danger' : 'text-success'}`}>
-                                {batch.review.verdict === 'REJECTED' ? <XCircle size={12} /> : <Check size={12} />}
-                                {batch.review.verdict === 'REJECTED' ? 'Bị từ chối' : 'Đã duyệt'}
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs font-semibold text-text-secondary">Người duyệt: {batch.review.reviewer?.fullName}</span>
-                              </div>
-                            </div>
-                            <p className="text-xs text-text-secondary italic leading-relaxed">
-                              "{batch.review.comment || 'Không có nhận xét chi tiết.'}"
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-16 bg-subtle border border-border rounded-sm">
-                  <Camera size={32} className="mx-auto text-text-secondary mb-3" />
-                  <p className="text-xs italic text-text-secondary opacity-60">Chưa có lần nộp minh chứng nào.</p>
-                </div>
-              )}
-            </div>
-
-            {/* Comments Feed */}
-            <div className="space-y-10 border-t border-border pt-12 pb-20">
-              <div className="flex items-center gap-3">
-                <MessageSquare size={18} className="text-brand-text" />
-                <h4 className="text-xs font-semibold text-text">Thảo luận ({commentsData?.comments?.length || 0})</h4>
-              </div>
-
-              <div className="space-y-8 pl-1 border-l-2 border-border">
-                {commentsData?.comments?.map(comment => (
-                  <div key={comment.id} className="flex gap-5 group pl-6 relative">
-                    <div className="absolute left-[-5px] top-4 w-2 h-2 rounded-full bg-border ring-4 ring-surface" />
-
-                    <div className="relative">
-                      <img
-                        src={comment.author?.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(comment.author?.fullName || 'U')}&background=191a1b&color=d4af37`}
-                        className="w-10 h-10 rounded-sm transition-all group-hover:grayscale-0 border border-border"
-                      />
-                    </div>
-                    <div className="flex-1 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-text">{comment.author?.fullName}</span>
-                        <span className="text-xs text-text-secondary flex items-center gap-1.5">
-                          <Clock size={10} /> {new Date(comment.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} • {new Date(comment.createdAt).toLocaleDateString('vi-VN')}
-                        </span>
-                      </div>
-                      <div className="bg-subtle p-5 rounded-sm border border-border group-hover:border-brand transition-all">
-                        <p className="text-sm text-text-secondary leading-relaxed">{comment.content}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-8">
-                <div className="flex items-start gap-4 bg-subtle p-5 border border-border focus-within:border-brand transition-all">
-                  <div className="w-10 h-10 rounded-sm bg-brand-soft flex items-center justify-center text-brand-text shrink-0 opacity-50 focus-within:opacity-100">
-                    <User size={18} />
-                  </div>
-                  <textarea
-                    value={commentText}
-                    onChange={(e) => setCommentText(e.target.value)}
-                    placeholder="Viết tin nhắn cho đội ngũ..."
-                    className="flex-1 bg-transparent text-text text-sm p-2 outline-none resize-none min-h-[100px]"
-                  />
-                  <button
-                    onClick={handleSendComment}
-                    disabled={!commentText.trim() || isSendingComment}
-                    className="mt-auto p-3.5 bg-brand text-on-brand hover:bg-brand transition-all disabled:opacity-20 flex items-center justify-center shadow-primary/10"
-                  >
-                    {isSendingComment ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Sidebar: Lifecycle & Controls */}
-        <div className="w-full md:w-[420px] h-full bg-surface flex flex-col p-10 overflow-y-auto border-l border-border">
-          <h4 className="text-xs font-semibold mb-12 text-text-secondary border-b border-border pb-5">
-            Quy trình Nghiệm thu
-          </h4>
-
-          <div className="flex-1 space-y-10">
-            {task.status === 'TODO' ? (
-              <div className="space-y-8">
-                <div className="p-10 bg-subtle border border-border text-center space-y-5">
-                  <div className="w-16 h-16 bg-subtle rounded-full flex items-center justify-center mx-auto mb-4">
-                    <History size={28} className="text-text-secondary" />
-                  </div>
-                  <div className="space-y-2">
-                    <h5 className="text-xl font-semibold text-text">Chưa bắt đầu</h5>
-                    <p className="text-xs text-text-secondary leading-relaxed opacity-60">Nhân sự hiện tại chưa tiếp nhận công việc này.</p>
-                  </div>
-                </div>
-                <button
-                  onClick={handleStartTask}
-                  className="w-full bg-brand text-on-brand font-semibold text-xs py-6 flex items-center justify-center gap-3 group"
-                >
-                  Bắt đầu thực hiện <ChevronLeft size={14} className="rotate-180 group-hover:translate-x-1 transition-transform" />
-                </button>
-              </div>
-            ) : task.status === 'IN_PROGRESS' ? (
-              <div className="space-y-8">
-                <div className="p-10 bg-subtle border border-border text-center space-y-5 rounded-sm">
-                  <div className="relative inline-block">
-                    <div className="w-16 h-16 bg-subtle rounded-full flex items-center justify-center mx-auto mb-2">
-                      <Camera size={28} className="text-brand-text animate-pulse" />
-                    </div>
-                    <div className="absolute top-0 right-0 w-4 h-4 bg-brand border-4 border-border rounded-full" />
-                  </div>
-                  <div className="space-y-2">
-                    <h5 className="text-xl font-semibold text-text">Đang thi công</h5>
-                    <p className="text-xs text-text-secondary leading-relaxed opacity-60">Công việc này đang được triển khai thực tế.</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setEvidenceModalOpen(true)}
-                  className="w-full bg-brand text-on-brand font-semibold text-xs py-6 flex items-center justify-center gap-3 group"
-                >
-                  <Camera size={18} strokeWidth={3} className="text-on-brand" /> Nộp Báo cáo Nghiệm thu
-                </button>
-              </div>
-            ) : task.status === 'PENDING_REVIEW' ? (
-              <div className="space-y-8">
-                <div className="p-10 bg-subtle border border-border text-center space-y-5 rounded-sm">
-                  <div className="w-16 h-16 bg-subtle rounded-full flex items-center justify-center mx-auto mb-4">
-                    <History size={28} className="text-brand-text animate-spin-slow" />
-                  </div>
-                  <div className="space-y-2">
-                    <h5 className="text-xl font-semibold text-text">Đang kiểm tra</h5>
-                    <p className="text-xs text-text-secondary leading-relaxed opacity-60">Quản lý cần rà soát lại kết quả và minh chứng hình ảnh.</p>
-                  </div>
-                </div>
-
-                {isManager ? (
-                  <div className="space-y-4">
-                    <button
-                      onClick={() => setReviewModalData({ isOpen: true, targetStatus: 'DONE' })}
-                      className="w-full bg-brand text-on-brand font-semibold text-xs py-6 flex items-center justify-center gap-3 group"
-                    >
-                      <Check size={18} strokeWidth={3} className="transition-transform" /> Duyệt & Hoàn thành
-                    </button>
-                    <button
-                      onClick={() => setReviewModalData({ isOpen: true, targetStatus: 'IN_PROGRESS' })}
-                      className="w-full bg-subtle text-danger font-semibold text-xs py-6 flex items-center justify-center gap-3 group"
-                    >
-                      <XCircle size={18} strokeWidth={2} className="transition-transform" /> Từ chối / Sửa lại
-                    </button>
-                  </div>
-                ) : (
-                  <div className="p-6 bg-subtle border border-border text-center italic text-xs text-text-secondary">
-                    Đã gửi yêu cầu nghiệm thu.<br />Vui lòng đợi cấp quản lý phản hồi.
-                  </div>
-                )}
-              </div>
-            ) : task.status === 'DONE' ? (
-              <div className="space-y-8">
-                <div className="p-10 bg-subtle border border-border text-center space-y-5 rounded-sm">
-                  <div className="w-16 h-16 bg-subtle rounded-full flex items-center justify-center mx-auto mb-2">
-                    <Check size={28} strokeWidth={3} className="text-success" />
-                  </div>
-                  <div className="space-y-2">
-                    <h5 className="text-xl font-semibold text-text">Đã Hoàn thành</h5>
-                    <p className="text-xs text-text-secondary leading-relaxed opacity-60">Kết quả đã được đồng bộ vào báo cáo KPI tháng của nhân sự.</p>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="p-10 bg-subtle border border-border text-center opacity-40">
-                <h5 className="text-sm font-semibold text-text">{TASK_STATUS_LABELS[task.status] || 'Unknown'}</h5>
-              </div>
-            )}
-          </div>
-
-          {/* Progress Audit */}
-          <div className="mt-12 pt-12 border-t border-border space-y-6">
-            <div className="flex items-center justify-between text-xs text-text-secondary font-semibold">
-              <span>Tiến độ giai đoạn</span>
-              <span className="text-brand-text">{task.status === 'DONE' ? '100' : task.status === 'PENDING_REVIEW' ? '90' : task.status === 'IN_PROGRESS' ? '50' : '0'}%</span>
-            </div>
-            <div className="h-1 bg-subtle w-full rounded-full overflow-hidden">
-              <div
-                className="h-full bg-brand transition-all duration-1000 ease-out"
-                style={{ width: `${task.status === 'DONE' ? 100 : task.status === 'PENDING_REVIEW' ? 90 : task.status === 'IN_PROGRESS' ? 50 : 0}%` }}
-              />
-            </div>
-
-            <div className="pt-6 space-y-4">
-              <div className="flex items-start gap-4 opacity-50">
-                <Clock size={16} className="text-text-secondary mt-0.5" />
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold text-text-secondary">Khởi tạo</p>
-                  <p className="text-xs whitespace-nowrap">{new Date(task.createdAt).toLocaleString('vi-VN')}</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-4 opacity-50 border-l border-border ml-2 pl-6">
-                <History size={16} className="text-text-secondary mt-0.5" />
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold text-text-secondary">Cập nhật cuối</p>
-                  <p className="text-xs whitespace-nowrap">{new Date(task.updatedAt).toLocaleString('vi-VN')}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Modals Container */}
-      <TaskReviewModal
-        isOpen={reviewModalData.isOpen}
-        task={task}
-        targetStatus={reviewModalData.targetStatus}
-        onClose={() => setReviewModalData({ ...reviewModalData, isOpen: false })}
-      />
-
-      <EvidenceUploadModal
-        isOpen={evidenceModalOpen}
-        taskId={taskId}
-        onClose={() => setEvidenceModalOpen(false)}
-      />
+function InfoItem({ label, children }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-sm text-text-secondary">{label}</dt>
+      <dd className="mt-1 text-sm text-text">{children}</dd>
     </div>
+  );
+}
+
+function TaskView({ task }) {
+  return (
+    <div className="flex flex-col gap-8">
+      <p className="rounded-md bg-subtle px-3 py-2 text-sm text-text">
+        <span className="font-medium">Bước tiếp theo: </span>
+        {NEXT_STEP[task.status]}
+      </p>
+
+      <dl className="grid grid-cols-2 gap-4">
+        <InfoItem label="Người làm">
+          {task.assignee ? (
+            <span className="flex items-center gap-2">
+              <Avatar name={task.assignee.fullName} src={task.assignee.avatarUrl} size="sm" />
+              {task.assignee.fullName}
+            </span>
+          ) : (
+            <span className="text-text-secondary">Chưa giao</span>
+          )}
+        </InfoItem>
+        <InfoItem label="Hạn hoàn thành">
+          <span className="tabular-nums">{formatDateVN(task.dueDate) || 'Không đặt hạn'}</span>
+        </InfoItem>
+        <InfoItem label="Độ ưu tiên">{PRIORITY_LABELS[task.priority] ?? '—'}</InfoItem>
+        <InfoItem label="Dự án">
+          {task.project ? (
+            <Link to={`/projects/${task.project.id ?? task.projectId}`} className="text-brand-text hover:underline">
+              {task.project.name}
+            </Link>
+          ) : (
+            '—'
+          )}
+        </InfoItem>
+      </dl>
+
+      <section>
+        <h3 className="mb-2 text-sm font-semibold text-text">Mô tả</h3>
+        <p className="text-sm whitespace-pre-wrap text-text">{task.description || <span className="text-text-secondary">Chưa có mô tả.</span>}</p>
+      </section>
+
+      <Attachments task={task} />
+      <Evidences task={task} />
+      <ApprovalTimeline items={reviewTimeline(task)} title="Lịch sử duyệt" />
+      <Comments taskId={task.id} />
+    </div>
+  );
+}
+
+function Attachments({ task }) {
+  const { mutate: upload, isPending } = useUploadTaskAttachment();
+  const attachments = task.attachments ?? [];
+
+  const onFiles = (e) => {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (files.length === 0) return;
+    upload({ taskId: task.id, files }, { onSuccess: () => toast.success('Đã tải lên tệp đính kèm') });
+  };
+
+  return (
+    <section>
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h3 className="text-sm font-semibold text-text">
+          Tệp đính kèm <span className="font-normal text-text-secondary tabular-nums">({attachments.length})</span>
+        </h3>
+        <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md px-3 text-sm font-medium text-text-secondary hover:bg-subtle hover:text-text focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand md:h-8">
+          <Upload size={16} strokeWidth={1.75} aria-hidden="true" />
+          {isPending ? 'Đang tải lên…' : 'Tải tệp lên'}
+          <input type="file" multiple onChange={onFiles} disabled={isPending} className="sr-only" />
+        </label>
+      </div>
+      {attachments.length === 0 ? (
+        <p className="text-sm text-text-secondary">Chưa có tệp nào. Bản vẽ, báo giá… tải lên ở đây.</p>
+      ) : (
+        <ul className="divide-y divide-border border-y border-border">
+          {attachments.map((att) => (
+            <li key={att.id}>
+              <a href={att.fileUrl} target="_blank" rel="noreferrer" className="flex h-11 items-center gap-3 text-sm text-text hover:bg-subtle">
+                <Paperclip size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-text-secondary" />
+                <span className="flex-1 truncate">{att.fileName}</span>
+                <Download size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-text-secondary" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function Evidences({ task }) {
+  const evidences = [...(task.evidences ?? [])].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  return (
+    <section>
+      <h3 className="mb-2 text-sm font-semibold text-text">
+        Ảnh minh chứng <span className="font-normal text-text-secondary tabular-nums">({evidences.length})</span>
+      </h3>
+      {evidences.length === 0 ? (
+        <p className="text-sm text-text-secondary">Chưa có ảnh nào được gửi.</p>
+      ) : (
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {evidences.map((ev) => (
+            <li key={ev.id} className="min-w-0">
+              <a href={ev.fileUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-md border border-border">
+                <img src={ev.fileUrl} alt={`Minh chứng gửi lúc ${formatDateTimeVN(ev.createdAt)}`} className="aspect-square w-full bg-subtle object-cover" />
+              </a>
+              <p className="mt-1 text-xs text-text-secondary tabular-nums">{formatDateTimeVN(ev.createdAt)}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function Comments({ taskId }) {
+  const { data } = useTaskComments(taskId);
+  const { mutate: createComment, isPending } = useCreateComment();
+  const [text, setText] = useState('');
+  const comments = data?.comments ?? [];
+
+  const send = (e) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    createComment({ taskId, content: text }, { onSuccess: () => setText('') });
+  };
+
+  return (
+    <section>
+      <h3 className="mb-3 text-sm font-semibold text-text">
+        Thảo luận <span className="font-normal text-text-secondary tabular-nums">({comments.length})</span>
+      </h3>
+      {comments.length > 0 && (
+        <ul className="mb-4 flex flex-col gap-4">
+          {comments.map((c) => (
+            <li key={c.id} className="flex gap-3">
+              <Avatar name={c.author?.fullName} src={c.author?.avatarUrl} />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm">
+                  <span className="font-medium text-text">{c.author?.fullName}</span>{' '}
+                  <span className="text-xs text-text-secondary" title={formatDateTimeVN(c.createdAt)}>
+                    {timeAgo(c.createdAt)}
+                  </span>
+                </p>
+                <p className="mt-1 text-sm whitespace-pre-wrap text-text">{c.content}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form onSubmit={send} className="flex flex-col gap-2">
+        <Textarea
+          label="Viết bình luận"
+          rows={3}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Ví dụ: Đã đổi sang bản lề giảm chấn theo yêu cầu của chủ nhà…"
+        />
+        <div className="flex justify-end">
+          <Button type="submit" variant="secondary" icon={Send} loading={isPending} disabled={!text.trim()}>
+            Gửi bình luận
+          </Button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function TaskEditForm({ task, onDone }) {
+  const { mutate: updateTask, isPending } = useUpdateTask();
+  const [form, setForm] = useState(() => ({
+    title: task.title,
+    description: task.description ?? '',
+    dueDate: toDateInput(task.dueDate),
+    assigneeId: task.assigneeId ? String(task.assigneeId) : '',
+    priority: task.priority ?? 'MEDIUM',
+  }));
+  const [error, setError] = useState('');
+
+  const projectQuery = useQuery({
+    queryKey: ['projects', String(task.projectId)],
+    queryFn: () => fetchProjectById(task.projectId),
+    enabled: Boolean(task.projectId),
+  });
+  const memberOptions = (projectQuery.data?.members ?? [])
+    .filter((m) => m.user)
+    .map((m) => ({ value: String(m.user.id), label: `${m.user.fullName} (${PROJECT_ROLE_LABELS[m.roleInProject] ?? m.roleInProject})` }));
+
+  const set = (field) => (value) => setForm((prev) => ({ ...prev, [field]: value }));
+
+  // Chỉ gửi những trường đã đổi.
+  const save = (e) => {
+    e.preventDefault();
+    if (!form.title.trim()) {
+      setError('Nhập tên công việc');
+      return;
+    }
+    const changes = {};
+    if (form.title !== task.title) changes.title = form.title;
+    if (form.description !== (task.description ?? '')) changes.description = form.description;
+    if (form.dueDate !== toDateInput(task.dueDate)) changes.dueDate = form.dueDate || null;
+    const assigneeId = form.assigneeId === '' ? null : Number(form.assigneeId);
+    if (assigneeId !== (task.assigneeId ?? null)) changes.assigneeId = assigneeId;
+    if (form.priority !== task.priority) changes.priority = form.priority;
+
+    if (Object.keys(changes).length === 0) {
+      onDone();
+      return;
+    }
+    updateTask(
+      { taskId: task.id, updateData: changes },
+      {
+        onSuccess: () => {
+          toast.success('Đã lưu công việc');
+          onDone();
+        },
+      },
+    );
+  };
+
+  return (
+    <form onSubmit={save} noValidate className="flex flex-col gap-4">
+      <Input label="Tên công việc" required value={form.title} error={error} onChange={(e) => { set('title')(e.target.value); setError(''); }} />
+      <Select
+        label="Người làm"
+        value={form.assigneeId}
+        onChange={(e) => set('assigneeId')(e.target.value)}
+        options={[{ value: '', label: projectQuery.isLoading ? 'Đang tải thành viên…' : 'Chưa giao' }, ...memberOptions]}
+      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <DateInput label="Hạn hoàn thành" value={form.dueDate} onChange={set('dueDate')} />
+        <Select label="Độ ưu tiên" options={PRIORITY_OPTIONS} value={form.priority} onChange={(e) => set('priority')(e.target.value)} />
+      </div>
+      <Textarea label="Mô tả" rows={6} value={form.description} onChange={(e) => set('description')(e.target.value)} />
+      <div className="flex justify-end gap-2">
+        <Button variant="secondary" onClick={onDone} disabled={isPending}>
+          Hủy
+        </Button>
+        <Button type="submit" loading={isPending}>
+          Lưu thay đổi
+        </Button>
+      </div>
+    </form>
   );
 }

@@ -16,8 +16,8 @@ import {
 import SortableTaskCard from './SortableTaskCard';
 import Skeleton from '../../../components/ui/Skeleton';
 import { useDroppable } from '@dnd-kit/core';
-import TaskReviewModal from './TaskReviewModal';
-import EvidenceUploadModal from './EvidenceUploadModal';
+import TaskReviewDrawer from './task-review-drawer';
+import EvidenceUploadDrawer from './evidence-upload-drawer';
 import useAuthStore from '../../../stores/useAuthStore';
 import toast from 'react-hot-toast';
 import { Plus } from 'lucide-react';
@@ -231,7 +231,7 @@ export default function KanbanBoard({ tasks, isLoading, onTaskStatusChange, onUp
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="-mx-4 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
+      <div className="relative -mx-4 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
         <div className="flex min-w-max items-start gap-3">
           {COLUMNS.map((status) => (
             <KanbanColumn
@@ -253,7 +253,7 @@ export default function KanbanBoard({ tasks, isLoading, onTaskStatusChange, onUp
       </DragOverlay>
 
       {/* Reusable Evaluation Modal */}
-      <TaskReviewModal 
+      <TaskReviewDrawer 
         isOpen={reviewData.isOpen}
         task={reviewData.task}
         targetStatus={reviewData.targetStatus}
@@ -261,7 +261,7 @@ export default function KanbanBoard({ tasks, isLoading, onTaskStatusChange, onUp
       />
 
       {/* Submission Modal */}
-      <EvidenceUploadModal
+      <EvidenceUploadDrawer
         isOpen={evidenceModal.isOpen}
         taskId={evidenceModal.taskId}
         onClose={() => setEvidenceModal({ ...evidenceModal, isOpen: false })}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Outlet, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { FolderOpen, Pencil, Plus, Trash2, Users } from 'lucide-react';
@@ -246,7 +246,6 @@ export default function ProjectDetail() {
         confirmLabel="Xóa dự án"
       />
 
-      <Outlet />
     </div>
   );
 }
