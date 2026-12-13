@@ -122,6 +122,9 @@ export const ACTIVITY_ACTION_LABELS = {
   UPLOAD: 'Tải lên minh chứng',
   REVIEW: 'Nghiệm thu',
   COMMENT: 'Bình luận',
+  // Hai hành động dưới chỉ có trong dữ liệu mẫu cũ.
+  SUBMIT: 'Gửi duyệt',
+  UPDATE_STATUS: 'Cập nhật trạng thái',
 }
 
 export const ENTITY_TYPE_LABELS = {

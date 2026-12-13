@@ -3,17 +3,8 @@ import { BellOff, CheckCheck } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 import EmptyState from '../../../components/ui/EmptyState';
 import { SkeletonText } from '../../../components/ui/Skeleton';
-import { formatDateTimeVN } from '../../../lib/format';
+import { formatDateTimeVN, timeAgo } from '../../../lib/format';
 import { useMarkAllRead, useMarkRead, useNotifications } from '../hooks/useNotifications';
-
-function timeAgo(dateStr) {
-  if (!dateStr) return '';
-  const diff = (Date.now() - new Date(dateStr)) / 1000;
-  if (diff < 60) return 'Vừa xong';
-  if (diff < 3600) return `${Math.floor(diff / 60)} phút trước`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} giờ trước`;
-  return `${Math.floor(diff / 86400)} ngày trước`;
-}
 
 const linkOf = (notif) => {
   if (!notif.referenceId) return null;

@@ -1,250 +1,201 @@
 import { useState } from 'react';
-import { X, ChevronDown } from 'lucide-react';
-import { useQueryClient, useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import Button from '../../../components/ui/Button';
+import DateInput from '../../../components/ui/DateInput';
+import Drawer from '../../../components/ui/Drawer';
+import Input from '../../../components/ui/Input';
+import MoneyInput from '../../../components/ui/MoneyInput';
+import Select from '../../../components/ui/Select';
+import Textarea from '../../../components/ui/Textarea';
+import { BRANCH_LABELS, PROJECT_TYPE_LABELS } from '../../../lib/constants';
 import { createProject, updateProject } from '../api/projectApi';
-import { PROJECT_TYPE_LABELS, BRANCH_LABELS } from '../../../lib/constants';
 
-// Chỉ mount nội dung khi mở: hook luôn được gọi theo cùng thứ tự và state tự reset mỗi lần mở.
-export default function ProjectForm(props) {
-  if (!props.isOpen) return null;
-  return <ProjectFormContent {...props} />;
-}
+const toOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }));
 
-function ProjectFormContent({ onClose, project = null }) {
+const initialData = (project) => ({
+  name: project?.name ?? '',
+  branch: project?.branch ?? '',
+  description: project?.description ?? '',
+  clientName: project?.clientName ?? '',
+  clientPhone: project?.clientPhone ?? '',
+  clientEmail: project?.clientEmail ?? '',
+  address: project?.address ?? '',
+  projectType: project?.projectType ?? 'OTHER',
+  budget: project?.budget ?? null,
+  actualCost: project?.actualCost ?? null,
+  notes: project?.notes ?? '',
+  startDate: project?.startDate ?? null,
+  endDate: project?.endDate ?? null,
+});
 
+const FORM_ID = 'project-form';
+
+// Panel tạo/sửa dự án (DESIGN.md mục 6.5). Nội dung chỉ mount khi mở nên state tự reset mỗi lần mở.
+export default function ProjectForm({ isOpen, onClose, project = null }) {
   const queryClient = useQueryClient();
-  const isEditMode = !!project;
-  
-  const [formData, setFormData] = useState(() => ({
-    name: project?.name || '',
-    branch: project?.branch || '',
-    description: project?.description || '',
-    clientName: project?.clientName || '',
-    clientPhone: project?.clientPhone || '',
-    clientEmail: project?.clientEmail || '',
-    address: project?.address || '',
-    projectType: project?.projectType || 'OTHER',
-    budget: project?.budget || '',
-    actualCost: project?.actualCost || '',
-    notes: project?.notes || '',
-    startDate: project?.startDate || '',
-    endDate: project?.endDate || '',
-  }));
+  const isEdit = Boolean(project);
+  const [dirty, setDirty] = useState(false);
+  const close = () => {
+    setDirty(false);
+    onClose();
+  };
 
   const mutation = useMutation({
-    mutationFn: (payload) => isEditMode ? updateProject(project.id, payload) : createProject(payload),
+    mutationFn: (payload) => (isEdit ? updateProject(project.id, payload) : createProject(payload)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
-      onClose();
-    }
+      toast.success(isEdit ? 'Đã lưu thông tin dự án' : 'Đã tạo dự án');
+      close();
+    },
   });
+
+  return (
+    <Drawer
+      open={isOpen}
+      onClose={close}
+      title={project ? 'Sửa thông tin dự án' : 'Tạo dự án'}
+      dirty={dirty}
+      footer={
+        <>
+          <Button variant="secondary" onClick={close}>
+            Hủy
+          </Button>
+          <Button type="submit" form={FORM_ID} loading={mutation.isPending}>
+            {isEdit ? 'Lưu thay đổi' : 'Tạo dự án'}
+          </Button>
+        </>
+      }
+    >
+      {isOpen && (
+        <ProjectFormBody project={project} onSubmit={mutation.mutate} pending={mutation.isPending} onDirty={() => setDirty(true)} />
+      )}
+    </Drawer>
+  );
+}
+
+function ProjectFormBody({ project, onSubmit, pending, onDirty }) {
+  const isEdit = Boolean(project);
+  const [form, setForm] = useState(() => initialData(project));
+  const [errors, setErrors] = useState({});
+
+  const update = (field) => (value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
+    onDirty();
+  };
+  const onText = (field) => (e) => update(field)(e.target.value);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const payload = { ...formData };
-    Object.keys(payload).forEach(key => {
-      if (payload[key] === '') payload[key] = undefined;
+    const nextErrors = {};
+    if (!form.name.trim()) nextErrors.name = 'Nhập tên dự án';
+    if (!form.branch) nextErrors.branch = 'Chọn chi nhánh quản lý dự án';
+    if (form.startDate && form.endDate && form.endDate < form.startDate) {
+      nextErrors.endDate = 'Ngày kết thúc phải sau ngày bắt đầu';
+    }
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      e.currentTarget.querySelector('[aria-invalid="true"]')?.focus();
+      return;
+    }
+
+    const payload = { ...form };
+    Object.keys(payload).forEach((key) => {
+      if (payload[key] === '' || payload[key] === null) payload[key] = undefined;
     });
-    mutation.mutate(payload);
+    onSubmit(payload);
   };
 
-  const update = (field, value) => setFormData({ ...formData, [field]: value });
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface/85 backdrop-blur-md">
-      <div className="bg-surface-container-low w-full max-w-2xl max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl relative">
-        <button 
-          onClick={onClose}
-          className="absolute top-6 right-6 z-50 text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
-        >
-          <X size={24} />
-        </button>
-
-        <form onSubmit={handleSubmit} className="p-10 space-y-8">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-on-surface">{isEditMode ? 'Cập nhật Dự án' : 'Tạo Dự án Mới'}</h2>
-            <p className="text-on-surface-variant text-sm mt-1">{isEditMode ? 'Chỉnh sửa thông tin dự án hiện tại.' : 'Khởi tạo một dự án thi công mới vào hệ thống.'}</p>
-          </div>
-
-          {/* Thông tin Dự án */}
-          <div className="space-y-5">
-            <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em] border-b border-outline-variant/10 pb-2">Thông tin Dự án</p>
-            
-            <div className="space-y-2">
-              <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Tên Dự án *</label>
-              <input 
-                required
-                value={formData.name}
-                onChange={e => update('name', e.target.value)}
-                className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface focus:outline-none focus:border-primary transition-colors"
-                placeholder="VD: Biệt thự Thảo Điền"
-              />
-            </div>
-
-            {/* Chi nhánh */}
-            <div className="space-y-2">
-              <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">
-                Chi nhánh Quản lý *
-              </label>
-              <div className="relative">
-                <select
-                  required
-                  value={formData.branch}
-                  onChange={e => update('branch', e.target.value)}
-                  className="w-full appearance-none bg-surface-container border border-outline-variant/20 p-4 pr-10 text-on-surface focus:outline-none focus:border-primary cursor-pointer"
-                >
-                  <option value="" disabled>-- Chọn chi nhánh --</option>
-                  {Object.entries(BRANCH_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>{label}</option>
-                  ))}
-                </select>
-                <ChevronDown size={14} className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant" />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Mô tả chi tiết</label>
-              <textarea 
-                value={formData.description}
-                onChange={e => update('description', e.target.value)}
-                className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface h-24 resize-none focus:outline-none focus:border-primary transition-colors"
-                placeholder="Phạm vi thi công, yêu cầu đặc biệt..."
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-5">
-              <div className="space-y-2">
-                <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Loại Dự án</label>
-                <div className="relative">
-                  <select
-                    value={formData.projectType}
-                    onChange={e => update('projectType', e.target.value)}
-                    className="w-full appearance-none bg-surface-container border border-outline-variant/20 p-4 pr-10 text-on-surface focus:outline-none focus:border-primary cursor-pointer"
-                  >
-                    {Object.entries(PROJECT_TYPE_LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>{label}</option>
-                    ))}
-                  </select>
-                  <ChevronDown size={14} className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Ngân sách (VNĐ)</label>
-                <input 
-                  type="number"
-                  value={formData.budget}
-                  onChange={e => update('budget', e.target.value)}
-                  className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface focus:outline-none focus:border-primary transition-colors"
-                  placeholder="VD: 1500000000"
-                />
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-5">
-              {isEditMode && (
-                <div className="space-y-2">
-                  <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest text-primary">Chi phí thực tế (VNĐ)</label>
-                  <input 
-                    type="number"
-                    value={formData.actualCost}
-                    onChange={e => update('actualCost', e.target.value)}
-                    className="w-full bg-surface-container border border-primary/40 focus:border-primary p-4 text-on-surface focus:outline-none transition-colors"
-                    placeholder="Nhập chi phí đã dùng..."
-                  />
-                </div>
-              )}
-              <div className="space-y-2 col-span-2">
-                <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Địa chỉ Thi công</label>
-                <input 
-                  value={formData.address}
-                  onChange={e => update('address', e.target.value)}
-                  className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface focus:outline-none focus:border-primary transition-colors"
-                  placeholder="VD: 123 Đường Xuân Thủy, P. Thảo Điền, TP.HCM"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-5">
-              <div className="space-y-2">
-                <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Ngày Bắt đầu</label>
-                <input 
-                  type="date"
-                  value={formData.startDate}
-                  onChange={e => update('startDate', e.target.value)}
-                  className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface focus:outline-none focus:border-primary"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Ngày Kết thúc (Dự kiến)</label>
-                <input 
-                  type="date"
-                  value={formData.endDate}
-                  onChange={e => update('endDate', e.target.value)}
-                  className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface focus:outline-none focus:border-primary"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Thông tin Khách hàng */}
-          <div className="space-y-5">
-            <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em] border-b border-outline-variant/10 pb-2">Khách hàng</p>
-            
-            <div className="space-y-2">
-              <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Tên Khách hàng</label>
-              <input 
-                value={formData.clientName}
-                onChange={e => update('clientName', e.target.value)}
-                className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface focus:outline-none focus:border-primary transition-colors"
-                placeholder="VD: Anh Nguyễn Hoàng"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-5">
-              <div className="space-y-2">
-                <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Số điện thoại</label>
-                <input 
-                  value={formData.clientPhone}
-                  onChange={e => update('clientPhone', e.target.value)}
-                  className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface focus:outline-none focus:border-primary transition-colors"
-                  placeholder="VD: 0912345678"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-[0.625rem] font-bold text-on-surface-variant uppercase tracking-widest">Email</label>
-                <input 
-                  type="email"
-                  value={formData.clientEmail}
-                  onChange={e => update('clientEmail', e.target.value)}
-                  className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface focus:outline-none focus:border-primary transition-colors"
-                  placeholder="VD: email@example.com"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Ghi chú */}
-          <div className="space-y-5">
-            <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em] border-b border-outline-variant/10 pb-2">Ghi chú Nội bộ</p>
-            <textarea 
-              value={formData.notes}
-              onChange={e => update('notes', e.target.value)}
-              className="w-full bg-surface-container border border-outline-variant/20 p-4 text-on-surface h-24 resize-none focus:outline-none focus:border-primary transition-colors"
-              placeholder="Lưu ý đặc biệt, yêu cầu riêng từ khách hàng..."
+    <form id={FORM_ID} onSubmit={handleSubmit} noValidate>
+      <fieldset disabled={pending} className="flex flex-col gap-6">
+        <section className="flex flex-col gap-4">
+          <h3 className="text-sm font-semibold text-text">Thông tin dự án</h3>
+          <Input
+            label="Tên dự án"
+            required
+            value={form.name}
+            onChange={onText('name')}
+            error={errors.name}
+            placeholder="Ví dụ: Căn hộ 3PN Vinhomes Ocean Park – anh Tuấn…"
+          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Select
+              label="Chi nhánh quản lý"
+              required
+              placeholder="Chọn chi nhánh"
+              options={toOptions(BRANCH_LABELS)}
+              value={form.branch}
+              onChange={onText('branch')}
+              error={errors.branch}
+            />
+            <Select
+              label="Loại dự án"
+              options={toOptions(PROJECT_TYPE_LABELS)}
+              value={form.projectType}
+              onChange={onText('projectType')}
             />
           </div>
-
-          <div className="pt-6">
-            <button 
-              type="submit" 
-              disabled={mutation.isPending}
-              className="w-full bg-primary text-on-primary py-4 font-bold uppercase tracking-widest text-xs hover:bg-primary-dim transition-colors disabled:opacity-50 cursor-pointer"
-            >
-              {mutation.isPending ? 'Đang xử lý...' : (isEditMode ? 'Lưu cập nhật' : 'Xác nhận tạo')}
-            </button>
+          <Input
+            label="Địa chỉ thi công"
+            value={form.address}
+            onChange={onText('address')}
+            placeholder="Ví dụ: 123 Xuân Thủy, P. Thảo Điền, TP. Thủ Đức…"
+          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <DateInput label="Ngày bắt đầu" value={form.startDate} onChange={update('startDate')} />
+            <DateInput
+              label="Ngày kết thúc dự kiến"
+              value={form.endDate}
+              onChange={update('endDate')}
+              min={form.startDate ?? undefined}
+              error={errors.endDate}
+            />
           </div>
-        </form>
-      </div>
-    </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <MoneyInput label="Ngân sách" value={form.budget} onChange={update('budget')} />
+            {isEdit && <MoneyInput label="Chi phí thực tế" value={form.actualCost} onChange={update('actualCost')} />}
+          </div>
+          <Textarea
+            label="Mô tả"
+            value={form.description}
+            onChange={onText('description')}
+            placeholder="Ví dụ: Thi công trọn gói nội thất phòng khách, bếp và 3 phòng ngủ…"
+          />
+        </section>
+  
+        <section className="flex flex-col gap-4 border-t border-border pt-6">
+          <h3 className="text-sm font-semibold text-text">Khách hàng</h3>
+          <Input label="Tên khách hàng" value={form.clientName} onChange={onText('clientName')} placeholder="Ví dụ: Anh Nguyễn Hoàng Tuấn…" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Input
+              label="Số điện thoại"
+              type="tel"
+              inputMode="tel"
+              value={form.clientPhone}
+              onChange={onText('clientPhone')}
+              placeholder="Ví dụ: 0912 345 678…"
+            />
+            <Input
+              label="Email"
+              type="email"
+              value={form.clientEmail}
+              onChange={onText('clientEmail')}
+              placeholder="Ví dụ: tuan.nguyen@gmail.com…"
+            />
+          </div>
+        </section>
+  
+        <section className="border-t border-border pt-6">
+          <Textarea
+            label="Ghi chú nội bộ"
+            hint="Khách hàng không xem được ghi chú này."
+            value={form.notes}
+            onChange={onText('notes')}
+          />
+        </section>
+      </fieldset>
+    </form>
   );
 }

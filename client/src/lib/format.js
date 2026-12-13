@@ -30,3 +30,14 @@ export const formatDateTimeVN = (value) => {
   const d = toDate(value);
   return d ? `${formatDateVN(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
 };
+
+/** "5 phút trước". Chỉ dùng trong thông báo và lịch sử, rê chuột hiện thời gian đầy đủ (mục 7). */
+export const timeAgo = (value) => {
+  const d = toDate(value);
+  if (!d) return '';
+  const minutes = Math.round((Date.now() - d.getTime()) / 60000);
+  if (minutes < 1) return 'Vừa xong';
+  if (minutes < 60) return `${minutes} phút trước`;
+  if (minutes < 1440) return `${Math.round(minutes / 60)} giờ trước`;
+  return `${Math.round(minutes / 1440)} ngày trước`;
+};
