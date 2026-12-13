@@ -13,7 +13,7 @@ export const NAV_GROUPS = [
   },
   {
     label: 'Báo cáo',
-    items: [{ label: 'Báo cáo KPI', to: '/reports', icon: BarChart2, roles: MANAGERS }],
+    items: [{ label: 'Báo cáo quản trị', to: '/reports', icon: BarChart2, roles: MANAGERS }],
   },
   {
     label: 'Quản trị',
@@ -43,7 +43,7 @@ export const SECTION_LABELS = {
   dashboard: 'Tổng quan',
   projects: 'Dự án',
   tasks: 'Công việc',
-  reports: 'Báo cáo KPI',
+  reports: 'Báo cáo quản trị',
   users: 'Người dùng',
   'activity-log': 'Nhật ký hoạt động',
   notifications: 'Thông báo',

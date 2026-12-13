@@ -1,537 +1,243 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import apiClient from '@/lib/apiClient'
+import { ChevronDown, FileDown, FileSpreadsheet, FileText } from 'lucide-react'
+import toast from 'react-hot-toast'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import PageHeader from '@/components/ui/PageHeader'
+import Popover from '@/components/ui/Popover'
+import Select from '@/components/ui/Select'
+import Skeleton from '@/components/ui/Skeleton'
+import Tabs from '@/components/ui/Tabs'
+import { BRANCH_LABELS, DEPARTMENT_LABELS } from '@/lib/constants'
+import useSearchParamState from '@/lib/use-search-param-state'
+import { downloadReportExcel, fetchKpiReport, fetchProjectReport } from '../api/reportApi'
+import { BudgetWaterfallChart } from '../components/BudgetWaterfallChart'
 import { KPIDashboardCharts } from '../components/KPIDashboardCharts'
-import { StaffKPITable } from '../components/StaffKPITable'
-import { RadarKPIChart } from '../components/RadarKPIChart'
 import { KPITrendChart } from '../components/KPITrendChart'
 import { ProjectFinancialsTable } from '../components/ProjectFinancialsTable'
-import { TaskPriorityChart } from '../components/TaskPriorityChart'
 import { ProjectStatusChart } from '../components/ProjectStatusChart'
-import { BudgetWaterfallChart } from '../components/BudgetWaterfallChart'
-import { FileDown, RefreshCw, BarChart2, PieChart, TrendingUp } from 'lucide-react'
-import toast from 'react-hot-toast'
-import { BRANCH_LABELS, DEPARTMENT_LABELS } from '@/lib/constants'
+import { RadarKPIChart } from '../components/RadarKPIChart'
+import { StaffKPITable } from '../components/StaffKPITable'
+import { TaskPriorityChart } from '../components/TaskPriorityChart'
+import { exportReportPdf } from '../utils/export-report-pdf'
+
+const TABS = [
+  { value: 'kpi', label: 'Hiệu suất nhân viên' },
+  { value: 'trend', label: 'Xu hướng' },
+  { value: 'projects', label: 'Tài chính và tiến độ' },
+]
+
+const toOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }))
+
+const saveBlob = (blob, fileName) => {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+const radarOf = (staff) => ({
+  quality: (staff.avgQuality || 0) * 20,
+  timeliness: staff.onTimeRate || 0,
+  passRate: staff.firstTimePassRate || 0,
+  evidence: (staff.avgEvidence || 0) * 20,
+  completion: staff.completionRate || 0,
+})
+
+function LoadingCharts() {
+  return (
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <Skeleton className="h-80" />
+      <Skeleton className="h-80" />
+    </div>
+  )
+}
+
+function LoadError({ onRetry }) {
+  return (
+    <Card className="flex flex-col items-start gap-3">
+      <p className="text-sm text-text">Không tải được số liệu báo cáo. Kiểm tra kết nối rồi thử lại.</p>
+      <Button variant="secondary" onClick={onRetry}>Thử lại</Button>
+    </Card>
+  )
+}
 
 export const Reports = () => {
-  const [activeTab, setActiveTab] = useState('kpi')
+  const [tab, setTab] = useSearchParamState('tab', 'kpi')
+  const [branch, setBranch] = useSearchParamState('branch', 'ALL')
+  const [department, setDepartment] = useSearchParamState('department', 'ALL')
   const [selectedStaff, setSelectedStaff] = useState(null)
-  const [selectedBranch, setSelectedBranch] = useState('ALL')
-  const [selectedDept, setSelectedDept] = useState('ALL')
-  const [exportDropdownOpen, setExportDropdownOpen] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
-  const { data: kpiData, isLoading: isLoadingKPI, refetch: refetchKPI } = useQuery({
-    queryKey: ['reports-kpi', selectedBranch, selectedDept],
-    queryFn: async () => {
-      const params = new URLSearchParams()
-      if (selectedBranch !== 'ALL') params.append('branch', selectedBranch)
-      if (selectedDept !== 'ALL') params.append('department', selectedDept)
-      const res = await apiClient.get(`/reports/kpi?${params.toString()}`)
-      return res.data.data
-    }
+  const kpiQuery = useQuery({
+    queryKey: ['reports', 'kpi', { branch, department }],
+    queryFn: () => fetchKpiReport({ branch, department }),
+    enabled: tab === 'kpi',
+  })
+  const projectQuery = useQuery({
+    queryKey: ['reports', 'projects', { branch }],
+    queryFn: () => fetchProjectReport({ branch }),
+    enabled: tab === 'projects',
   })
 
-  const { data: projectData, isLoading: isLoadingProjects, refetch: refetchProjects } = useQuery({
-    queryKey: ['reports-projects', selectedBranch],
-    queryFn: async () => {
-      const params = new URLSearchParams()
-      if (selectedBranch !== 'ALL') params.append('branch', selectedBranch)
-      const res = await apiClient.get(`/reports/projects?${params.toString()}`)
-      return res.data.data
-    }
-  })
+  const changeTab = (next) => {
+    setTab(next)
+    setSelectedStaff(null)
+  }
 
-  const handleExport = async (type) => {
+  const exportFile = async (format) => {
+    const type = tab === 'projects' ? 'projects' : 'kpi'
+    const stamp = new Date().toISOString().slice(0, 10)
+    setExporting(true)
+    const toastId = toast.loading('Đang tạo tệp…')
     try {
-      const toastId = toast.loading('Đang chuẩn bị file xuất...')
-      
-      const params = new URLSearchParams()
-      params.append('type', type)
-      if (selectedBranch !== 'ALL') params.append('branch', selectedBranch)
-      if (type === 'kpi' && selectedDept !== 'ALL') params.append('department', selectedDept)
-
-      const res = await apiClient.get(`/reports/export?${params.toString()}`, { responseType: 'blob' })
-      
-      const url = window.URL.createObjectURL(new Blob([res.data], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      }))
-      const link = document.createElement('a')
-      link.href = url
-      link.setAttribute('download', `bao-cao-${type}-${new Date().getTime()}.xlsx`)
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      
-      toast.success('Xuất file Excel thành công', { id: toastId })
+      if (format === 'excel') {
+        const blob = await downloadReportExcel({ type, branch, department: type === 'kpi' ? department : undefined })
+        saveBlob(blob, `bao-cao-${type}-${stamp}.xlsx`)
+      } else {
+        await exportReportPdf(`bao-cao-${tab}-${stamp}.pdf`)
+      }
+      toast.success('Đã tải tệp báo cáo', { id: toastId })
     } catch (error) {
-      console.error('[Excel Export] Error:', error)
-      toast.error('Có lỗi xảy ra khi xuất báo cáo')
+      console.error('[Report export]', error)
+      toast.error('Không tạo được tệp báo cáo. Thử lại sau ít phút.', { id: toastId })
+    } finally {
+      setExporting(false)
     }
   }
 
-  const handleExportPDF = async () => {
-    const toastId = toast.loading('Đang khởi tạo tệp PDF...')
-    try {
-      const headerElement = document.getElementById('pdf-header')
-      const sectionElements = document.querySelectorAll('.pdf-section')
-      
-      if (!headerElement) {
-        toast.error('Không tìm thấy nội dung báo cáo để xuất', { id: toastId })
-        return
-      }
-
-      // Check if light mode is active and set dynamic colors
-      const isLight = !document.documentElement.classList.contains('dark')
-      const pdfBgColor = isLight ? '#faf8f6' : '#131414'
-      const pdfBgRgb = isLight ? [250, 248, 246] : [19, 20, 20]
-      const pdfTextRgb = isLight ? [77, 76, 75] : [130, 130, 130]
-      const pdfLineRgb = isLight ? [201, 197, 192] : [40, 40, 40]
-
-      // Thư viện PDF nặng (~400 KB) nên chỉ tải khi người dùng bấm xuất PDF.
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-        import('html2canvas-pro'),
-        import('jspdf'),
-      ])
-
-      // Initialize PDF (Landscape A4: 297mm width x 210mm height)
-      const pdf = new jsPDF({
-        orientation: 'landscape',
-        unit: 'mm',
-        format: 'a4'
-      })
-
-      const pageWidth = 297
-      const pageHeight = 210
-      const margin = 15
-      const topMargin = 15
-      const bottomMargin = 15
-      const printableWidth = pageWidth - (margin * 2) // 267mm
-
-      // Fill first page background
-      pdf.setFillColor(...pdfBgRgb)
-      pdf.rect(0, 0, pageWidth, pageHeight, 'F')
-
-      // 1. Render Header
-      const headerCanvas = await html2canvas(headerElement, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: pdfBgColor,
-        logging: false,
-        onclone: (clonedDoc) => {
-          // Hide elements with pdf-exclude in the clone
-          const excludes = clonedDoc.querySelectorAll('.pdf-exclude')
-          excludes.forEach(el => el.style.setProperty('display', 'none', 'important'))
-        }
-      })
-
-      const headerPdfHeight = (headerCanvas.height * printableWidth) / headerCanvas.width
-      pdf.addImage(headerCanvas.toDataURL('image/png'), 'PNG', margin, topMargin, printableWidth, headerPdfHeight, undefined, 'FAST')
-
-      let y = topMargin + headerPdfHeight + 8 // start position for sections
-
-      const maxPrintableHeight = pageHeight - topMargin - bottomMargin
-
-      // 2. Render each section
-      for (let i = 0; i < sectionElements.length; i++) {
-        const el = sectionElements[i]
-        
-        const canvas = await html2canvas(el, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: pdfBgColor,
-          logging: false,
-          onclone: (clonedDoc) => {
-            // Hide elements with pdf-exclude
-            const excludes = clonedDoc.querySelectorAll('.pdf-exclude')
-            excludes.forEach(excludeEl => excludeEl.style.setProperty('display', 'none', 'important'))
-            
-            // Replace ui-avatars.com images with initials in the clone to bypass CORS policies
-            const avatars = clonedDoc.querySelectorAll('img[src*="ui-avatars.com"]')
-            avatars.forEach(img => {
-              const name = new URL(img.src).searchParams.get('name') || 'U'
-              const initial = name.charAt(0).toUpperCase()
-              
-              const div = clonedDoc.createElement('div')
-              div.className = img.className
-              div.style.display = 'flex'
-              div.style.alignItems = 'center'
-              div.style.justifyContent = 'center'
-              div.style.backgroundColor = isLight ? '#efecea' : '#191a1a'
-              div.style.color = isLight ? '#8B6914' : '#c89f59'
-              div.style.borderRadius = '4px'
-              div.style.fontWeight = 'bold'
-              div.style.fontSize = '14px'
-              div.style.border = isLight ? '1px solid rgba(139, 105, 20, 0.2)' : '1px solid rgba(200, 159, 89, 0.2)'
-              div.textContent = initial
-              
-              img.parentNode.replaceChild(div, img)
-            })
-          }
-        })
-
-        const elementPdfHeight = (canvas.height * printableWidth) / canvas.width
-        const scale = canvas.width / printableWidth
-        
-        // Find boundaries of children to avoid slicing through them
-        const rect = el.getBoundingClientRect()
-        const domToCanvasScale = canvas.width / rect.width
-        const childElements = el.querySelectorAll('tr, .recharts-wrapper, canvas, [role="article"]')
-        const boundaries = Array.from(childElements).map(child => {
-          const childRect = child.getBoundingClientRect()
-          return {
-            top: (childRect.top - rect.top) * domToCanvasScale,
-            bottom: (childRect.bottom - rect.top) * domToCanvasScale
-          }
-        })
-
-        // Check if the entire section fits on a single page, but not in the remaining space of the current page.
-        // If so, push to a new page immediately.
-        const remainingMmInitial = pageHeight - bottomMargin - y
-        if (elementPdfHeight <= maxPrintableHeight && remainingMmInitial < elementPdfHeight) {
-          pdf.addPage()
-          pdf.setFillColor(...pdfBgRgb)
-          pdf.rect(0, 0, pageWidth, pageHeight, 'F')
-          
-          // Render page header line (no diacritics)
-          pdf.setFontSize(8)
-          pdf.setTextColor(...pdfTextRgb)
-          pdf.text('HOUSEF - BAO CAO PHAN TICH QUAN TRI', margin, topMargin - 5)
-          pdf.setDrawColor(...pdfLineRgb)
-          pdf.line(margin, topMargin - 3, pageWidth - margin, topMargin - 3)
-
-          y = topMargin
-        }
-
-        let pixelScrollY = 0
-        const totalPixelHeight = canvas.height
-        const pagePixelHeight = maxPrintableHeight * scale
-
-        while (pixelScrollY < totalPixelHeight) {
-          const remainingMm = pageHeight - bottomMargin - y
-          const remainingPixelHeight = remainingMm * scale
-
-          // If remaining vertical space is too small (e.g. less than 30mm), push to new page
-          if (remainingMm < 30 && pixelScrollY < totalPixelHeight) {
-            pdf.addPage()
-            pdf.setFillColor(...pdfBgRgb)
-            pdf.rect(0, 0, pageWidth, pageHeight, 'F')
-            
-            // Render page header line (no diacritics)
-            pdf.setFontSize(8)
-            pdf.setTextColor(...pdfTextRgb)
-            pdf.text('HOUSEF - BAO CAO PHAN TICH QUAN TRI', margin, topMargin - 5)
-            pdf.setDrawColor(...pdfLineRgb)
-            pdf.line(margin, topMargin - 3, pageWidth - margin, topMargin - 3)
-
-            y = topMargin
-            continue
-          }
-
-          // If the first child starting at current scroll position won't fit on this page,
-          // but CAN fit on a clean page, push to a new page now!
-          const activeChild = boundaries.find(b => b.top >= pixelScrollY - 5 && b.top <= pixelScrollY + 5)
-          if (activeChild) {
-            const childHeight = activeChild.bottom - activeChild.top
-            const sliceBottom = pixelScrollY + remainingPixelHeight
-            if (activeChild.bottom > sliceBottom && childHeight <= pagePixelHeight) {
-              pdf.addPage()
-              pdf.setFillColor(...pdfBgRgb)
-              pdf.rect(0, 0, pageWidth, pageHeight, 'F')
-
-              // Page Header line (no diacritics)
-              pdf.setFontSize(8)
-              pdf.setTextColor(...pdfTextRgb)
-              pdf.text('HOUSEF - BAO CAO PHAN TICH QUAN TRI', margin, topMargin - 5)
-              pdf.setDrawColor(...pdfLineRgb)
-              pdf.line(margin, topMargin - 3, pageWidth - margin, topMargin - 3)
-
-              y = topMargin
-              continue
-            }
-          }
-
-          let drawPixelHeight = Math.min(remainingPixelHeight, totalPixelHeight - pixelScrollY)
-          const sliceBottom = pixelScrollY + drawPixelHeight
-
-          // Adjust slice height if we cut through any child elements
-          let bestCutPoint = null
-          for (const boundary of boundaries) {
-            if (boundary.top > pixelScrollY && boundary.top < sliceBottom && boundary.bottom > sliceBottom) {
-              if (bestCutPoint === null || boundary.top < bestCutPoint) {
-                const potentialHeight = boundary.top - pixelScrollY
-                if (potentialHeight > 0) {
-                  bestCutPoint = boundary.top
-                }
-              }
-            }
-          }
-
-          if (bestCutPoint !== null) {
-            drawPixelHeight = bestCutPoint - pixelScrollY
-          }
-
-          const drawMmHeight = drawPixelHeight / scale
-
-          // Slice canvas
-          const slice = document.createElement('canvas')
-          slice.width = canvas.width
-          slice.height = drawPixelHeight
-          const ctx = slice.getContext('2d')
-          ctx.drawImage(
-            canvas,
-            0, pixelScrollY, canvas.width, drawPixelHeight,
-            0, 0, canvas.width, drawPixelHeight
-          )
-
-          const imgData = slice.toDataURL('image/png')
-          pdf.addImage(imgData, 'PNG', margin, y, printableWidth, drawMmHeight, undefined, 'FAST')
-
-          pixelScrollY += drawPixelHeight
-          y += drawMmHeight + 6 // spacing between sections
-
-          if (pixelScrollY < totalPixelHeight) {
-            pdf.addPage()
-            pdf.setFillColor(...pdfBgRgb)
-            pdf.rect(0, 0, pageWidth, pageHeight, 'F')
-
-            // Page Header line (no diacritics)
-            pdf.setFontSize(8)
-            pdf.setTextColor(...pdfTextRgb)
-            pdf.text('HOUSEF - BAO CAO PHAN TICH QUAN TRI', margin, topMargin - 5)
-            pdf.setDrawColor(...pdfLineRgb)
-            pdf.line(margin, topMargin - 3, pageWidth - margin, topMargin - 3)
-
-            y = topMargin
-          }
-        }
-      }
-
-      // Add page numbers at the footer of each page
-      const pageCount = pdf.internal.getNumberOfPages()
-      for (let i = 1; i <= pageCount; i++) {
-        pdf.setPage(i)
-        pdf.setFontSize(8)
-        pdf.setTextColor(...pdfTextRgb)
-        // Add footer text: Page X of Y
-        pdf.text(`Trang ${i} / ${pageCount}`, pageWidth - margin - 20, pageHeight - 8)
-        pdf.text('BAO CAO BAO MAT - HOUSEF © ' + new Date().getFullYear(), margin, pageHeight - 8)
-      }
-
-      pdf.save(`bao-cao-${activeTab}-${new Date().getTime()}.pdf`)
-      toast.success('Xuất file PDF thành công', { id: toastId })
-    } catch (error) {
-      console.error('[PDF Export] Error:', error)
-      toast.error('Có lỗi xảy ra khi tạo tệp PDF', { id: toastId })
-    }
-  }
-
-  // Build radar data from selected staff
-  const radarData = selectedStaff ? {
-    quality: (selectedStaff.avgQuality || 0) * 20,
-    timeliness: selectedStaff.onTimeRate || 0,
-    passRate: selectedStaff.firstTimePassRate || 0,
-    evidence: (selectedStaff.avgEvidence || 0) * 20,
-    completion: selectedStaff.completionRate || 0,
-  } : null
-
-  const isRefetching = (activeTab === 'kpi' && isLoadingKPI) || (activeTab === 'projects' && isLoadingProjects)
-
-  const tabs = [
-    { key: 'kpi', label: 'Nhân sự (KPI)', icon: BarChart2 },
-    { key: 'trend', label: 'Xu hướng', icon: TrendingUp },
-    { key: 'projects', label: 'Tài chính & Tiến độ', icon: PieChart },
+  const scope = [
+    TABS.find((t) => t.value === tab)?.label,
+    branch !== 'ALL' && BRANCH_LABELS[branch],
+    tab === 'kpi' && department !== 'ALL' && DEPARTMENT_LABELS[department],
   ]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
-    <div id="kpi-report-container" className="flex-1 overflow-auto p-4 md:p-10 bg-surface text-text min-h-screen">
-      <div className="max-w-[1400px] mx-auto space-y-10">
-        
-        {/* Header Section */}
-        <div id="pdf-header" className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 pb-6 border-b border-border">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <h2 className="text-2xl font-semibold text-text">
-                Báo Cáo
-              </h2>
-              <button
-                onClick={() => {
-                  if (activeTab === 'kpi') refetchKPI()
-                  else refetchProjects()
-                }}
-                title="Làm mới dữ liệu"
-                className="p-2 text-text-secondary hover:text-brand-text hover:bg-subtle transition-all rounded-full cursor-pointer pdf-exclude flex items-center justify-center"
-              >
-                <RefreshCw className={`w-5 h-5 ${isRefetching ? 'animate-spin text-brand-text' : ''}`} />
-              </button>
-            </div>
-            <p className="text-text-secondary font-medium">
-              Phân tích quản trị / {tabs.find(t => t.key === activeTab)?.label}
-              {selectedBranch !== 'ALL' && ` - Chi nhánh: ${BRANCH_LABELS[selectedBranch]}`}
-              {activeTab === 'kpi' && selectedDept !== 'ALL' && ` - Phòng ban: ${DEPARTMENT_LABELS[selectedDept]}`}
-            </p>
-          </div>
-          
-          <div className="flex flex-wrap items-center gap-3 pdf-exclude">
-             {/* Bộ lọc Chi nhánh */}
-             {activeTab !== 'trend' && (
-               <select
-                 value={selectedBranch}
-                 onChange={e => { setSelectedBranch(e.target.value); setSelectedStaff(null); }}
-                 className="bg-subtle text-xs font-semibold px-4 py-3 text-text outline-none border-none cursor-pointer rounded-xs"
-               >
-                 <option value="ALL">Tất cả chi nhánh</option>
-                 {Object.entries(BRANCH_LABELS).map(([key, label]) => (
-                   <option key={key} value={key}>{label}</option>
-                 ))}
-               </select>
-             )}
-
-             {/* Bộ lọc Phòng ban */}
-             {activeTab === 'kpi' && (
-               <select
-                 value={selectedDept}
-                 onChange={e => { setSelectedDept(e.target.value); setSelectedStaff(null); }}
-                 className="bg-subtle text-xs font-semibold px-4 py-3 text-text outline-none border-none cursor-pointer rounded-xs"
-               >
-                 <option value="ALL">Tất cả bộ phận</option>
-                 {Object.entries(DEPARTMENT_LABELS).map(([key, label]) => (
-                   <option key={key} value={key}>{label}</option>
-                 ))}
-               </select>
-             )}
-
-             <div className="relative">
-               <button
-                 onClick={() => setExportDropdownOpen(!exportDropdownOpen)}
-                 className="flex items-center gap-2 px-5 py-3 bg-brand hover:bg-brand transition-colors text-on-brand font-semibold text-xs cursor-pointer rounded-xs"
-               >
-                 <FileDown className="w-3.5 h-3.5" />
-                 <span>Xuất báo cáo</span>
-               </button>
-
-               {exportDropdownOpen && (
-                 <>
-                   <div 
-                     className="fixed inset-0 z-10" 
-                     onClick={() => setExportDropdownOpen(false)}
-                   />
-                   <div className="absolute right-0 mt-2 w-48 bg-subtle border border-border rounded-xs z-20 overflow-hidden duration-150">
-                     <button
-                       onClick={() => {
-                         handleExport(activeTab === 'projects' ? 'projects' : 'kpi');
-                         setExportDropdownOpen(false);
-                       }}
-                       className="w-full text-left px-4 py-3 text-xs text-text hover:bg-subtle hover:text-brand-text transition-colors flex items-center gap-2 cursor-pointer font-medium"
-                     >
-                       <FileDown className="w-3.5 h-3.5" />
-                       <span>Xuất file Excel (.xlsx)</span>
-                     </button>
-                     <button
-                       onClick={() => {
-                         handleExportPDF();
-                         setExportDropdownOpen(false);
-                       }}
-                       className="w-full text-left px-4 py-3 text-xs text-text hover:bg-subtle hover:text-brand-text border-t border-border transition-colors flex items-center gap-2 cursor-pointer font-medium"
-                     >
-                       <BarChart2 className="w-3.5 h-3.5" />
-                       <span>Xuất file PDF (.pdf)</span>
-                     </button>
-                   </div>
-                 </>
-               )}
-             </div>
-          </div>
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="flex border-b border-border w-full mb-10 pdf-exclude">
-          {tabs.map(tab => {
-            const Icon = tab.icon
-            return (
-              <button
-                key={tab.key}
-                onClick={() => { setActiveTab(tab.key); setSelectedStaff(null) }}
-                className={`flex items-center gap-2 px-8 py-4 text-xs font-semibold transition-all relative ${
- activeTab === tab.key
- ? 'text-brand-text'
- : 'text-text-secondary hover:bg-subtle hover:text-text'
- }`}
-              >
-                <Icon className="w-4 h-4" />
-                {tab.label}
-                {activeTab === tab.key && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand" />}
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Content Area */}
-        {(activeTab === 'kpi' && isLoadingKPI) || (activeTab === 'projects' && isLoadingProjects) ? (
-          <div className="flex justify-center py-32">
-            <div className="w-10 h-10 border-2 border-brand border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : (
-          <div className="space-y-10 duration-1000">
-
-            {/* Tab: Nhân sự (KPI) */}
-            {activeTab === 'kpi' && kpiData && (
-              <>
-                <div className="pdf-section">
-                  <KPIDashboardCharts data={kpiData} />
+    <div>
+      <div id="pdf-header">
+        <PageHeader
+          title="Báo cáo quản trị"
+          description={scope}
+          actions={
+            <Popover
+              className="w-52"
+              trigger={({ props }) => (
+                <Button {...props} variant="secondary" icon={FileDown} loading={exporting} className="pdf-exclude">
+                  Xuất báo cáo
+                  <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
+                </Button>
+              )}
+            >
+              {({ close }) => (
+                <div role="menu" className="flex flex-col py-1">
+                  <MenuItem icon={FileSpreadsheet} onClick={() => { close(); exportFile('excel') }}>
+                    Tệp Excel (.xlsx)
+                  </MenuItem>
+                  <MenuItem icon={FileText} onClick={() => { close(); exportFile('pdf') }}>
+                    Tệp PDF
+                  </MenuItem>
                 </div>
-
-                {/* Radar + Table side by side when staff is selected */}
-                <div className={`grid gap-10 pdf-section ${selectedStaff ? 'grid-cols-1 xl:grid-cols-3' : 'grid-cols-1'}`}>
-                  <div className={selectedStaff ? 'xl:col-span-2' : ''}>
-                    <StaffKPITable
-                      data={kpiData.staffMetrics}
-                      selectedStaffId={selectedStaff?.id}
-                      onSelectStaff={setSelectedStaff}
-                    />
-                  </div>
-
-                  {selectedStaff && radarData && (
-                    <div className="xl:sticky xl:top-24">
-                      <RadarKPIChart
-                        data={radarData}
-                        label={selectedStaff.fullName || selectedStaff.staffName}
-                      />
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
-
-            {/* Tab: Xu hướng */}
-            {activeTab === 'trend' && (
-              <div className="pdf-section">
-                <KPITrendChart />
-              </div>
-            )}
-
-            {/* Tab: Tài chính & Tiến độ */}
-            {activeTab === 'projects' && projectData && (
-              <>
-                {/* Tổng quan dự án và phân bổ ưu tiên */}
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-10 pdf-section">
-                  <ProjectStatusChart data={projectData.statusSummary} />
-                  <TaskPriorityChart data={projectData.priorityDistribution} />
-                </div>
-
-                {/* Ngân sách kế hoạch và thực tế */}
-                <div className="pdf-section">
-                  <BudgetWaterfallChart data={projectData.projectMetrics} />
-                </div>
-
-                <div className="pdf-section">
-                  <ProjectFinancialsTable data={projectData.projectMetrics} />
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
+              )}
+            </Popover>
+          }
+        />
       </div>
+
+      <Tabs label="Loại báo cáo" items={TABS} value={tab} onChange={changeTab} className="pdf-exclude mb-4" />
+
+      <div className="pdf-exclude mb-6 flex flex-col gap-3 md:flex-row">
+        <Select
+          label="Chi nhánh"
+          className="md:w-48"
+          value={branch}
+          onChange={(e) => {
+            setBranch(e.target.value)
+            setSelectedStaff(null)
+          }}
+          options={[{ value: 'ALL', label: 'Tất cả chi nhánh' }, ...toOptions(BRANCH_LABELS)]}
+        />
+        {tab === 'kpi' && (
+          <Select
+            label="Phòng ban"
+            className="md:w-48"
+            value={department}
+            onChange={(e) => {
+              setDepartment(e.target.value)
+              setSelectedStaff(null)
+            }}
+            options={[{ value: 'ALL', label: 'Tất cả phòng ban' }, ...toOptions(DEPARTMENT_LABELS)]}
+          />
+        )}
+      </div>
+
+      {tab === 'kpi' &&
+        (kpiQuery.isLoading ? (
+          <LoadingCharts />
+        ) : kpiQuery.isError ? (
+          <LoadError onRetry={kpiQuery.refetch} />
+        ) : (
+          <div className="flex flex-col gap-8">
+            <div className="pdf-section">
+              <KPIDashboardCharts data={kpiQuery.data} />
+            </div>
+            <div className={`pdf-section grid grid-cols-1 gap-6 ${selectedStaff ? 'xl:grid-cols-3' : ''}`}>
+              <div className={selectedStaff ? 'min-w-0 xl:col-span-2' : 'min-w-0'}>
+                <StaffKPITable data={kpiQuery.data.staffMetrics} selectedStaffId={selectedStaff?.id} onSelectStaff={setSelectedStaff} />
+              </div>
+              {selectedStaff && (
+                <div className="xl:sticky xl:top-20 xl:self-start">
+                  <RadarKPIChart data={radarOf(selectedStaff)} label={selectedStaff.fullName || selectedStaff.staffName} />
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+
+      {tab === 'trend' && (
+        <div className="pdf-section">
+          <KPITrendChart branch={branch} />
+        </div>
+      )}
+
+      {tab === 'projects' &&
+        (projectQuery.isLoading ? (
+          <LoadingCharts />
+        ) : projectQuery.isError ? (
+          <LoadError onRetry={projectQuery.refetch} />
+        ) : (
+          <div className="flex flex-col gap-8">
+            <div className="pdf-section grid grid-cols-1 gap-6 xl:grid-cols-2">
+              <ProjectStatusChart data={projectQuery.data.statusSummary} />
+              <TaskPriorityChart data={projectQuery.data.priorityDistribution} />
+            </div>
+            <div className="pdf-section">
+              <BudgetWaterfallChart data={projectQuery.data.projectMetrics} />
+            </div>
+            <div className="pdf-section">
+              <ProjectFinancialsTable data={projectQuery.data.projectMetrics} />
+            </div>
+          </div>
+        ))}
     </div>
+  )
+}
+
+function MenuItem({ icon, children, onClick }) {
+  const Icon = icon
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      onClick={onClick}
+      className="flex h-11 items-center gap-2 px-3 text-left text-sm text-text hover:bg-subtle md:h-9"
+    >
+      <Icon size={16} strokeWidth={1.75} aria-hidden="true" className="text-text-secondary" />
+      {children}
+    </button>
   )
 }

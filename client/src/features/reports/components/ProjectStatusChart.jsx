@@ -75,7 +75,7 @@ export const ProjectStatusChart = ({ data = [] }) => {
                 {PROJECT_STATUS_LABELS[status] || status}
               </span>
               <span className="text-xs font-semibold text-text tabular-nums">{count}</span>
-              <span className="text-xs text-text-secondary tabular-nums">({pct}%)</span>
+              <span className="text-xs text-text-secondary tabular-nums">({pct} %)</span>
             </div>
           )
         })}

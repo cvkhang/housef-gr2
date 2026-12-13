@@ -49,7 +49,7 @@ export const TaskPriorityChart = ({ data = [] }) => {
         </p>
       </div>
 
-      <div className="flex items-center gap-8">
+      <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
         {/* Donut Chart */}
         <div className="h-52 w-52 shrink-0 relative">
           <ResponsiveContainer width="100%" height="100%">
@@ -91,7 +91,7 @@ export const TaskPriorityChart = ({ data = [] }) => {
         </div>
 
         {/* Legend */}
-        <div className="flex-1 space-y-4">
+        <div className="w-full space-y-4 sm:flex-1">
           {chartData.map((d, i) => (
             <div key={i} className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -102,8 +102,8 @@ export const TaskPriorityChart = ({ data = [] }) => {
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-sm font-semibold text-text tabular-nums">{d.value}</span>
-                <span className="text-xs text-text-secondary font-semibold tabular-nums w-10 text-right">
-                  {total > 0 ? Math.round((d.value / total) * 100) : 0}%
+                <span className="text-xs text-text-secondary font-semibold tabular-nums w-12 text-right">
+                  {total > 0 ? Math.round((d.value / total) * 100) : 0} %
                 </span>
               </div>
             </div>

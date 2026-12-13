@@ -103,7 +103,7 @@ export const BudgetWaterfallChart = ({ data = [] }) => {
                       const row = payload[0]?.payload
                       if (!row) return ''
                       const varianceMeta = getVarianceMeta(row.variance)
-                      return `${varianceMeta.label}: ${formatVND(Math.abs(row.variance))} (${Math.abs(row.variancePct).toFixed(1)}%)`
+                      return `${varianceMeta.label}: ${formatVND(Math.abs(row.variance))} (${Math.abs(row.variancePct).toFixed(1).replace(".", ",")} %)`
                     }}
                     valueFormatter={(value) => formatVND(value)}
                   />

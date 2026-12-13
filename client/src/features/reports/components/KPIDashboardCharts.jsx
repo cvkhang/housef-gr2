@@ -89,7 +89,7 @@ export const KPIDashboardCharts = ({ data }) => {
                   outerRadius={110}
                   paddingAngle={2}
                   dataKey="value"
-                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)} %`}
                   labelLine={false}
                   stroke="none"
                 >

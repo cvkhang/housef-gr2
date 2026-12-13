@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import apiClient from '@/lib/apiClient'
 import Card from '@/components/ui/Card'
+import Select from '@/components/ui/Select'
+import Skeleton from '@/components/ui/Skeleton'
 import ChartTooltipContent from '@/components/ui/chart-tooltip-content'
 import {
   CHART_THEME,
@@ -11,7 +12,8 @@ import {
   getChartXAxisProps,
   getChartYAxisProps,
 } from '@/components/ui/chart-coordinate'
-import { DEPARTMENT_LABELS, BRANCH_LABELS } from '@/lib/constants'
+import { DEPARTMENT_LABELS } from '@/lib/constants'
+import { fetchKpiTrend } from '../api/reportApi'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip as RechartsTooltip, Legend, ResponsiveContainer
@@ -25,85 +27,43 @@ const DEPT_COLORS = {
 }
 
 const MONTH_OPTIONS = [
-  { value: 3, label: '3 tháng' },
-  { value: 6, label: '6 tháng' },
-  { value: 12, label: '1 năm' },
+  { value: '3', label: '3 tháng' },
+  { value: '6', label: '6 tháng' },
+  { value: '12', label: '12 tháng' },
 ]
 
-
-export const KPITrendChart = () => {
-  const [months, setMonths] = useState(6)
-  const [branch, setBranch] = useState('ALL')
+export const KPITrendChart = ({ branch = 'ALL' }) => {
+  const [months, setMonths] = useState('6')
 
   const { data: trendData, isLoading } = useQuery({
-    queryKey: ['kpi-trend', months, branch],
-    queryFn: async () => {
-      const params = new URLSearchParams({ months, branch })
-      const res = await apiClient.get(`/reports/kpi/trend?${params}`)
-      return res.data.data
-    }
+    queryKey: ['reports', 'kpi-trend', { months, branch }],
+    queryFn: () => fetchKpiTrend({ months, branch }),
   })
 
-  // Detect available departments from data
-  const departments = trendData && trendData.length > 0
-    ? [...new Set(trendData.flatMap(d => Object.keys(d).filter(k => k !== 'period')))]
-    : []
+  const departments = [...new Set((trendData ?? []).flatMap((d) => Object.keys(d).filter((k) => k !== 'period')))]
 
   return (
-    <Card className="flex flex-col gap-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <Card className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
-          <h3 className="text-lg font-semibold text-text">
-            Xu hướng KPI
-          </h3>
-          <p className="text-xs text-text-secondary">
-            Điểm KPI trung bình theo bộ phận — {months} tháng gần nhất
-          </p>
+          <h3 className="text-lg font-semibold text-text">Xu hướng KPI</h3>
+          <p className="text-sm text-text-secondary">Điểm KPI trung bình theo phòng ban, {months} tháng gần nhất.</p>
         </div>
-
-        {/* Filters */}
-        <div className="flex items-center gap-3 pdf-exclude">
-          {/* Month filter */}
-          <div className="flex bg-subtle overflow-hidden">
-            {MONTH_OPTIONS.map(opt => (
-              <button
-                key={opt.value}
-                onClick={() => setMonths(opt.value)}
-                className={`px-4 py-2 text-xs font-semibold transition-colors ${
- months === opt.value
- ? 'bg-brand text-on-brand'
- : 'text-text-secondary hover:text-text'
- }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Branch filter */}
-          <select
-            value={branch}
-            onChange={e => setBranch(e.target.value)}
-            className="bg-subtle text-xs font-semibold px-4 py-2 text-text-secondary outline-none border-none appearance-none cursor-pointer"
-          >
-            <option value="ALL">Tất cả chi nhánh</option>
-            {Object.entries(BRANCH_LABELS).map(([key, label]) => (
-              <option key={key} value={key}>{label}</option>
-            ))}
-          </select>
-        </div>
+        <Select
+          label="Khoảng thời gian"
+          className="pdf-exclude md:w-40"
+          value={months}
+          onChange={(e) => setMonths(e.target.value)}
+          options={MONTH_OPTIONS}
+        />
       </div>
 
       <div className="h-72 w-full">
         {isLoading ? (
-          <div className="flex items-center justify-center h-full">
-            <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
-          </div>
+          <Skeleton className="h-full w-full" />
         ) : !trendData || trendData.length === 0 ? (
           <div className="flex items-center justify-center h-full">
-            <span className="text-text-secondary text-xs font-semibold">
-              Chưa đủ dữ liệu để hiển thị xu hướng
-            </span>
+            <span className="text-sm text-text-secondary">Chưa đủ dữ liệu để vẽ xu hướng.</span>
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
