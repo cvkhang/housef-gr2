@@ -4,6 +4,7 @@ import { validate } from '../middleware/validate.js'
 import { authMiddleware } from '../middleware/auth.js'
 import asyncHandler from '../middleware/async-handler.js'
 import * as contractController from '../controllers/contract.controller.js'
+import { contractChangeOrderRouter } from './change-order.routes.js'
 
 // Quyền theo dự án (xem, sửa, ký) kiểm tra trong contract.service.js qua utils/project-auth.js.
 
@@ -44,6 +45,7 @@ projectContractRouter.post(
 // /api/v1/contracts
 export const contractRouter = Router()
 contractRouter.use(authMiddleware)
+contractRouter.use('/:id/change-orders', contractChangeOrderRouter)
 contractRouter.patch('/:id', [idParam(), ...contractFields(true), validate], asyncHandler(contractController.updateContract))
 contractRouter.delete('/:id', [idParam(), validate], asyncHandler(contractController.deleteContract))
 contractRouter.post(

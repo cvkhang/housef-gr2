@@ -45,6 +45,11 @@ BoqItem.init(
     notes: {
       type: DataTypes.TEXT,
     },
+    // NULL: dự toán gốc lúc ký; có giá trị: dòng thêm từ phiếu phát sinh đã duyệt.
+    changeOrderId: {
+      type: DataTypes.INTEGER,
+      field: 'change_order_id',
+    },
   },
   {
     sequelize,

@@ -6,6 +6,23 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 14/12/2026 · Phiếu phát sinh: CSDL, API, ghi nhận thay khách, test
+
+- **Làm gì:**
+  - Migration `006_change_orders.sql`: bảng `change_orders` (mã PS-01, PS-02… theo hợp đồng, tiêu đề, lý do, trạng thái, tổng tiền, ai gửi, ai quyết, quyết bằng cách nào, ghi chú, ảnh bằng chứng) và `change_order_items` (dòng phát sinh, khối lượng được âm để ghi cắt giảm, thành tiền là cột tự tính). `boq_items` thêm `change_order_id` để đánh dấu dòng đến từ phiếu nào; dòng từ phiếu được phép âm, dự toán gốc vẫn phải dương.
+  - Luồng: Nháp → Chờ khách duyệt → Đã duyệt hoặc Từ chối; Nháp và Chờ khách duyệt huỷ được. Chỉ lập phiếu khi hợp đồng đã ký. Phiếu nháp sửa được (thay cả bảng dòng), gửi rồi thì khoá.
+  - Ghi nhận thay khách (quyết định 14/12): LEAD hoặc DEPUTY bấm duyệt/từ chối, bắt buộc ghi chú khách trả lời bằng cách nào, có thể kèm một ảnh hoặc bản scan (`multipart`, trường `evidence`). Phiếu lưu `decision_via = ON_BEHALF` để phân biệt với lúc khách tự bấm ở phân hệ 2.
+  - Duyệt phiếu chạy trong một transaction, khoá dòng hợp đồng và phiếu: thêm các dòng phiếu vào `boq_items`, cộng tổng phiếu vào `contracts.current_value` bằng một câu `UPDATE … RETURNING`, rồi ghi hai dòng nhật ký: `APPROVE` của phiếu và `VALUE_CHANGE` của hợp đồng (giá trị cũ, giá trị mới, mã phiếu).
+  - API: `GET/POST /contracts/:id/change-orders` (danh sách phân trang), `GET/PATCH /change-orders/:id` (chi tiết kèm dòng và lịch sử duyệt lấy từ `activity_logs`), `POST /change-orders/:id/{submit,cancel,approve,reject}`. Người không có quyền xem tiền nhận phiếu không có tổng tiền, đơn giá, thành tiền, và lịch sử không có phần chi tiết.
+  - API hợp đồng trả thêm mã phiếu cho dòng dự toán đến từ phát sinh.
+- **Vì sao:** bước 3 của phân hệ 1: "phát sinh được khách duyệt thì giá trị hợp đồng tự cập nhật, có lưu vết".
+- **File chính:** `database/migrations/006_change_orders.sql`, `server/src/models/{change-order,change-order-item}.js`, `server/src/services/change-order.service.js`, `server/src/routes/change-order.routes.js`.
+- **Nên hiểu:** (1) Máy trạng thái (state machine): mỗi thao tác chỉ hợp lệ ở một số trạng thái, server trả 409 nếu sai. (2) Tính nguyên tử (atomicity): đổi trạng thái phiếu, thêm dòng dự toán và cộng giá trị hợp đồng cùng thành công hoặc cùng huỷ. (3) Lưu vết: `activity_logs` chỉ thêm không sửa, nên lịch sử giá trị hợp đồng (cũ → mới, do phiếu nào) luôn tra lại được.
+- **Chưa làm, cần sinh viên quyết:** ảnh bằng chứng lưu vào bucket `evidences` (URL công khai) như minh chứng công việc hiện có; nếu muốn ảnh tin nhắn của khách riêng tư hơn thì cần bucket riêng có URL ký hạn.
+- **Kiểm tra:** 40/40 test server đạt (thêm 7 test trong `server/tests/api/change-orders.test.js`: duyệt cập nhật giá trị 15.625.000 → 19.500.000 và ghi lưu vết, từ chối bắt buộc lý do, các bước sai trạng thái bị 409, số PS tăng dần, hợp đồng chưa ký không lập phiếu, chặn dòng trỏ sang hợp đồng khác, thợ không thấy tiền và không duyệt được, Trưởng dự án khác đổi id bị 403); `yarn lint` server đạt. Chưa thử tải ảnh bằng chứng thật vì môi trường test không có Supabase Storage.
+
+---
+
 ## 14/12/2026 · Hợp đồng và dự toán: tab Hợp đồng trong chi tiết dự án; ẩn ngân sách với thợ
 
 - **Làm gì:**

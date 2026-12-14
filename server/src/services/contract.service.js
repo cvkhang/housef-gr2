@@ -1,4 +1,4 @@
-import { sequelize, Contract, BoqItem, Project, User } from '../models/index.js'
+import { sequelize, Contract, BoqItem, ChangeOrder, Project, User } from '../models/index.js'
 import AppError from '../utils/app-error.js'
 import { assertCanViewProject, assertCanManageFinance, canViewFinance, isProjectLead } from '../utils/project-auth.js'
 import { logActivity } from './activity.service.js'
@@ -39,7 +39,8 @@ const present = (contract, items, estimateTotal, permissions) => {
 const loadItems = (contractId) =>
   BoqItem.findAll({
     where: { contractId },
-    attributes: ['id', 'groupName', 'name', 'unit', 'quantity', 'unitPrice', 'amount', 'sortOrder', 'notes'],
+    attributes: ['id', 'groupName', 'name', 'unit', 'quantity', 'unitPrice', 'amount', 'sortOrder', 'notes', 'changeOrderId'],
+    include: [{ model: ChangeOrder, as: 'changeOrder', attributes: ['id', 'code'] }],
     order: [['sortOrder', 'ASC'], ['id', 'ASC']],
   })
 

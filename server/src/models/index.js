@@ -12,6 +12,8 @@ import ActivityLog from './activity-log.js'
 import Customer from './customer.js'
 import Contract from './contract.js'
 import BoqItem from './boq-item.js'
+import ChangeOrder from './change-order.js'
+import ChangeOrderItem from './change-order-item.js'
 
 // ============================================================================
 // ASSOCIATIONS (Quan hệ giữa các bảng)
@@ -46,6 +48,16 @@ Contract.belongsTo(Project, { foreignKey: 'project_id', as: 'project' })
 Contract.belongsTo(User, { foreignKey: 'signed_by', as: 'signer' })
 Contract.hasMany(BoqItem, { foreignKey: 'contract_id', as: 'items' })
 BoqItem.belongsTo(Contract, { foreignKey: 'contract_id', as: 'contract' })
+
+// --------------------------------------------------------------------------
+// Contract <-> ChangeOrder <-> ChangeOrderItem
+// --------------------------------------------------------------------------
+Contract.hasMany(ChangeOrder, { foreignKey: 'contract_id', as: 'changeOrders' })
+ChangeOrder.belongsTo(Contract, { foreignKey: 'contract_id', as: 'contract' })
+ChangeOrder.hasMany(ChangeOrderItem, { foreignKey: 'change_order_id', as: 'items' })
+ChangeOrderItem.belongsTo(ChangeOrder, { foreignKey: 'change_order_id', as: 'changeOrder' })
+ChangeOrder.belongsTo(User, { foreignKey: 'created_by', as: 'creator' })
+BoqItem.belongsTo(ChangeOrder, { foreignKey: 'change_order_id', as: 'changeOrder' })
 
 // --------------------------------------------------------------------------
 // User <-> Task (Assignee)
@@ -133,4 +145,6 @@ export {
   Customer,
   Contract,
   BoqItem,
+  ChangeOrder,
+  ChangeOrderItem,
 }
