@@ -20,21 +20,11 @@ Project.init(
       allowNull: false,
     },
 
-    // Thông tin Khách hàng
-    clientName: {
-      type: DataTypes.STRING(200),
+    // Khách hàng (bên ký hợp đồng)
+    customerId: {
+      type: DataTypes.INTEGER,
       allowNull: true,
-      field: 'client_name',
-    },
-    clientPhone: {
-      type: DataTypes.STRING(20),
-      allowNull: true,
-      field: 'client_phone',
-    },
-    clientEmail: {
-      type: DataTypes.STRING(255),
-      allowNull: true,
-      field: 'client_email',
+      field: 'customer_id',
     },
 
     // Thông tin Thi công

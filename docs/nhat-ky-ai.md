@@ -6,6 +6,21 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 14/12/2026 · Khách hàng: bảng customers thay cho thông tin khách trong dự án
+
+- **Làm gì:**
+  - Migration `004_customers.sql`: thêm bảng `customers` (tên, SĐT, email, địa chỉ, CCCD/MST, ghi chú, xoá mềm), thêm `projects.customer_id`, chuyển dữ liệu `client_name/phone/email` cũ sang (mỗi bộ tên + SĐT + email khác nhau thành một khách) rồi bỏ ba cột đó. Dữ liệu mẫu trong `database/seeds/` đổi theo: mỗi dự án tạo khách tương ứng.
+  - API `/customers` (danh sách có tìm kiếm và phân trang, chi tiết kèm dự án của khách, tạo, sửa, xoá). ADMIN, MANAGER sửa được; BOD chỉ xem; STAFF không vào được vì danh sách có CCCD/MST. Không xoá được khách đang có dự án (409).
+  - Dự án trả về `customer` (tên, SĐT, email, địa chỉ, không có CCCD/MST). Tạo/sửa dự án nhận `customerId`, chặn khách không tồn tại.
+  - Giao diện: trang **Khách hàng** trong nhóm menu "Hợp đồng & tài chính", panel thêm/sửa khách có danh sách dự án của khách. Form dự án thay ba ô tên/SĐT/email bằng ô chọn "Bên ký hợp đồng", có lựa chọn "Thêm khách hàng mới" để nhập nhanh tên, SĐT, email ngay trong form.
+- **Vì sao:** bước 1 của phân hệ 1, theo quyết định 14/12 (làm bảng `customers` ngay vì hợp đồng và phiếu phát sinh cần thông tin bên ký, và để dữ liệu chỉ phải chuyển một lần).
+- **File chính:** `database/migrations/004_customers.sql`, `server/src/{models/customer.js,services/customer.service.js,routes/customer.routes.js}`, `server/src/services/project.service.js`, `client/src/features/customers/`, `client/src/features/projects/components/ProjectForm.jsx`.
+- **Nên hiểu:** chuẩn hoá dữ liệu (tách thực thể khách hàng khỏi dự án để một khách nhiều dự án không bị nhập lặp, sửa một chỗ là đúng mọi nơi); migration chuyển dữ liệu chạy trong một transaction (`BEGIN`/`COMMIT`) nên lỗi giữa chừng thì không mất cột cũ; cùng một khách nhưng mỗi API trả về số trường khác nhau tuỳ người xem (CCCD chỉ quản lý thấy).
+- **Chưa làm, cần sinh viên quyết:** (1) Ô chọn khách trong form dự án chỉ tải 100 khách đầu theo tên, đủ cho công ty nhỏ; nhiều hơn thì cần ô tìm kiếm có gợi ý. (2) Chạy `yarn db:migrate` trên Supabase dev: các dự án cũ sẽ được gắn khách tự động, cột `updated_at` của các dự án đó đổi thành lúc chạy migration (do trigger). (3) `GET /projects` có thể đếm tổng sai khi dự án có nhiều trưởng/phó (`findAndCountAll` kèm `include` hasMany mà không có `distinct`, có từ GR2), chưa kiểm tra và chưa sửa vì ngoài phạm vi.
+- **Kiểm tra:** 24/24 test server đạt (thêm 6 test trong `server/tests/api/customers.test.js`, có test STAFF bị chặn và thợ không thấy CCCD); lint server, lint và build client đạt; chạy migration trên CSDL Postgres có dữ liệu mẫu bản cũ: 10/10 dự án gắn đúng khách; `db:reset` với seed mới đạt; chụp màn hình trang Khách hàng, panel khách, form dự án ở 1440 px.
+
+---
+
 ## 13/12/2026 · Chuyển toàn bộ màn hình sang nền giao diện mới, gỡ token cũ
 
 - **Làm gì:**

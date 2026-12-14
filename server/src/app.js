@@ -12,6 +12,7 @@ import evidenceBaseRoutes from './routes/evidence-base.routes.js'
 import notificationRoutes from './routes/notification.routes.js'
 import activityRoutes from './routes/activity.routes.js'
 import reportRoutes from './routes/report.routes.js'
+import customerRoutes from './routes/customer.routes.js'
 
 const app = express()
 
@@ -45,6 +46,7 @@ app.use('/api/v1/evidences', evidenceBaseRoutes)
 app.use('/api/v1/notifications', notificationRoutes)
 app.use('/api/v1/activity-logs', activityRoutes)
 app.use('/api/v1/reports', reportRoutes)
+app.use('/api/v1/customers', customerRoutes)
 
 app.use((req, res) => {
   res.status(404).json({

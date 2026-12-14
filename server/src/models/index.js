@@ -9,6 +9,7 @@ import TaskComment from './task-comment.js'
 import TaskAttachment from './task-attachment.js'
 import Notification from './notification.js'
 import ActivityLog from './activity-log.js'
+import Customer from './customer.js'
 
 // ============================================================================
 // ASSOCIATIONS (Quan hệ giữa các bảng)
@@ -28,6 +29,12 @@ User.hasMany(ProjectMember, { foreignKey: 'user_id', as: 'memberships' })
 ProjectMember.belongsTo(User, { foreignKey: 'user_id', as: 'user' })
 Project.hasMany(ProjectMember, { foreignKey: 'project_id', as: 'members' })
 ProjectMember.belongsTo(Project, { foreignKey: 'project_id', as: 'project' })
+
+// --------------------------------------------------------------------------
+// Customer <-> Project
+// --------------------------------------------------------------------------
+Customer.hasMany(Project, { foreignKey: 'customer_id', as: 'projects' })
+Project.belongsTo(Customer, { foreignKey: 'customer_id', as: 'customer' })
 
 // --------------------------------------------------------------------------
 // User <-> Task (Assignee)
@@ -112,4 +119,5 @@ export {
   TaskComment,
   Notification,
   ActivityLog,
+  Customer,
 }

@@ -5,15 +5,24 @@
 BEGIN;
 
 -- Dự án 10: Spa & Wellness Center
-INSERT INTO projects (name, description, client_name, client_phone, client_email, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at)
+WITH c AS (
+  INSERT INTO customers (name, phone, email) VALUES ('Chị Lê Thanh Thảo', '0935678901', 'thao.le@zenlife.vn') RETURNING id
+)
+INSERT INTO projects (name, description, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at, customer_id)
 VALUES (
   'Spa & Wellness Center',
   'Thiết kế nội thất spa cao cấp 250m2, phong cách Zen Nhật Bản.',
-  'Chị Lê Thanh Thảo', '0935678901', 'thao.le@zenlife.vn',
   '50 Nguyễn Văn Trỗi, Q. Phú Nhuận, TP.HCM',
-  'OTHER', 'SOUTH', 600000000, 0,
-  '2026-05-20', '2026-08-30', 'PLANNING',
-  '2026-05-15 09:00:00+07', '2026-05-15 09:00:00+07'
+  'OTHER',
+  'SOUTH',
+  600000000,
+  0,
+  '2026-05-20',
+  '2026-08-30',
+  'PLANNING',
+  '2026-05-15 09:00:00+07',
+  '2026-05-15 09:00:00+07',
+  (SELECT id FROM c)
 );
 
 -- Members dự án 10

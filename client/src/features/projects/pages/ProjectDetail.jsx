@@ -175,15 +175,15 @@ export default function ProjectDetail() {
             </InfoItem>
           )}
           <InfoItem label="Khách hàng">
-            {project.clientName ? (
+            {project.customer ? (
               <>
-                <span className="block font-medium">{project.clientName}</span>
-                {project.clientPhone && (
-                  <a href={`tel:${project.clientPhone}`} className="block text-text-secondary hover:underline">
-                    {project.clientPhone}
+                <span className="block font-medium">{project.customer.name}</span>
+                {project.customer.phone && (
+                  <a href={`tel:${project.customer.phone}`} className="block text-text-secondary tabular-nums hover:underline">
+                    {project.customer.phone}
                   </a>
                 )}
-                {project.clientEmail && <span className="block truncate text-text-secondary">{project.clientEmail}</span>}
+                {project.customer.email && <span className="block truncate text-text-secondary">{project.customer.email}</span>}
               </>
             ) : (
               <span className="text-text-secondary">Chưa có thông tin</span>

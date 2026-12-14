@@ -4,15 +4,24 @@
 BEGIN;
 
 -- Dự án 7: Biệt thự Đà Lạt (IN_PROGRESS – dự án dài hạn)
-INSERT INTO projects (name, description, client_name, client_phone, client_email, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at)
+WITH c AS (
+  INSERT INTO customers (name, phone, email) VALUES ('Ông Hoàng Minh Trí', '0909876543', 'tri.hoang@outlook.com') RETURNING id
+)
+INSERT INTO projects (name, description, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at, customer_id)
 VALUES (
   'Biệt thự Đà Lạt',
   'Thiết kế và thi công biệt thự nghỉ dưỡng 2 tầng, phong cách French Colonial.',
-  'Ông Hoàng Minh Trí', '0909876543', 'tri.hoang@outlook.com',
   '25 Trần Hưng Đạo, P.3, TP. Đà Lạt, Lâm Đồng',
-  'RESIDENTIAL', 'CENTRAL', 1200000000, 520000000,
-  '2026-02-15', '2026-07-30', 'IN_PROGRESS',
-  '2026-02-10 09:00:00+07', '2026-05-15 10:00:00+07'
+  'RESIDENTIAL',
+  'CENTRAL',
+  1200000000,
+  520000000,
+  '2026-02-15',
+  '2026-07-30',
+  'IN_PROGRESS',
+  '2026-02-10 09:00:00+07',
+  '2026-05-15 10:00:00+07',
+  (SELECT id FROM c)
 );
 
 -- Members dự án 7

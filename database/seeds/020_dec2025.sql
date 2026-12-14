@@ -4,27 +4,45 @@
 BEGIN;
 
 -- Dự án 4: Căn hộ Vinhomes Grand Park (đã COMPLETED)
-INSERT INTO projects (name, description, client_name, client_phone, client_email, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at)
+WITH c AS (
+  INSERT INTO customers (name, phone, email) VALUES ('Chị Trần Ngọc Mai', '0908111222', 'mai.tran@gmail.com') RETURNING id
+)
+INSERT INTO projects (name, description, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at, customer_id)
 VALUES (
   'Căn hộ Vinhomes Grand Park',
   'Thiết kế nội thất căn hộ 3PN, phong cách Scandinavian hiện đại.',
-  'Chị Trần Ngọc Mai', '0908111222', 'mai.tran@gmail.com',
   'S10.02, Vinhomes Grand Park, TP. Thủ Đức, TP.HCM',
-  'RESIDENTIAL', 'SOUTH', 350000000, 338000000,
-  '2025-12-01', '2026-03-15', 'COMPLETED',
-  '2025-11-28 09:00:00+07', '2026-03-16 10:00:00+07'
+  'RESIDENTIAL',
+  'SOUTH',
+  350000000,
+  338000000,
+  '2025-12-01',
+  '2026-03-15',
+  'COMPLETED',
+  '2025-11-28 09:00:00+07',
+  '2026-03-16 10:00:00+07',
+  (SELECT id FROM c)
 );
 
 -- Dự án 5: Nhà hàng Phố Cổ Hà Nội (đã COMPLETED)
-INSERT INTO projects (name, description, client_name, client_phone, client_email, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at)
+WITH c AS (
+  INSERT INTO customers (name, phone, email) VALUES ('Anh Phạm Đức Anh', '0243567890', 'ducanh.pham@yahoo.com') RETURNING id
+)
+INSERT INTO projects (name, description, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at, customer_id)
 VALUES (
   'Nhà hàng Phố Cổ',
   'Thiết kế nội thất nhà hàng phong cách Đông Dương, 200m2.',
-  'Anh Phạm Đức Anh', '0243567890', 'ducanh.pham@yahoo.com',
   '15 Hàng Bạc, Hoàn Kiếm, Hà Nội',
-  'COMMERCIAL', 'NORTH', 500000000, 485000000,
-  '2025-12-10', '2026-02-28', 'COMPLETED',
-  '2025-12-05 10:00:00+07', '2026-03-01 09:00:00+07'
+  'COMMERCIAL',
+  'NORTH',
+  500000000,
+  485000000,
+  '2025-12-10',
+  '2026-02-28',
+  'COMPLETED',
+  '2025-12-05 10:00:00+07',
+  '2026-03-01 09:00:00+07',
+  (SELECT id FROM c)
 );
 
 -- Project members cho dự án 4 (Vinhomes)

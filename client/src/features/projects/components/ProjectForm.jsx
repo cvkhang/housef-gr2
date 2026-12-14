@@ -9,6 +9,9 @@ import MoneyInput from '../../../components/ui/MoneyInput';
 import Select from '../../../components/ui/Select';
 import Textarea from '../../../components/ui/Textarea';
 import { BRANCH_LABELS, PROJECT_TYPE_LABELS } from '../../../lib/constants';
+import { createCustomer } from '../../customers/api/customerApi';
+import { useCustomers } from '../../customers/hooks/useCustomers';
+import { initialCustomerData, toCustomerPayload, validateCustomer } from '../../customers/utils/customer-form';
 import { createProject, updateProject } from '../api/projectApi';
 
 const toOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }));
@@ -17,9 +20,7 @@ const initialData = (project) => ({
   name: project?.name ?? '',
   branch: project?.branch ?? '',
   description: project?.description ?? '',
-  clientName: project?.clientName ?? '',
-  clientPhone: project?.clientPhone ?? '',
-  clientEmail: project?.clientEmail ?? '',
+  customerId: project?.customerId ? String(project.customerId) : '',
   address: project?.address ?? '',
   projectType: project?.projectType ?? 'OTHER',
   budget: project?.budget ?? null,
@@ -30,6 +31,9 @@ const initialData = (project) => ({
 });
 
 const FORM_ID = 'project-form';
+const NEW_CUSTOMER = 'NEW';
+// Form dự án chỉ nhập nhanh tên và liên hệ; CCCD/MST, địa chỉ nhập ở trang Khách hàng.
+const QUICK_CUSTOMER_FIELDS = ['name', 'phone', 'email'];
 
 // Panel tạo/sửa dự án (DESIGN.md mục 6.5). Nội dung chỉ mount khi mở nên state tự reset mỗi lần mở.
 export default function ProjectForm({ isOpen, onClose, project = null }) {
@@ -41,10 +45,15 @@ export default function ProjectForm({ isOpen, onClose, project = null }) {
     onClose();
   };
 
+  // Chọn "Khách hàng mới" thì tạo khách trước rồi gắn vào dự án.
   const mutation = useMutation({
-    mutationFn: (payload) => (isEdit ? updateProject(project.id, payload) : createProject(payload)),
-    onSuccess: () => {
+    mutationFn: async ({ payload, newCustomer }) => {
+      const data = newCustomer ? { ...payload, customerId: (await createCustomer(toCustomerPayload(newCustomer))).id } : payload;
+      return isEdit ? updateProject(project.id, data) : createProject(data);
+    },
+    onSuccess: (_, { newCustomer }) => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
+      if (newCustomer) queryClient.invalidateQueries({ queryKey: ['customers'] });
       toast.success(isEdit ? 'Đã lưu thông tin dự án' : 'Đã tạo dự án');
       close();
     },
@@ -77,7 +86,29 @@ export default function ProjectForm({ isOpen, onClose, project = null }) {
 function ProjectFormBody({ project, onSubmit, pending, onDirty }) {
   const isEdit = Boolean(project);
   const [form, setForm] = useState(() => initialData(project));
+  const [newCustomer, setNewCustomer] = useState(() =>
+    Object.fromEntries(QUICK_CUSTOMER_FIELDS.map((key) => [key, initialCustomerData()[key]])),
+  );
   const [errors, setErrors] = useState({});
+  const [customerErrors, setCustomerErrors] = useState({});
+  const customersQuery = useCustomers({ limit: 100 });
+  const isNewCustomer = form.customerId === NEW_CUSTOMER;
+
+  // Danh sách chỉ lấy 100 khách đầu theo tên; khách đang gắn với dự án luôn có trong danh sách.
+  const loaded = customersQuery.data?.customers ?? [];
+  const customers = project?.customer && !loaded.some((c) => c.id === project.customer.id) ? [project.customer, ...loaded] : loaded;
+  const customerOptions = [
+    { value: '', label: 'Chưa chọn khách hàng' },
+    ...customers.map((c) => ({ value: String(c.id), label: c.phone ? `${c.name} · ${c.phone}` : c.name })),
+    { value: NEW_CUSTOMER, label: '+ Thêm khách hàng mới…' },
+  ];
+
+  const onCustomerText = (field) => (e) => {
+    const { value } = e.target;
+    setNewCustomer((prev) => ({ ...prev, [field]: value }));
+    setCustomerErrors((prev) => ({ ...prev, [field]: undefined }));
+    onDirty();
+  };
 
   const update = (field) => (value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -94,17 +125,21 @@ function ProjectFormBody({ project, onSubmit, pending, onDirty }) {
     if (form.startDate && form.endDate && form.endDate < form.startDate) {
       nextErrors.endDate = 'Ngày kết thúc phải sau ngày bắt đầu';
     }
+    const nextCustomerErrors = isNewCustomer ? validateCustomer({ ...initialCustomerData(), ...newCustomer }) : {};
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
+    setCustomerErrors(nextCustomerErrors);
+    if (Object.keys(nextErrors).length > 0 || Object.keys(nextCustomerErrors).length > 0) {
       e.currentTarget.querySelector('[aria-invalid="true"]')?.focus();
       return;
     }
 
-    const payload = { ...form };
+    const payload = { ...form, customerId: isNewCustomer || !form.customerId ? undefined : Number(form.customerId) };
     Object.keys(payload).forEach((key) => {
       if (payload[key] === '' || payload[key] === null) payload[key] = undefined;
     });
-    onSubmit(payload);
+    // Sửa dự án mà bỏ chọn khách thì gửi null để gỡ khách cũ.
+    if (isEdit && !form.customerId) payload.customerId = null;
+    onSubmit({ payload, newCustomer: isNewCustomer ? newCustomer : null });
   };
 
   return (
@@ -167,24 +202,49 @@ function ProjectFormBody({ project, onSubmit, pending, onDirty }) {
   
         <section className="flex flex-col gap-4 border-t border-border pt-6">
           <h3 className="text-sm font-semibold text-text">Khách hàng</h3>
-          <Input label="Tên khách hàng" value={form.clientName} onChange={onText('clientName')} placeholder="Ví dụ: Anh Nguyễn Hoàng Tuấn…" />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input
-              label="Số điện thoại"
-              type="tel"
-              inputMode="tel"
-              value={form.clientPhone}
-              onChange={onText('clientPhone')}
-              placeholder="Ví dụ: 0912 345 678…"
-            />
-            <Input
-              label="Email"
-              type="email"
-              value={form.clientEmail}
-              onChange={onText('clientEmail')}
-              placeholder="Ví dụ: tuan.nguyen@gmail.com…"
-            />
-          </div>
+          <Select
+            label="Bên ký hợp đồng"
+            hint={customersQuery.isError ? 'Không tải được danh sách khách hàng.' : undefined}
+            options={customerOptions}
+            value={form.customerId}
+            onChange={onText('customerId')}
+            disabled={customersQuery.isLoading}
+          />
+          {isNewCustomer && (
+            <>
+              <Input
+                label="Tên khách hàng"
+                required
+                value={newCustomer.name}
+                onChange={onCustomerText('name')}
+                error={customerErrors.name}
+                placeholder="Ví dụ: Anh Nguyễn Hoàng Tuấn…"
+                autoComplete="off"
+              />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Input
+                  label="Số điện thoại"
+                  type="tel"
+                  inputMode="tel"
+                  value={newCustomer.phone}
+                  onChange={onCustomerText('phone')}
+                  error={customerErrors.phone}
+                  placeholder="Ví dụ: 0912 345 678…"
+                  autoComplete="off"
+                />
+                <Input
+                  label="Email"
+                  type="email"
+                  value={newCustomer.email}
+                  onChange={onCustomerText('email')}
+                  error={customerErrors.email}
+                  placeholder="Ví dụ: tuan.nguyen@gmail.com…"
+                  autoComplete="off"
+                />
+              </div>
+              <p className="text-xs text-text-secondary">Số CCCD/MST và địa chỉ của khách bổ sung sau ở trang Khách hàng.</p>
+            </>
+          )}
         </section>
   
         <section className="border-t border-border pt-6">

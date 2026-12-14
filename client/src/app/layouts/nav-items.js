@@ -1,4 +1,4 @@
-import { Activity, BarChart2, Bell, FolderOpen, LayoutDashboard, ListTodo, UserRound, Users } from 'lucide-react';
+import { Activity, BarChart2, Bell, Contact, FolderOpen, LayoutDashboard, ListTodo, UserRound, Users } from 'lucide-react';
 
 const MANAGERS = ['ADMIN', 'BOD', 'MANAGER'];
 
@@ -10,6 +10,10 @@ export const NAV_GROUPS = [
       { label: 'Dự án', to: '/projects', icon: FolderOpen },
       { label: 'Công việc', to: '/tasks', icon: ListTodo },
     ],
+  },
+  {
+    label: 'Hợp đồng & tài chính',
+    items: [{ label: 'Khách hàng', to: '/customers', icon: Contact, roles: MANAGERS }],
   },
   {
     label: 'Báo cáo',
@@ -42,6 +46,7 @@ export const visibleGroups = (role) =>
 export const SECTION_LABELS = {
   dashboard: 'Tổng quan',
   projects: 'Dự án',
+  customers: 'Khách hàng',
   tasks: 'Công việc',
   reports: 'Báo cáo quản trị',
   users: 'Người dùng',

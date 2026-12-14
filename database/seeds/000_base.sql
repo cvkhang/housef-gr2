@@ -25,13 +25,13 @@ VALUES
   ('$2b$10$IpXpJDyZFZvAUMF5LVZu9uoSWJbH2OK3p517RVXicvNbbFYoC528e', 'Bùi Đại Giám Đốc', 'bod@housef.vn', '0901000009', 'Giám đốc điều hành', 'BOD', NULL, 'ACTIVE');
 
 -- Dự án mẫu 1: Nhà ở
-INSERT INTO projects (name, description, client_name, client_phone, client_email, address, project_type, budget, actual_cost, notes, start_date, end_date, status)
+WITH c AS (
+  INSERT INTO customers (name, phone, email) VALUES ('Anh Nguyễn Hoàng', '0912345678', 'hoang.nguyen@gmail.com') RETURNING id
+)
+INSERT INTO projects (name, description, address, project_type, budget, actual_cost, notes, start_date, end_date, status, customer_id)
 VALUES (
   'Biệt thự Thảo Điền',
   'Thiết kế và thi công nội thất biệt thự 3 tầng khu Thảo Điền, phong cách hiện đại tối giản.',
-  'Anh Nguyễn Hoàng',
-  '0912345678',
-  'hoang.nguyen@gmail.com',
   '123 Đường Xuân Thủy, P. Thảo Điền, TP. Thủ Đức, TP.HCM',
   'RESIDENTIAL',
   1500000000,
@@ -39,17 +39,18 @@ VALUES (
   'Khách hàng yêu cầu hoàn thành trước Tết Nguyên Đán.',
   '2026-04-01',
   '2026-08-30',
-  'IN_PROGRESS'
+  'IN_PROGRESS',
+  (SELECT id FROM c)
 );
 
 -- Dự án mẫu 2: Văn phòng
-INSERT INTO projects (name, description, client_name, client_phone, client_email, address, project_type, budget, actual_cost, notes, start_date, end_date, status)
+WITH c AS (
+  INSERT INTO customers (name, phone, email) VALUES ('Chị Lê Thu Hà', '0987654321', 'ha.le@techcorp.vn') RETURNING id
+)
+INSERT INTO projects (name, description, address, project_type, budget, actual_cost, notes, start_date, end_date, status, customer_id)
 VALUES (
   'Văn phòng TechCorp',
   'Thiết kế nội thất văn phòng 500m2, phong cách công nghệ hiện đại.',
-  'Chị Lê Thu Hà',
-  '0987654321',
-  'ha.le@techcorp.vn',
   '456 Nguyễn Huệ, Q.1, TP.HCM',
   'OFFICE',
   800000000,
@@ -57,17 +58,18 @@ VALUES (
   NULL,
   '2026-05-01',
   '2026-09-30',
-  'PLANNING'
+  'PLANNING',
+  (SELECT id FROM c)
 );
 
 -- Dự án mẫu 3: Thương mại
-INSERT INTO projects (name, description, client_name, client_phone, client_email, address, project_type, budget, actual_cost, notes, start_date, end_date, status)
+WITH c AS (
+  INSERT INTO customers (name, phone, email) VALUES ('Công ty Green Living Co.', '02812345678', 'info@greenliving.vn') RETURNING id
+)
+INSERT INTO projects (name, description, address, project_type, budget, actual_cost, notes, start_date, end_date, status, customer_id)
 VALUES (
   'Showroom Green Living',
   'Thiết kế showroom nội thất xanh, tập trung vật liệu bền vững.',
-  'Công ty Green Living Co.',
-  '02812345678',
-  'info@greenliving.vn',
   '789 Đường Cộng Hòa, Q. Tân Bình, TP.HCM',
   'COMMERCIAL',
   2000000000,
@@ -75,7 +77,8 @@ VALUES (
   'Ưu tiên sử dụng vật liệu tái chế.',
   '2026-03-15',
   '2026-06-15',
-  'IN_PROGRESS'
+  'IN_PROGRESS',
+  (SELECT id FROM c)
 );
 
 -- Thành viên dự án

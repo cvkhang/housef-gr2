@@ -5,15 +5,24 @@
 BEGIN;
 
 -- Dự án 9: Chung cư The Manor Hà Nội
-INSERT INTO projects (name, description, client_name, client_phone, client_email, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at)
+WITH c AS (
+  INSERT INTO customers (name, phone, email) VALUES ('Anh Vũ Đình Khôi', '0981234567', 'khoi.vu@gmail.com') RETURNING id
+)
+INSERT INTO projects (name, description, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at, customer_id)
 VALUES (
   'Chung cư The Manor Hà Nội',
   'Thiết kế nội thất căn hộ penthouse 180m2, phong cách luxury modern.',
-  'Anh Vũ Đình Khôi', '0981234567', 'khoi.vu@gmail.com',
   'PH-01, Tòa A, The Manor, Mỹ Đình, Hà Nội',
-  'RESIDENTIAL', 'NORTH', 900000000, 180000000,
-  '2026-04-10', '2026-08-30', 'IN_PROGRESS',
-  '2026-04-05 09:00:00+07', '2026-05-15 10:00:00+07'
+  'RESIDENTIAL',
+  'NORTH',
+  900000000,
+  180000000,
+  '2026-04-10',
+  '2026-08-30',
+  'IN_PROGRESS',
+  '2026-04-05 09:00:00+07',
+  '2026-05-15 10:00:00+07',
+  (SELECT id FROM c)
 );
 
 -- Members dự án 9

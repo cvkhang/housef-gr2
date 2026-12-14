@@ -96,7 +96,7 @@ export default function ProjectsList() {
           <Link to={`/projects/${p.id}`} onClick={(e) => e.stopPropagation()} className="block truncate font-medium text-text hover:underline">
             {p.name}
           </Link>
-          {p.clientName && <p className="max-w-md truncate text-xs text-text-secondary">Khách: {p.clientName}</p>}
+          {p.customer && <p className="max-w-md truncate text-xs text-text-secondary">Khách: {p.customer.name}</p>}
         </div>
       ),
     },

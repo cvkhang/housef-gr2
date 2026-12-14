@@ -1,5 +1,5 @@
 import { Op } from 'sequelize'
-import { Project, ProjectMember, Task, User, ActivityLog } from '../models/index.js'
+import { Project, ProjectMember, Task, User, ActivityLog, Customer } from '../models/index.js'
 import AppError from '../utils/app-error.js'
 import { getIO } from '../config/socket.js'
 import { BRANCH_VALUES } from '../utils/constants.js'
@@ -12,6 +12,14 @@ import {
   ALL_PROJECT_ROLES,
 } from '../utils/project-auth.js'
 import { logActivity } from './activity.service.js'
+import { assertCustomerExists } from './customer.service.js'
+
+// Nhân viên dự án cần tên, SĐT, địa chỉ khách để liên hệ; CCCD/MST chỉ xem ở trang khách hàng.
+const customerInclude = {
+  model: Customer,
+  as: 'customer',
+  attributes: ['id', 'name', 'phone', 'email', 'address'],
+}
 
 const membersInclude = {
   model: ProjectMember,
@@ -61,7 +69,7 @@ export const getProjects = async (user, { page = 1, limit = 10, status, search, 
     limit,
     offset,
     order: [['createdAt', 'DESC']],
-    include: [{
+    include: [customerInclude, {
       model: ProjectMember,
       as: 'members',
       where: { roleInProject: MANAGEMENT_ROLES },
@@ -88,6 +96,7 @@ export const createProject = async (user, projectData) => {
     throw new AppError(400, 'Chi nhánh là bắt buộc khi tạo dự án', 'BRANCH_REQUIRED')
   }
 
+  await assertCustomerExists(projectData.customerId)
   const project = await Project.create(projectData)
 
   // Tự động thêm người tạo làm Trưởng DA (LEAD)
@@ -105,6 +114,7 @@ export const createProject = async (user, projectData) => {
 export const getProjectById = async (id, user) => {
   const project = await Project.findByPk(id, {
     include: [
+      customerInclude,
       membersInclude,
       {
         model: Task,
@@ -167,6 +177,7 @@ export const updateProject = async (id, updateData, user) => {
 
   // Không cho đổi status qua route này
   delete updateData.status
+  await assertCustomerExists(updateData.customerId)
 
   await project.update(updateData)
 

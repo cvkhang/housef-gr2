@@ -5,15 +5,24 @@
 BEGIN;
 
 -- Dự án 8: Showroom Nội thất Milano
-INSERT INTO projects (name, description, client_name, client_phone, client_email, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at)
+WITH c AS (
+  INSERT INTO customers (name, phone, email) VALUES ('Công ty TNHH Milano Furniture', '02838123456', 'info@milanofurniture.vn') RETURNING id
+)
+INSERT INTO projects (name, description, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at, customer_id)
 VALUES (
   'Showroom Nội thất Milano',
   'Thiết kế showroom 400m2 trưng bày nội thất cao cấp phong cách Ý.',
-  'Công ty TNHH Milano Furniture', '02838123456', 'info@milanofurniture.vn',
   '200 Điện Biên Phủ, Q. Bình Thạnh, TP.HCM',
-  'COMMERCIAL', 'SOUTH', 1800000000, 750000000,
-  '2026-03-01', '2026-06-30', 'IN_PROGRESS',
-  '2026-02-25 09:00:00+07', '2026-05-10 10:00:00+07'
+  'COMMERCIAL',
+  'SOUTH',
+  1800000000,
+  750000000,
+  '2026-03-01',
+  '2026-06-30',
+  'IN_PROGRESS',
+  '2026-02-25 09:00:00+07',
+  '2026-05-10 10:00:00+07',
+  (SELECT id FROM c)
 );
 
 -- Members dự án 8

@@ -4,15 +4,24 @@
 BEGIN;
 
 -- Dự án 6: Văn phòng StartupHub (COMPLETED)
-INSERT INTO projects (name, description, client_name, client_phone, client_email, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at)
+WITH c AS (
+  INSERT INTO customers (name, phone, email) VALUES ('Công ty CP StartupHub', '02871234567', 'contact@startuphub.vn') RETURNING id
+)
+INSERT INTO projects (name, description, address, project_type, branch, budget, actual_cost, start_date, end_date, status, created_at, updated_at, customer_id)
 VALUES (
   'Văn phòng StartupHub',
   'Thiết kế không gian coworking 300m2, phong cách Industrial-Modern.',
-  'Công ty CP StartupHub', '02871234567', 'contact@startuphub.vn',
   '88 Lê Lợi, Q.1, TP.HCM',
-  'OFFICE', 'SOUTH', 650000000, 670000000,
-  '2026-01-10', '2026-04-20', 'COMPLETED',
-  '2026-01-05 09:00:00+07', '2026-04-21 10:00:00+07'
+  'OFFICE',
+  'SOUTH',
+  650000000,
+  670000000,
+  '2026-01-10',
+  '2026-04-20',
+  'COMPLETED',
+  '2026-01-05 09:00:00+07',
+  '2026-04-21 10:00:00+07',
+  (SELECT id FROM c)
 );
 
 -- Project members dự án 6
