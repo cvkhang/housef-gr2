@@ -5,9 +5,11 @@ import { getIO } from '../config/socket.js'
 import { BRANCH_VALUES } from '../utils/constants.js'
 import {
   canManageProject,
+  canViewFinance,
   isProjectLead,
   assertCanViewProject,
   getUserProjectIds,
+  getUserManagedProjectIds,
   MANAGEMENT_ROLES,
   ALL_PROJECT_ROLES,
 } from '../utils/project-auth.js'
@@ -20,6 +22,11 @@ const customerInclude = {
   as: 'customer',
   attributes: ['id', 'name', 'phone', 'email', 'address'],
 }
+
+// Ngân sách và chi phí thực tế là số tiền nội bộ: chỉ người được xem tài chính mới nhận (quyết định 14/12).
+const FINANCE_FIELDS = ['budget', 'actualCost']
+const withoutFinance = (project) =>
+  Object.fromEntries(Object.entries(project).filter(([key]) => !FINANCE_FIELDS.includes(key)))
 
 const membersInclude = {
   model: ProjectMember,
@@ -82,8 +89,12 @@ export const getProjects = async (user, { page = 1, limit = 10, status, search, 
     }]
   })
 
+  // ADMIN, BOD thấy hết; vai trò khác chỉ thấy tiền của dự án mình là Trưởng/Phó.
+  const managedIds = ['ADMIN', 'BOD'].includes(user.role) ? null : new Set(await getUserManagedProjectIds(user.userId))
+  const projects = rows.map((row) => (managedIds && !managedIds.has(row.id) ? withoutFinance(row.toJSON()) : row))
+
   return {
-    projects: rows,
+    projects,
     total: count,
     page: parseInt(page),
     totalPages: Math.ceil(count / limit)
@@ -151,8 +162,10 @@ export const getProjectById = async (id, user) => {
     .filter(m => m.roleInProject === 'DEPUTY')
     .map(m => m.user)
 
+  const data = (await canViewFinance(id, user)) ? project.toJSON() : withoutFinance(project.toJSON())
+
   return {
-    ...project.toJSON(),
+    ...data,
     leads,
     deputies,
     stats: {

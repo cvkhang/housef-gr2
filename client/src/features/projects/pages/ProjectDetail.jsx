@@ -19,6 +19,7 @@ import useSearchParamState from '../../../lib/use-search-param-state';
 import useAuthStore from '../../../stores/useAuthStore';
 import { BurndownChart } from '../../reports/components/BurndownChart';
 import { fetchBurndown } from '../../reports/api/reportApi';
+import ContractPanel from '../../contracts/components/ContractPanel';
 import KanbanBoard from '../../tasks/components/KanbanBoard';
 import TaskForm from '../../tasks/components/TaskForm';
 import { useUpdateTaskStatus } from '../../tasks/hooks/useTasks';
@@ -31,6 +32,7 @@ const STATUS_OPTIONS = Object.entries(PROJECT_STATUS_LABELS).map(([value, label]
 const VIEW_TABS = [
   { value: 'kanban', label: 'Công việc' },
   { value: 'timeline', label: 'Tiến độ' },
+  { value: 'contract', label: 'Hợp đồng' },
 ];
 
 function InfoItem({ label, children }) {
@@ -157,12 +159,14 @@ export default function ProjectDetail() {
               {formatDateVN(project.startDate) || 'Chưa có'} – {formatDateVN(project.endDate) || 'Chưa có'}
             </span>
           </InfoItem>
-          <InfoItem label="Ngân sách / đã chi">
-            <span className="tabular-nums">
-              {project.budget ? formatMoney(project.budget) : 'Chưa nhập'}
-              {Number(project.actualCost) > 0 && <span className="block text-text-secondary">Đã chi {formatMoney(project.actualCost)}</span>}
-            </span>
-          </InfoItem>
+          {'budget' in project && (
+            <InfoItem label="Ngân sách / đã chi">
+              <span className="tabular-nums">
+                {project.budget ? formatMoney(project.budget) : 'Chưa nhập'}
+                {Number(project.actualCost) > 0 && <span className="block text-text-secondary">Đã chi {formatMoney(project.actualCost)}</span>}
+              </span>
+            </InfoItem>
+          )}
           {canManage && (
             <InfoItem label="Trạng thái dự án">
               <Select
@@ -212,13 +216,17 @@ export default function ProjectDetail() {
       </section>
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <Tabs items={VIEW_TABS} value={view} onChange={setView} label="Chế độ xem công việc" className="flex-1" />
-        <Button icon={Plus} onClick={() => setIsTaskFormOpen(true)}>
-          Thêm công việc
-        </Button>
+        <Tabs items={VIEW_TABS} value={view} onChange={setView} label="Nội dung dự án" className="flex-1" />
+        {view !== 'contract' && (
+          <Button icon={Plus} onClick={() => setIsTaskFormOpen(true)}>
+            Thêm công việc
+          </Button>
+        )}
       </div>
 
-      {view === 'timeline' ? (
+      {view === 'contract' ? (
+        <ContractPanel projectId={projectId} />
+      ) : view === 'timeline' ? (
         <div className="flex flex-col gap-6">
           <GanttChart tasks={tasks} projectStart={project.startDate} projectEnd={project.endDate} />
           <BurndownChart burndownData={burndownQuery.data} isLoading={burndownQuery.isLoading} />

@@ -141,6 +141,9 @@ export const ENTITY_TYPE_LABELS = {
   REVIEW: 'Nghiệm thu',
   EVIDENCE: 'Bằng chứng',
   COMMENT: 'Bình luận',
+  CUSTOMER: 'Khách hàng',
+  CONTRACT: 'Hợp đồng',
+  BOQ_ITEM: 'Hạng mục dự toán',
 }
 
 // Nhóm màu của StatusBadge (DESIGN.md mục 6.4):
@@ -158,4 +161,14 @@ export const PROJECT_STATUS_TONES = {
   IN_PROGRESS: 'info',
   COMPLETED: 'success',
   CANCELLED: 'neutral',
+}
+
+export const CONTRACT_STATUS_LABELS = {
+  DRAFT: 'Nháp',
+  SIGNED: 'Đã ký',
+}
+
+export const CONTRACT_STATUS_TONES = {
+  DRAFT: 'neutral',
+  SIGNED: 'success',
 }

@@ -87,6 +87,19 @@ describe('Hợp đồng và dự toán', () => {
     expect((await addItem(contract.id, cabinet, worker)).status).toBe(403)
   })
 
+  it('thợ không nhận được ngân sách, chi phí thực tế của dự án; Trưởng dự án thì có', async () => {
+    await project.update({ budget: 950000000, actualCost: 120000000 })
+
+    const detail = await api('get', `/projects/${project.id}`, worker)
+    expect(detail.status).toBe(200)
+    expect(detail.body.data).not.toHaveProperty('budget')
+    expect(detail.body.data).not.toHaveProperty('actualCost')
+    const list = await api('get', '/projects', worker)
+    expect(list.body.data.projects[0]).not.toHaveProperty('budget')
+
+    expect((await api('get', `/projects/${project.id}`, lead)).body.data.budget).toBe('950000000')
+  })
+
   it('BOD xem được số tiền nhưng không sửa được dự toán', async () => {
     const contract = (await createContract()).body.data
     await addItem(contract.id, ceiling)

@@ -6,6 +6,21 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 14/12/2026 · Hợp đồng và dự toán: tab Hợp đồng trong chi tiết dự án; ẩn ngân sách với thợ
+
+- **Làm gì:**
+  - Chi tiết dự án có thêm tab **Hợp đồng** (`?view=contract`). Chưa có hợp đồng: trạng thái rỗng và nút "Lập hợp đồng" (chỉ Trưởng/Phó dự án, ADMIN). Có hợp đồng: số hợp đồng, trạng thái Nháp/Đã ký; dải số tiền (nháp: tổng dự toán; đã ký: giá trị ký, phát sinh đã duyệt, giá trị hiện tại); bảng dự toán chia theo nhóm, mỗi nhóm có dòng cộng.
+  - Thêm/sửa hạng mục bằng panel trượt (`?boqItem=12` hoặc `?boqItem=new` trên URL), có ô nhóm gợi ý tên nhóm đã có, khối lượng nhập kiểu "12,5", thành tiền tạm tính để đối chiếu. Xoá hạng mục, xoá hợp đồng nháp có hộp xác nhận.
+  - Nút "Ký hợp đồng 139.572.500 ₫" chỉ hiện với Trưởng dự án hoặc ADMIN, mở hộp xác nhận có ngày ký và nói rõ dự toán sẽ bị khoá. Đã ký thì bảng chỉ còn xem, kèm dòng "Dự toán lúc ký đã khoá…".
+  - Thợ, giám sát, thiết kế mở tab Hợp đồng chỉ thấy hạng mục, đơn vị, khối lượng (không có cột tiền, vì API không trả về).
+  - Theo cùng quyết định "thợ không thấy giá": API dự án (`GET /projects`, `GET /projects/:id`) không trả `budget`, `actualCost` cho người không có quyền xem tài chính; thẻ "Ngân sách / đã chi" ẩn theo. Trước đây thợ vẫn thấy ngân sách dự án.
+- **Vì sao:** giao diện cho bước 2 của phân hệ 1; phần ẩn ngân sách là chỗ còn sót của quy tắc "thợ không thấy giá".
+- **File chính:** `client/src/features/contracts/`, `client/src/features/projects/pages/ProjectDetail.jsx`, `server/src/services/project.service.js`.
+- **Nên hiểu:** cộng tiền ở giao diện dùng `BigInt` (số nguyên đồng) để không sai số dấu phẩy động; tổng chính thức vẫn do SQL tính. Quyền hiển thị nút lấy từ `permissions` server trả về, nhưng server vẫn kiểm tra lại ở từng API.
+- **Kiểm tra:** 33/33 test server đạt (thêm test thợ không nhận `budget`/`actualCost`); lint server, lint và build client đạt; chụp màn hình bằng Playwright với dữ liệu mẫu 8 hạng mục: Trưởng dự án (nháp, hộp ký, panel thêm hạng mục, đã ký), thợ (không có cột tiền), iPhone 13 (không tràn ngang, bảng thành danh sách).
+
+---
+
 ## 14/12/2026 · Hợp đồng và dự toán: CSDL, API, test
 
 - **Làm gì:**
