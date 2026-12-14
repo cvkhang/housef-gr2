@@ -6,6 +6,21 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 14/12/2026 · In phiếu phát sinh ra PDF phía server
+
+- **Làm gì:**
+  - API mới `GET /api/v1/change-orders/:id/pdf` trả về tệp PDF phiếu phát sinh (A4): thông tin dự án, khách hàng, hợp đồng; lý do; bảng dòng phát sinh có tổng và dòng "Bằng chữ"; giá trị hợp đồng trước/sau phiếu (phiếu đã duyệt lấy từ lưu vết lúc duyệt, phiếu đang chờ thì tính "nếu khách duyệt"); ý kiến của khách (ghi rõ "ghi nhận thay khách" khi quản lý ghi nhận); ô ký hai bên. Không có dòng VAT (quyết định 14/12).
+  - Thêm thư viện `pdfmake` 0.3 (dùng font Roboto kèm theo, đủ dấu tiếng Việt). `services/pdf.service.js` cấu hình font, chặn pdfmake tải URL hay đọc file ngoài thư mục font. Hàm `utils/money-words.js` đọc số tiền bằng chữ.
+  - Chỉ ai xem được tiền của dự án (Admin, BOD, Trưởng/Phó dự án) mới in được; thợ và người ngoài dự án nhận 403.
+  - Trong panel chi tiết phiếu có nút "Tải phiếu PDF".
+- **Vì sao:** phiếu phát sinh cần bản in để khách ký giấy, nhất là khi quản lý ghi nhận thay khách; phạm vi ĐATN yêu cầu xuất PDF phía server.
+- **File chính:** `server/src/services/change-order-pdf.service.js`, `server/src/services/pdf.service.js`, `server/src/utils/money-words.js`, `server/tests/api/change-order-pdf.test.js`, `server/tests/unit/money-words.test.js`, `client/src/features/contracts/components/ChangeOrderDrawer.jsx`.
+- **Nên hiểu:**
+  - pdfmake mô tả tài liệu bằng một object JSON (`content`, `table`, `columns`, `styles`); server dựng object đó từ dữ liệu rồi pdfmake vẽ ra PDF. Tiền định dạng bằng `BigInt` để không qua số thực.
+  - pdfmake chỉ được nạp lúc in lần đầu (`import()` động) vì Jest trên Node 22 không nạp được fontkit (ES module) mà pdfmake dùng. Test PDF thay hàm `renderPdf` bằng hàm giả và kiểm tra nội dung object tài liệu (tổng tiền, bằng chữ, giá trị trước/sau, không có VAT).
+- **Chưa làm, cần sinh viên quyết:** tên công ty trên đầu phiếu đang để "HouseF", chưa có địa chỉ, mã số thuế của bên thi công; nếu cần thì thêm cấu hình thông tin công ty. Việc vẽ PDF thật chưa có test tự động (đã kiểm bằng tay).
+- **Kiểm tra:** server `yarn lint` đạt, `yarn test` 52/52 đạt (thêm 2 test PDF, 10 test đọc số bằng chữ); `yarn audit` trước và sau khi thêm pdfmake đều 65 cảnh báo cũ (từ exceljs, jest, nodemon), pdfmake không thêm cảnh báo nào. Client `yarn lint` và `yarn build` đạt. Tải PDF thật từ server dev, mở ra xem đúng dấu tiếng Việt; thợ tải bị 403.
+
 ## 14/12/2026 · Giao diện phiếu phát sinh trong tab Hợp đồng
 
 - **Làm gì:**

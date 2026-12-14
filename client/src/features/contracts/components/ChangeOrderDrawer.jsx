@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Paperclip } from 'lucide-react';
+import { Download, Paperclip } from 'lucide-react';
 import ApprovalTimeline from '../../../components/ui/ApprovalTimeline';
 import Button from '../../../components/ui/Button';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
@@ -14,6 +14,7 @@ import {
   useApproveChangeOrder,
   useCancelChangeOrder,
   useChangeOrder,
+  useDownloadChangeOrderPdf,
   useRejectChangeOrder,
   useSubmitChangeOrder,
 } from '../hooks/useChangeOrders';
@@ -70,6 +71,7 @@ export default function ChangeOrderDrawer({ orderId, onClose, contract }) {
   const cancel = useCancelChangeOrder();
   const approve = useApproveChangeOrder();
   const reject = useRejectChangeOrder();
+  const pdf = useDownloadChangeOrderPdf();
 
   const closeDialog = () => {
     setDialog(null);
@@ -139,6 +141,18 @@ export default function ChangeOrderDrawer({ orderId, onClose, contract }) {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
+            {showMoney && (
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={Download}
+                className="self-start"
+                loading={pdf.isPending}
+                onClick={() => pdf.mutate({ id: order.id, fileName: `phieu-phat-sinh-${order.code}.pdf` })}
+              >
+                Tải phiếu PDF
+              </Button>
+            )}
             {order.reason && (
               <section>
                 <h3 className="mb-1 text-sm font-semibold text-text">Lý do phát sinh</h3>

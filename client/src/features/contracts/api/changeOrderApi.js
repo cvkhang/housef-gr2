@@ -40,3 +40,8 @@ export const decideChangeOrder = async (id, decision, { note, file }) => {
   });
   return response.data.data;
 };
+
+export const downloadChangeOrderPdf = async (id) => {
+  const response = await apiClient.get(`/change-orders/${id}/pdf`, { responseType: 'blob' });
+  return response.data;
+};

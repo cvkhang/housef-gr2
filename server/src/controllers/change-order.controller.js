@@ -1,5 +1,6 @@
 import { validatedBody } from '../middleware/validate.js'
 import * as changeOrderService from '../services/change-order.service.js'
+import { getChangeOrderPdf } from '../services/change-order-pdf.service.js'
 
 export const listChangeOrders = async (req, res) => {
   const { page, limit } = req.query
@@ -40,4 +41,11 @@ export const approveChangeOrder = async (req, res) => {
 export const rejectChangeOrder = async (req, res) => {
   const data = await changeOrderService.rejectChangeOrder(req.params.id, validatedBody(req), req.file, req.user)
   res.status(200).json({ success: true, data })
+}
+
+export const downloadChangeOrderPdf = async (req, res) => {
+  const { buffer, filename } = await getChangeOrderPdf(req.params.id, req.user)
+  res.setHeader('Content-Type', 'application/pdf')
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`)
+  res.status(200).send(buffer)
 }

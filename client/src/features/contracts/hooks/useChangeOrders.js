@@ -4,6 +4,7 @@ import {
   cancelChangeOrder,
   createChangeOrder,
   decideChangeOrder,
+  downloadChangeOrderPdf,
   fetchChangeOrder,
   fetchChangeOrders,
   submitChangeOrder,
@@ -53,3 +54,17 @@ export const useApproveChangeOrder = () =>
 
 export const useRejectChangeOrder = () =>
   useChangeOrderMutation(({ id, ...payload }) => decideChangeOrder(id, 'reject', payload), 'Đã ghi nhận khách từ chối');
+
+// Tải PDF phiếu do server dựng (pdfmake), lưu thành tệp trên máy người dùng.
+export const useDownloadChangeOrderPdf = () =>
+  useMutation({
+    mutationFn: ({ id }) => downloadChangeOrderPdf(id),
+    onSuccess: (blob, { fileName }) => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+  });

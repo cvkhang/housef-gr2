@@ -53,6 +53,7 @@ contractChangeOrderRouter.post('/', [idParam, ...orderFields(false), validate], 
 const router = Router()
 router.use(authMiddleware)
 router.get('/:id', [idParam, validate], asyncHandler(changeOrderController.getChangeOrder))
+router.get('/:id/pdf', [idParam, validate], asyncHandler(changeOrderController.downloadChangeOrderPdf))
 router.patch('/:id', [idParam, ...orderFields(true), validate], asyncHandler(changeOrderController.updateChangeOrder))
 router.post('/:id/submit', [idParam, validate], asyncHandler(changeOrderController.submitChangeOrder))
 router.post(
