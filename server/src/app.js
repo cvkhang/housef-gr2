@@ -13,6 +13,7 @@ import notificationRoutes from './routes/notification.routes.js'
 import activityRoutes from './routes/activity.routes.js'
 import reportRoutes from './routes/report.routes.js'
 import customerRoutes from './routes/customer.routes.js'
+import { contractRouter, boqItemRouter } from './routes/contract.routes.js'
 
 const app = express()
 
@@ -47,6 +48,8 @@ app.use('/api/v1/notifications', notificationRoutes)
 app.use('/api/v1/activity-logs', activityRoutes)
 app.use('/api/v1/reports', reportRoutes)
 app.use('/api/v1/customers', customerRoutes)
+app.use('/api/v1/contracts', contractRouter)
+app.use('/api/v1/boq-items', boqItemRouter)
 
 app.use((req, res) => {
   res.status(404).json({

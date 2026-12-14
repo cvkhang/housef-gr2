@@ -6,6 +6,21 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 14/12/2026 · Hợp đồng và dự toán: CSDL, API, test
+
+- **Làm gì:**
+  - Migration `005_contracts.sql`: bảng `contracts` (mỗi dự án một hợp đồng còn hiệu lực, số hợp đồng không trùng, trạng thái Nháp/Đã ký, giá trị ký, giá trị hiện tại) và `boq_items` (hạng mục dự toán: nhóm, tên, đơn vị, khối lượng, đơn giá; thành tiền là cột PostgreSQL tự tính `ROUND(quantity × unit_price)`).
+  - API: `GET/POST /projects/:projectId/contract`, `PATCH/DELETE /contracts/:id`, `POST /contracts/:id/sign`, `POST /contracts/:id/items`, `PATCH/DELETE /boq-items/:id`.
+  - Quy tắc theo quyết định 14/12, kiểm tra ở server: hạng mục chỉ thêm/sửa/xoá khi hợp đồng còn nháp (đã ký thì trả 409 "lập phiếu phát sinh"); ký hợp đồng cần ít nhất một hạng mục, chỉ Trưởng dự án hoặc ADMIN ký; lúc ký, giá trị ký và giá trị hiện tại được tính bằng một câu `UPDATE … SUM(amount)`.
+  - Thêm `canViewFinance` và `assertCanManageFinance` vào `utils/project-auth.js`. Người không có quyền xem tiền (SUPERVISOR, DESIGNER, WORKER) nhận hạng mục, đơn vị, khối lượng nhưng response bị bỏ hẳn đơn giá, thành tiền, giá trị hợp đồng. Response kèm `permissions` để giao diện ẩn nút.
+- **Vì sao:** bước 2 của phân hệ 1 (kế hoạch đã duyệt 14/12).
+- **File chính:** `database/migrations/005_contracts.sql`, `server/src/models/{contract,boq-item}.js`, `server/src/services/contract.service.js`, `server/src/routes/contract.routes.js`, `server/src/utils/project-auth.js`.
+- **Nên hiểu:** (1) cột sinh tự động (generated column): thành tiền do CSDL tính nên không thể lệch với khối lượng × đơn giá, và tiền không đi qua số thực JS. (2) Transaction và khoá dòng `SELECT … FOR UPDATE`: thao tác sửa dự toán và thao tác ký cùng khoá dòng hợp đồng, nên không thể thêm hạng mục chen vào đúng lúc đang ký. (3) Phân quyền ở tầng dữ liệu: ẩn giá bằng cách không gửi trường đó, không phải chỉ ẩn trên giao diện.
+- **Chưa làm, cần sinh viên quyết:** danh sách hạng mục của một hợp đồng trả về đầy đủ, không phân trang, vì đây là một văn bản (dự toán thường dưới vài trăm dòng).
+- **Kiểm tra:** 32/32 test server đạt (thêm 8 test trong `server/tests/api/contracts.test.js`: tính tiền với khối lượng lẻ 12,5 m², khoá sau khi ký, chỉ LEAD ký, thợ không nhận được số tiền nào, BOD chỉ xem, Trưởng dự án khác đổi id bị 403, một dự án một hợp đồng, kiểm tra dữ liệu nhập); `yarn lint` server đạt.
+
+---
+
 ## 14/12/2026 · Khách hàng: bảng customers thay cho thông tin khách trong dự án
 
 - **Làm gì:**

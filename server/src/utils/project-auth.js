@@ -103,6 +103,27 @@ export const assertCanViewProject = async (projectId, user) => {
   }
 }
 
+/**
+ * Quyền xem số tiền của dự án (đơn giá, thành tiền, giá trị hợp đồng, phát sinh, thanh toán).
+ * Quyết định 14/12: chỉ người chịu trách nhiệm về tiền mới thấy tiền: ADMIN, BOD và LEAD, DEPUTY
+ * của dự án. SUPERVISOR, DESIGNER, WORKER vẫn xem hạng mục, khối lượng nhưng API bỏ các trường tiền.
+ */
+export const canViewFinance = async (projectId, user) => {
+  if (VIEW_ALL_SYSTEM_ROLES.includes(user.role)) return true
+  return canManageProject(projectId, user.userId)
+}
+
+/**
+ * Chặn người không được sửa dữ liệu tiền của dự án (hợp đồng, dự toán, phiếu phát sinh).
+ * ADMIN hoặc LEAD, DEPUTY của dự án; BOD chỉ xem.
+ */
+export const assertCanManageFinance = async (projectId, user) => {
+  if (user.role === 'ADMIN') return
+  if (!(await canManageProject(projectId, user.userId))) {
+    throw new AppError(403, 'Chỉ Trưởng/Phó dự án mới được sửa hợp đồng và dự toán', 'FORBIDDEN')
+  }
+}
+
 export {
   MANAGEMENT_ROLES,
   EXECUTION_ROLES,

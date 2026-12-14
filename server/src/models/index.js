@@ -10,6 +10,8 @@ import TaskAttachment from './task-attachment.js'
 import Notification from './notification.js'
 import ActivityLog from './activity-log.js'
 import Customer from './customer.js'
+import Contract from './contract.js'
+import BoqItem from './boq-item.js'
 
 // ============================================================================
 // ASSOCIATIONS (Quan hệ giữa các bảng)
@@ -35,6 +37,15 @@ ProjectMember.belongsTo(Project, { foreignKey: 'project_id', as: 'project' })
 // --------------------------------------------------------------------------
 Customer.hasMany(Project, { foreignKey: 'customer_id', as: 'projects' })
 Project.belongsTo(Customer, { foreignKey: 'customer_id', as: 'customer' })
+
+// --------------------------------------------------------------------------
+// Project <-> Contract (1–1) <-> BoqItem
+// --------------------------------------------------------------------------
+Project.hasOne(Contract, { foreignKey: 'project_id', as: 'contract' })
+Contract.belongsTo(Project, { foreignKey: 'project_id', as: 'project' })
+Contract.belongsTo(User, { foreignKey: 'signed_by', as: 'signer' })
+Contract.hasMany(BoqItem, { foreignKey: 'contract_id', as: 'items' })
+BoqItem.belongsTo(Contract, { foreignKey: 'contract_id', as: 'contract' })
 
 // --------------------------------------------------------------------------
 // User <-> Task (Assignee)
@@ -120,4 +131,6 @@ export {
   Notification,
   ActivityLog,
   Customer,
+  Contract,
+  BoqItem,
 }
