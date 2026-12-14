@@ -11,7 +11,9 @@ import { CONTRACT_STATUS_LABELS, CONTRACT_STATUS_TONES } from '../../../lib/cons
 import { formatDateVN, formatMoney, formatNumber } from '../../../lib/format';
 import useDrawerParam from '../../../lib/use-drawer-param';
 import { useDeleteBoqItem, useDeleteContract, useProjectContract, useSignContract } from '../hooks/useContract';
+import Badge from '../../../components/ui/Badge';
 import BoqItemForm from './BoqItemForm';
+import ChangeOrderSection from './ChangeOrderSection';
 import ContractForm from './ContractForm';
 
 const OTHER_GROUP = 'Hạng mục khác';
@@ -119,7 +121,10 @@ function ContractDetail({ projectId, contract }) {
       header: 'Hạng mục',
       render: (i) => (
         <div className="min-w-0 py-2">
-          <p className="truncate text-text">{i.name}</p>
+          <p className="flex min-w-0 items-center gap-2 text-text">
+            <span className="truncate">{i.name}</span>
+            {i.changeOrder && <Badge>{i.changeOrder.code}</Badge>}
+          </p>
           {i.notes && <p className="max-w-md truncate text-xs text-text-secondary">{i.notes}</p>}
         </div>
       ),
@@ -229,7 +234,10 @@ function ContractDetail({ projectId, contract }) {
                 mobileItem={(i) => (
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-text">{i.name}</p>
+                      <p className="flex items-center gap-2 text-text">
+                        {i.name}
+                        {i.changeOrder && <Badge>{i.changeOrder.code}</Badge>}
+                      </p>
                       <p className="text-sm text-text-secondary tabular-nums">
                         {formatNumber(i.quantity)} {i.unit}
                         {showMoney && ` × ${formatNumber(i.unitPrice)}`}
@@ -243,6 +251,8 @@ function ContractDetail({ projectId, contract }) {
           ))
         )}
       </section>
+
+      {!isDraft && <ChangeOrderSection contract={contract} />}
 
       <ContractForm isOpen={contractFormOpen} onClose={() => setContractFormOpen(false)} projectId={projectId} contract={contract} />
 

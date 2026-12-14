@@ -6,6 +6,22 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 14/12/2026 · Giao diện phiếu phát sinh trong tab Hợp đồng
+
+- **Làm gì:**
+  - Hợp đồng đã ký có thêm mục "Phát sinh": bảng phiếu (mã, nội dung, trạng thái, ngày lập, tổng phiếu) có phân trang, nút "Lập phiếu phát sinh" cho Trưởng/Phó dự án.
+  - Panel lập/sửa phiếu nháp: mỗi dòng chọn hạng mục có sẵn trong dự toán (để tăng/giảm khối lượng, khối lượng âm là cắt giảm) hoặc "Hạng mục mới"; tạm tính tổng ngay khi nhập.
+  - Panel chi tiết phiếu (`?changeOrder=id`): bảng dòng, quyết định của khách, link bằng chứng, lịch sử duyệt. Nút theo trạng thái: nháp có "Sửa phiếu", "Hủy phiếu", "Gửi khách duyệt"; chờ khách có "Ghi nhận khách duyệt", "Ghi nhận khách từ chối" (bắt buộc ghi khách trả lời bằng cách nào, ảnh bằng chứng không bắt buộc), "Hủy phiếu".
+  - Dòng dự toán đến từ phiếu có nhãn mã phiếu (PS-01). Server bỏ ghi chú tự sinh "Theo phiếu PS-xx" vì đã có `change_order_id` và nhãn.
+  - Thợ, giám sát, thiết kế xem được phiếu nhưng không thấy cột tiền và không có nút thao tác.
+- **Vì sao:** bước tiếp theo của phân hệ 1 theo kế hoạch đã duyệt; quyết định 14/12 cho Trưởng/Phó dự án ghi nhận thay khách.
+- **File chính:** `client/src/features/contracts/components/ChangeOrderSection.jsx`, `ChangeOrderDrawer.jsx`, `ChangeOrderForm.jsx`, `api/changeOrderApi.js`, `hooks/useChangeOrders.js`, `ContractPanel.jsx`.
+- **Nên hiểu:**
+  - Quyền hiển thị nút và cột tiền lấy từ `permissions` server trả về cùng hợp đồng, nên giao diện không tự đoán quyền; server vẫn kiểm tra lại mọi thao tác.
+  - Sau mỗi thao tác trên phiếu, client làm mới cả danh sách phiếu và hợp đồng (`invalidateQueries`), vì duyệt phiếu làm đổi giá trị hợp đồng và thêm dòng dự toán.
+- **Chưa làm, cần sinh viên quyết:** chưa thử tải ảnh bằng chứng với Supabase thật (môi trường thử không có Storage); PDF phiếu phát sinh và trang danh sách hợp đồng làm ở bước sau.
+- **Kiểm tra:** client `yarn lint` (0 lỗi, 0 cảnh báo) và `yarn build` đạt; server `yarn lint` đạt, `yarn test` 40/40 đạt. Chạy thử bằng Playwright trên dữ liệu mẫu: lập PS-01 (thêm tủ giày 2,4 md, giảm 2 m² trần), gửi khách, ghi nhận khách duyệt; giá trị hợp đồng tăng 10.230.000 ₫, hai dòng xuất hiện trong dự toán với nhãn PS-01; thợ không thấy tiền; iPhone 13 không tràn ngang.
+
 ## 14/12/2026 · Phiếu phát sinh: CSDL, API, ghi nhận thay khách, test
 
 - **Làm gì:**

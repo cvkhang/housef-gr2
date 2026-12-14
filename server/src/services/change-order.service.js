@@ -211,15 +211,14 @@ export const approveChangeOrder = async (id, { note }, file, user) => {
       { transaction },
     )
 
-    // Thêm các dòng phát sinh vào dự toán, đánh dấu thuộc phiếu này; dự toán gốc giữ nguyên.
+    // Thêm các dòng phát sinh vào dự toán, đánh dấu thuộc phiếu này qua change_order_id; dự toán gốc giữ nguyên.
     await sequelize.query(
-      `INSERT INTO boq_items (contract_id, change_order_id, group_name, name, unit, quantity, unit_price, sort_order, notes)
+      `INSERT INTO boq_items (contract_id, change_order_id, group_name, name, unit, quantity, unit_price, sort_order)
        SELECT :contractId, coi.change_order_id, coi.group_name, coi.name, coi.unit, coi.quantity, coi.unit_price,
-              (SELECT COALESCE(MAX(sort_order), 0) FROM boq_items WHERE contract_id = :contractId) + coi.sort_order,
-              :notes
+              (SELECT COALESCE(MAX(sort_order), 0) FROM boq_items WHERE contract_id = :contractId) + coi.sort_order
        FROM change_order_items coi
        WHERE coi.change_order_id = :orderId AND coi.deleted_at IS NULL`,
-      { replacements: { contractId: contract.id, orderId: pending.id, notes: `Theo phiếu ${pending.code}` }, transaction },
+      { replacements: { contractId: contract.id, orderId: pending.id }, transaction },
     )
 
     // Cộng tổng phiếu vào giá trị hiện tại bằng SQL, lấy lại cả giá trị cũ và mới để ghi lưu vết.
