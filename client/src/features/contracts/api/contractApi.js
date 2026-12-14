@@ -37,3 +37,8 @@ export const updateBoqItem = async (id, data) => {
 export const deleteBoqItem = async (id) => {
   await apiClient.delete(`/boq-items/${id}`);
 };
+
+export const fetchContracts = async (params) => {
+  const response = await apiClient.get('/contracts', { params });
+  return response.data.data;
+};

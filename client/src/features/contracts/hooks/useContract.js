@@ -1,10 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
   addBoqItem,
   createContract,
   deleteBoqItem,
   deleteContract,
+  fetchContracts,
   fetchProjectContract,
   signContract,
   updateBoqItem,
@@ -12,6 +13,13 @@ import {
 } from '../api/contractApi';
 
 const contractKey = (projectId) => ['contracts', 'project', String(projectId)];
+
+export const useContracts = (params) =>
+  useQuery({
+    queryKey: ['contracts', 'list', params],
+    queryFn: () => fetchContracts(params),
+    placeholderData: keepPreviousData,
+  });
 
 export const useProjectContract = (projectId) =>
   useQuery({

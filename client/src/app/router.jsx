@@ -10,6 +10,7 @@ const ProjectDetail = lazy(() => import('../features/projects/pages/ProjectDetai
 const Tasks = lazy(() => import('../features/tasks/pages/Tasks'))
 const TaskDetail = lazy(() => import('../features/tasks/pages/TaskDetail'))
 const UsersList = lazy(() => import('../features/users/pages/UsersList'))
+const ContractsList = lazy(() => import('../features/contracts/pages/ContractsList'))
 const CustomersList = lazy(() => import('../features/customers/pages/CustomersList'))
 const NotificationsPage = lazy(() => import('../features/notifications/pages/NotificationsPage'))
 const AccountPage = lazy(() => import('../features/account/pages/AccountPage'))
@@ -46,6 +47,7 @@ function AppRouter() {
           <Route path="/tasks" element={<Tasks />}>
             <Route path=":taskId" element={<TaskDetail />} />
           </Route>
+          <Route path="/contracts" element={<ContractsList />} />
           <Route path="/customers" element={<CustomersList />} />
           <Route path="/users" element={<UsersList />} />
           <Route path="/activity-log" element={<ActivityLog />} />

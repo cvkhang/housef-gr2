@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { body, param } from 'express-validator'
+import { body, param, query } from 'express-validator'
 import { validate } from '../middleware/validate.js'
 import { authMiddleware } from '../middleware/auth.js'
 import asyncHandler from '../middleware/async-handler.js'
@@ -45,6 +45,17 @@ projectContractRouter.post(
 // /api/v1/contracts
 export const contractRouter = Router()
 contractRouter.use(authMiddleware)
+contractRouter.get(
+  '/',
+  [
+    query('page').optional().isInt({ min: 1 }).toInt(),
+    query('limit').optional().isInt({ min: 1, max: 100 }).toInt(),
+    query('search').optional().trim().isLength({ max: 100 }),
+    query('status').optional().isIn(['DRAFT', 'SIGNED']),
+    validate,
+  ],
+  asyncHandler(contractController.listContracts)
+)
 contractRouter.use('/:id/change-orders', contractChangeOrderRouter)
 contractRouter.patch('/:id', [idParam(), ...contractFields(true), validate], asyncHandler(contractController.updateContract))
 contractRouter.delete('/:id', [idParam(), validate], asyncHandler(contractController.deleteContract))

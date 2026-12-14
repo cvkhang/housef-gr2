@@ -6,6 +6,20 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 14/12/2026 · Trang Hợp đồng và dữ liệu mẫu hợp đồng, phát sinh
+
+- **Làm gì:**
+  - API `GET /api/v1/contracts` (phân trang, tìm theo số hợp đồng hoặc tên dự án, lọc trạng thái). Admin, BOD thấy mọi hợp đồng; người khác chỉ thấy hợp đồng của dự án mình là Trưởng/Phó (vì danh sách có tiền). Mỗi dòng có tổng dự toán (cho hợp đồng nháp) và số phiếu đang chờ khách, tính bằng truy vấn con trong cùng một câu SQL.
+  - Trang "Hợp đồng" trong nhóm menu "Hợp đồng & tài chính": số hợp đồng, dự án, khách hàng, trạng thái, nhãn "n phiếu chờ khách", ngày ký, phát sinh đã duyệt, giá trị hiện tại. Bấm một dòng mở tab Hợp đồng của dự án. Trên điện thoại hiện dạng thẻ.
+  - Seed `080_contracts.sql`: 4 hợp đồng mẫu. Biệt thự Thảo Điền đã ký, có PS-01 đã duyệt (thêm tủ giày, giảm trần), PS-02 chờ khách, PS-03 khách từ chối; Vinhomes Grand Park đã ký; Showroom Milano đã ký, có PS-01 nháp; TechCorp hợp đồng nháp. Có cả nhật ký hoạt động để lịch sử duyệt không trống.
+- **Vì sao:** hoàn tất phân hệ 1 theo kế hoạch: quản lý cần một chỗ xem mọi hợp đồng và phiếu đang chờ khách; demo cần dữ liệu sẵn.
+- **File chính:** `server/src/services/contract.service.js` (`listContracts`), `server/src/routes/contract.routes.js`, `client/src/features/contracts/pages/ContractsList.jsx`, `client/src/app/layouts/nav-items.js`, `database/seeds/080_contracts.sql`.
+- **Nên hiểu:**
+  - Lọc theo quyền nằm ở câu truy vấn (`where.projectId IN (dự án mình quản lý)`), nên đổi tham số trên URL cũng không thấy hợp đồng dự án khác.
+  - Seed tìm dự án theo tên, người dùng theo email, và tính giá trị hợp đồng bằng `SUM(amount)` giống server, nên số liệu mẫu luôn khớp với dự toán.
+- **Chưa làm, cần sinh viên quyết:** CSDL Supabase dev/demo đã có dữ liệu nên không chạy được `db:seed`; muốn có hợp đồng mẫu ở đó thì nhập tay qua giao diện hoặc chạy riêng file 080 bằng SQL editor (cần sinh viên tự quyết, mình không chạy).
+- **Kiểm tra:** server `yarn lint` đạt, `yarn test` 53/53 đạt (thêm test danh sách hợp đồng: Trưởng dự án chỉ thấy của mình, BOD thấy tất cả, thợ không thấy gì, tìm và lọc đúng). Client `yarn lint`, `yarn build` đạt. `db reset` trên CSDL thử: 4 hợp đồng, giá trị Thảo Điền 139.572.500 → 149.802.500 sau PS-01. Chụp màn hình trang Hợp đồng trên máy tính và iPhone 13 (không tràn ngang), bấm dòng mở đúng tab Hợp đồng.
+
 ## 14/12/2026 · In phiếu phát sinh ra PDF phía server
 
 - **Làm gì:**

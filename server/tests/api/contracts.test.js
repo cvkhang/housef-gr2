@@ -132,4 +132,24 @@ describe('Hợp đồng và dự toán', () => {
     expect(res.status).toBe(400)
     expect(res.body.error.details.map((d) => d.field)).toEqual(expect.arrayContaining(['quantity', 'unitPrice']))
   })
+
+  it('danh sách hợp đồng chỉ gồm dự án mình được xem tiền, có tổng dự toán và số phiếu chờ duyệt', async () => {
+    const contract = (await createContract()).body.data
+    await addItem(contract.id, ceiling)
+    const otherProject = await createProject({ name: 'Căn hộ Ecopark' })
+    await addMember(otherProject, otherLead, 'LEAD')
+    await api('post', `/projects/${otherProject.id}/contract`, otherLead).send({ code: 'HĐ-2026/020' })
+
+    const mine = await api('get', '/contracts', lead)
+    expect(mine.status).toBe(200)
+    expect(mine.body.data.total).toBe(1)
+    expect(mine.body.data.contracts[0]).toMatchObject({
+      code: 'HĐ-2026/012', estimateTotal: '15625000', pendingChangeOrders: 0, project: { id: project.id },
+    })
+
+    expect((await api('get', '/contracts', bod)).body.data.total).toBe(2)
+    expect((await api('get', '/contracts', worker)).body.data.total).toBe(0)
+    expect((await api('get', '/contracts?search=ecopark', bod)).body.data.contracts.map((c) => c.code)).toEqual(['HĐ-2026/020'])
+    expect((await api('get', '/contracts?status=SIGNED', bod)).body.data.total).toBe(0)
+  })
 })

@@ -1,6 +1,12 @@
 import { validatedBody } from '../middleware/validate.js'
 import * as contractService from '../services/contract.service.js'
 
+export const listContracts = async (req, res) => {
+  const { page, limit, search, status } = req.query
+  const data = await contractService.listContracts({ page, limit, search, status }, req.user)
+  res.status(200).json({ success: true, data })
+}
+
 export const getProjectContract = async (req, res) => {
   const data = await contractService.getProjectContract(req.params.projectId, req.user)
   res.status(200).json({ success: true, data })

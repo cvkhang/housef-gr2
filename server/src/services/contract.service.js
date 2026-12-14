@@ -1,6 +1,9 @@
-import { sequelize, Contract, BoqItem, ChangeOrder, Project, User } from '../models/index.js'
+import { Op } from 'sequelize'
+import { sequelize, Contract, BoqItem, ChangeOrder, Customer, Project, User } from '../models/index.js'
 import AppError from '../utils/app-error.js'
-import { assertCanViewProject, assertCanManageFinance, canViewFinance, isProjectLead } from '../utils/project-auth.js'
+import {
+  assertCanViewProject, assertCanManageFinance, canViewFinance, getUserManagedProjectIds, isProjectLead,
+} from '../utils/project-auth.js'
 import { logActivity } from './activity.service.js'
 
 const ITEM_MONEY_FIELDS = ['unitPrice', 'amount']
@@ -60,6 +63,45 @@ const assertCodeAvailable = async (code, exceptId = null) => {
   if (existing && existing.id !== exceptId) {
     throw new AppError(409, `Số hợp đồng "${code}" đã được dùng`, 'CONTRACT_CODE_EXISTS')
   }
+}
+
+// Danh sách hợp đồng có tiền nên chỉ gồm dự án người dùng được xem tài chính:
+// Admin, BOD xem tất cả; người khác chỉ thấy dự án mình là Trưởng/Phó.
+export const listContracts = async ({ page = 1, limit = 20, search, status }, user) => {
+  const where = {}
+  if (!['ADMIN', 'BOD'].includes(user.role)) {
+    where.projectId = await getUserManagedProjectIds(user.userId)
+  }
+  if (status) where.status = status
+  if (search) {
+    where[Op.or] = [{ code: { [Op.iLike]: `%${search}%` } }, { '$project.name$': { [Op.iLike]: `%${search}%` } }]
+  }
+
+  const { count, rows } = await Contract.findAndCountAll({
+    where,
+    attributes: [
+      'id', 'projectId', 'code', 'status', 'signedDate', 'originalValue', 'currentValue', 'createdAt',
+      // Tổng dự toán (cho hợp đồng nháp) và số phiếu chờ khách duyệt tính trong cùng một truy vấn, tránh N+1.
+      [sequelize.literal(`(SELECT COALESCE(SUM(b.amount), 0)::text FROM boq_items b
+        WHERE b.contract_id = "Contract"."id" AND b.deleted_at IS NULL)`), 'estimateTotal'],
+      [sequelize.literal(`(SELECT COUNT(*)::int FROM change_orders co
+        WHERE co.contract_id = "Contract"."id" AND co.status = 'PENDING_CUSTOMER' AND co.deleted_at IS NULL)`), 'pendingChangeOrders'],
+    ],
+    include: [
+      {
+        model: Project,
+        as: 'project',
+        attributes: ['id', 'name'],
+        required: true,
+        include: [{ model: Customer, as: 'customer', attributes: ['id', 'name'] }],
+      },
+    ],
+    order: [['createdAt', 'DESC'], ['id', 'DESC']],
+    limit,
+    offset: (page - 1) * limit,
+  })
+
+  return { contracts: rows.map((r) => r.toJSON()), total: count, page, totalPages: Math.ceil(count / limit) }
 }
 
 export const getProjectContract = async (projectId, user) => {
