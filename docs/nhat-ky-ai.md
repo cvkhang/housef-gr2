@@ -6,6 +6,14 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Dọn lại thư mục docs
+
+- **Làm gì:** thêm `docs/README.md` (mục lục và quy ước đặt tên, chỗ để tài liệu). Chuyển tài liệu GR2 còn giá trị tham khảo vào `docs/gr2/`, đổi tên sang kebab-case tiếng Việt không dấu; ảnh vào `docs/gr2/hinh/` (bỏ mã project Supabase khỏi tên ảnh schema). Xoá 5 file hết dùng: kế hoạch và theo dõi tiến độ GR2 (`task_management.md`, `task_diagram.md`, `diagram_implementation_plan.md`), `ui_style_guide.md` (token cũ đã gỡ, thay bằng `DESIGN.md`), `database_design.html` (trùng nội dung `.md`). `AGENTS.md` và `README.md` trỏ tới mục lục mới.
+- **Vì sao:** sinh viên thấy `docs/` lộn xộn: tài liệu đang dùng lẫn với đặc tả GR2 đã cũ, tên file không thống nhất, có hướng dẫn UI cũ dễ làm agent làm sai.
+- **File chính:** `docs/README.md`, `docs/gr2/`, `AGENTS.md`.
+- **Nên hiểu:** file đã xoá vẫn lấy lại được từ git, ví dụ `git show gr2-final:docs/ui_style_guide.md`; tách tài liệu "đang dùng" với "lưu trữ" để người mới và agent không đọc nhầm bản cũ.
+- **Kiểm tra:** chỉ sửa tài liệu, không đổi code nên không chạy lint/test; đã tìm trong repo, không còn chỗ nào trỏ tới tên file cũ ngoài tài liệu lưu trữ.
+
 ## 15/12/2026 · Sổ việc chờ sinh viên quyết định
 
 - **Làm gì:** thêm `docs/viec-cho-quyet-dinh.md`, gom 17 việc đang chờ sinh viên quyết (từ các mục "Chưa làm, cần sinh viên quyết" trong nhật ký này và các trao đổi khi làm GR2, phân hệ 1, triển khai), mỗi việc có bối cảnh, lựa chọn, đề xuất, nguồn, ngày, ưu tiên, trạng thái; kèm bảng các việc đã quyết. `AGENTS.md` mục 1 thêm file này vào danh sách phải đọc, mẫu nhật ký nhắc ghi việc chờ quyết vào đó.

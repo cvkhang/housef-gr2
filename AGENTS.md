@@ -12,7 +12,7 @@ Luôn trả lời và viết tài liệu bằng tiếng Việt. Code, tên biế
 4. 3 mục mới nhất của `docs/nhat-ky-ai.md`: việc agent trước vừa làm, việc còn dở.
 5. `docs/viec-cho-quyet-dinh.md`: các việc đang chờ sinh viên quyết. Không tự làm việc nào còn `Chờ quyết`; việc liên quan tới phần mình làm thì nhắc sinh viên.
 
-Các file khác trong `docs/` là đặc tả của học phần GR2, một phần đã cũ.
+Mục lục và quy ước của thư mục `docs/` ở `docs/README.md`; thêm, đổi tên hay xoá tài liệu thì sửa mục lục cùng lúc. `docs/gr2/` là tài liệu GR2 lưu trữ, đã cũ: không dùng làm quy tắc hay nguồn schema (schema đúng nằm ở `database/`).
 
 ## 2. Bối cảnh
 
