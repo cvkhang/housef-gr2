@@ -2,11 +2,11 @@
 
 Sổ chung cho mọi người và mọi agent làm trong repo: những việc chỉ sinh viên được quyết (đổi hành vi, đổi phạm vi, đụng tới dữ liệu thật hay hạ tầng) nhưng chưa quyết. Agent **không tự làm** các việc ở đây; chỉ làm khi sinh viên đã chốt và mục đã chuyển sang "Đã quyết".
 
-Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 việc nên chốt trước buổi demo 24/12/2026.
+Cập nhật lần cuối ngày 15/12/2026. Hiện có 13 việc chờ, trong đó 3 việc cần chốt trước buổi demo 24/12/2026.
 
 ## Cách dùng
 
-- **Thêm việc:** khi gặp việc cần sinh viên quyết, agent thêm một dòng vào bảng và một mục chi tiết, mã tiếp theo (đã dùng tới `QĐ-24`, việc mới bắt đầu từ `QĐ-25`). Mục "Chưa làm, cần sinh viên quyết" trong `docs/nhat-ky-ai.md` vẫn ghi như cũ, nhưng phải có mặt ở đây.
+- **Thêm việc:** khi gặp việc cần sinh viên quyết, agent thêm một dòng vào bảng và một mục chi tiết, mã tiếp theo (đã dùng tới `QĐ-25`). Mục "Chưa làm, cần sinh viên quyết" trong `docs/nhat-ky-ai.md` vẫn ghi như cũ, nhưng phải có mặt ở đây.
 - **Khi đã quyết:** điền dòng "Đã chốt" (ngày, lựa chọn, ai chốt), đổi trạng thái thành `Đã quyết`, rồi chuyển mục xuống phần "Đã quyết". Quyết định ảnh hưởng tới quy tắc nghiệp vụ thì sinh viên ghi thêm vào `docs/datn/quyet-dinh.md`.
 - **Trạng thái:** `Chờ quyết` · `Đã quyết` · `Để sau` (đã cân nhắc, cố ý chưa làm trong ĐATN).
 - **Ưu tiên:** `Trước demo` (cần trước 24/12/2026) · `Nên làm` · `Thấp`.
@@ -28,6 +28,7 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 
 | QĐ-14 | Ô chọn khách trong form dự án chỉ tải 100 khách đầu | Phân hệ 1 | 14/12/2026 | Thấp | Chờ quyết |
 | QĐ-16 | Sắp xếp danh sách dự án, người dùng phía server | Giao diện | 13/12/2026 | Thấp | Chờ quyết |
 | QĐ-17 | Biểu đồ Gantt tự cuộn tới hôm nay | Giao diện | 13/12/2026 | Thấp | Chờ quyết |
+| QĐ-25 | Lọc nhật ký hợp đồng và phát sinh cũ theo quyền tài chính dự án | Hợp đồng và tài chính | 15/12/2026 | Nên làm | Chờ quyết |
 
 ## Chi tiết các việc đang chờ
 
@@ -125,6 +126,12 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 
 - **Lựa chọn:** (a) sửa; (b) giữ.
 - **Đề xuất:** (b), chỉ thấy rõ với dữ liệu mẫu cũ.
 - **Nguồn:** nhật ký mục 13/12/2026 "Chuyển toàn bộ màn hình sang nền giao diện mới".
+- **Đã chốt:**
+
+### QĐ-25 · Quyền xem nhật ký tài chính cũ
+
+- **Bối cảnh:** nhật ký nghiệm thu và thanh toán mới được lọc theo quyền dự án. Nhật ký hợp đồng và phát sinh cũ vẫn dùng quyền theo vai trò hệ thống ở API nhật ký chung. Quản lý ngoài dự án có thể nhận chi tiết như tổng phiếu hoặc giá trị hợp đồng trước và sau phát sinh.
+- **Đề xuất:** kiểm tra quyền tài chính theo dự án cho các mục cũ và thêm kiểm thử truy cập chéo dự án.
 - **Đã chốt:**
 
 ## Đã quyết

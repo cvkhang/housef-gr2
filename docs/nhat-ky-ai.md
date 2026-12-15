@@ -6,6 +6,16 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Nghiệm thu, thanh toán và công nợ
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** thêm phiếu nghiệm thu có lịch sử mỗi lần gửi. Khách xác nhận hoặc yêu cầu xử lý lại trên cổng, rồi tải được biên bản PDF sau khi xác nhận. Quản lý lập lịch thanh toán theo ngày, nghiệm thu hoặc ngày hết hạn bảo hành, ghi nhiều lần thu và theo dõi công nợ.
+- **Vì sao:** nối hợp đồng và phát sinh đã duyệt với nghiệm thu bàn giao và thu tiền. Khách theo dõi được phần thanh toán của dự án mình.
+- **File chính:** `database/migrations/013_acceptance_payments.sql`, `server/src/services/acceptance.service.js`, `server/src/services/payment.service.js`, `client/src/features/acceptances/`, `client/src/features/payments/`.
+- **Nên hiểu:** xác nhận mang số lần gửi để chặn việc duyệt nội dung cũ. Ghi thu khóa hợp đồng trong giao dịch và dùng mã yêu cầu để tránh ghi hai lần. Đợt quyết toán nhận chênh lệch do phát sinh và làm tròn.
+- **Chưa làm, cần sinh viên quyết:** thông tin bên thi công trên PDF (QĐ-01) và phạm vi xem nhật ký tài chính cũ (QĐ-25).
+- **Kiểm tra:** client lint và build đạt, server lint đạt và 80/80 bài kiểm thử đạt. Chạy 13 migration và 10 seed trên PostgreSQL cục bộ. Playwright kiểm tra luồng nội bộ, cổng ở kích thước iPhone 13, tải PDF thật và công nợ sau ghi thu. Đã sao lưu 18 bảng dev/demo trước khi áp dụng migration 013 trên Supabase và xác minh ba bảng mới có RLS.
+
 ## 15/12/2026 · Đưa docs/datn lên GitHub, bỏ thông tin cá nhân
 
 - **Làm gì:** 4 file trong `docs/datn/` nằm trong repo. Trước khi đưa lên đã bỏ họ tên, MSSV, lớp, email và tên giảng viên hướng dẫn; các thông tin này chuyển sang `CLAUDE.local.md` (chỉ có trên máy). Sửa các chỗ ghi `docs/datn` chỉ có trên máy.

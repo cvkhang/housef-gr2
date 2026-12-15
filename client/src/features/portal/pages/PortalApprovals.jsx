@@ -10,14 +10,17 @@ import useSearchParamState from '../../../lib/use-search-param-state';
 import { usePortalChangeOrders, usePortalDesigns } from '../hooks/usePortal';
 import { PORTAL_CHANGE_ORDER_STATUS, PORTAL_DESIGN_STATUS } from '../portal-labels';
 
+import AcceptanceList from '../../acceptances/components/acceptance-list';
+
 const PAGE_SIZE = 20;
 
-// "Cần duyệt": bản thiết kế và phiếu phát sinh HouseF gửi cho khách.
+// Các phiếu HouseF gửi khách xem và phản hồi.
 export default function PortalApprovals() {
   const { projectId } = useParams();
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-xl font-semibold text-text md:text-2xl">Cần duyệt</h1>
+      <AcceptanceList projectId={projectId} portal />
       <DesignList projectId={projectId} />
       <ChangeOrderList projectId={projectId} />
     </div>

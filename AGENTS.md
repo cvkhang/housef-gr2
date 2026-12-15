@@ -33,8 +33,8 @@ Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 1
 
 ## 3. Trạng thái hiện tại (cập nhật 15/12/2026)
 
-- Đã xong: nền tảng (repo, `database/`, Jest, ESLint, CI, yarn, giao diện theo `DESIGN.md`), phân hệ 1 (hợp đồng, dự toán, phát sinh) và phân hệ 2 (cổng khách hàng, phần duyệt).
-- Tiếp theo: phân hệ 3, nghiệm thu và thanh toán (lập kế hoạch, chờ duyệt).
+- Đã xong nền tảng, phân hệ 1 (hợp đồng, dự toán, phát sinh), phân hệ 2 (cổng khách hàng, phần duyệt) và phân hệ 3 (nghiệm thu, thanh toán, công nợ, PDF).
+- Tiếp theo là phân hệ 4 (vật tư). Lập kế hoạch và chờ duyệt trước khi viết code.
 - Chi tiết trạng thái, môi trường Supabase/Storage, dữ liệu demo và lưu ý migration: `docs/ban-giao.md`. Xong một phân hệ thì cập nhật file đó và hai dòng trên.
 - Đã chốt giữ nguyên (13/12): tài khoản bị khoá vẫn dùng được token cũ đến khi hết hạn (mặc định 1 ngày).
 
@@ -138,6 +138,7 @@ Sau mỗi thay đổi code, thêm một mục **ở đầu** `docs/nhat-ky-ai.md
 ```markdown
 ## dd/MM/yyyy · Tiêu đề ngắn
 
+- **Agent thực hiện:** ghi rõ Codex, Claude Code hoặc tên agent đã thực hiện.
 - **Làm gì:** thay đổi chính, viết cho người chưa đọc code.
 - **Vì sao:** vấn đề trước đó, hoặc yêu cầu của sinh viên.
 - **File chính:** đường dẫn.

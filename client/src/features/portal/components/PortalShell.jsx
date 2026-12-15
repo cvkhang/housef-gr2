@@ -1,10 +1,10 @@
 import { Suspense } from 'react';
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router-dom';
-import { Camera, ClipboardList, FileCheck, UserRound } from 'lucide-react';
+import { Camera, ClipboardList, FileCheck, UserRound, Wallet } from 'lucide-react';
 import Select from '../../../components/ui/Select';
 import { usePortalProject, usePortalProjects } from '../hooks/usePortal';
 
-const NAV_COLUMNS = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' };
+const NAV_COLUMNS = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4', 5: 'grid-cols-5' };
 
 // DESIGN.md mục 5.4: không có sidebar. Thanh trên: tên công ty, dự án (đổi được nếu khách
 // có nhiều dự án), tài khoản. Điện thoại: thanh điều hướng dưới đáy.
@@ -15,12 +15,13 @@ export default function PortalShell() {
   const currentId = projectId ?? (projects[0] ? String(projects[0].id) : null);
   const current = projects.find((p) => String(p.id) === currentId);
   const { data: overview } = usePortalProject(currentId);
-  const pending = (overview?.pendingChangeOrders ?? 0) + (overview?.pendingDesigns ?? 0);
+  const pending = (overview?.pendingChangeOrders ?? 0) + (overview?.pendingDesigns ?? 0) + (overview?.pendingAcceptances ?? 0);
 
   const nav = [
     currentId && { to: `/portal/p/${currentId}`, label: 'Tiến độ', icon: ClipboardList, end: true },
     currentId && { to: `/portal/p/${currentId}/approvals`, label: 'Cần duyệt', icon: FileCheck, badge: pending },
     currentId && { to: `/portal/p/${currentId}/photos`, label: 'Ảnh công trình', icon: Camera },
+    currentId && { to: '/portal/p/' + currentId + '/payments', label: 'Thanh toán', icon: Wallet },
     { to: '/portal/account', label: 'Tài khoản', icon: UserRound },
   ].filter(Boolean);
 

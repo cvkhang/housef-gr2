@@ -203,3 +203,23 @@ export const DESIGN_VERSION_STATUS_TONES = {
   CHANGES_REQUESTED: 'danger',
   SUPERSEDED: 'neutral',
 }
+
+export const ACCEPTANCE_STATUS = {
+  DRAFT: { label: 'Nháp', tone: 'neutral' },
+  PENDING_CUSTOMER: { label: 'Chờ khách xác nhận', tone: 'warning', action: 'gửi phiếu' },
+  CHANGES_REQUESTED: { label: 'Cần xử lý lại', tone: 'danger', action: 'yêu cầu xử lý lại' },
+  CONFIRMED: { label: 'Đã nghiệm thu', tone: 'success', action: 'xác nhận nghiệm thu' },
+};
+
+export const PAYMENT_STATUS = {
+  NOT_DUE: { label: 'Chưa đến hạn', tone: 'neutral' },
+  DUE: { label: 'Đến hạn', tone: 'warning' },
+  PARTIAL: { label: 'Thu một phần', tone: 'warning' },
+  PAID: { label: 'Đã thu đủ', tone: 'success' },
+};
+
+export const PAYMENT_DUE_TYPE = {
+  DATE: 'Theo ngày',
+  ACCEPTANCE: 'Sau nghiệm thu',
+  WARRANTY_END: 'Hết hạn bảo hành',
+};

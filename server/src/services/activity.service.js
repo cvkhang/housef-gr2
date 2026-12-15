@@ -1,12 +1,25 @@
-import { ActivityLog, User, Project, Task } from '../models/index.js'
+import { sequelize, ActivityLog, User, Project, Task } from '../models/index.js'
 import { Op } from 'sequelize'
+import { getUserManagedProjectIds, getUserProjectIds } from '../utils/project-auth.js'
 
-export const getActivities = async ({ page = 1, limit = 20, entityType, entityId }) => {
+export const getActivities = async ({ page = 1, limit = 20, entityType, entityId }, user) => {
   const offset = (page - 1) * limit
   const where = {}
 
   if (entityType) where.entityType = entityType
   if (entityId) where.entityId = entityId
+  if (!['ADMIN', 'BOD'].includes(user.role)) {
+    const [projectIds, managedIds] = await Promise.all([
+      getUserProjectIds(user.userId),
+      getUserManagedProjectIds(user.userId),
+    ])
+    const projectId = sequelize.literal('"ActivityLog"."details"->>\'projectId\'')
+    where[Op.or] = [
+      { entityType: { [Op.notIn]: ['ACCEPTANCE', 'PAYMENT_PLAN', 'PAYMENT'] } },
+      { entityType: 'ACCEPTANCE', [Op.and]: sequelize.where(projectId, { [Op.in]: projectIds.map(String) }) },
+      { entityType: { [Op.in]: ['PAYMENT_PLAN', 'PAYMENT'] }, [Op.and]: sequelize.where(projectId, { [Op.in]: managedIds.map(String) }) },
+    ]
+  }
 
   const { count, rows } = await ActivityLog.findAndCountAll({
     where,
@@ -56,13 +69,13 @@ export const getActivities = async ({ page = 1, limit = 20, entityType, entityId
   }
 }
 
-export const logActivity = async (userId, action, entityType, entityId, details = {}) => {
+export const logActivity = async (userId, action, entityType, entityId, details = {}, transaction) => {
   const log = await ActivityLog.create({
     userId,
     action,
     entityType,
     entityId,
     details
-  })
+  }, { transaction })
   return log
 }

@@ -19,6 +19,9 @@ import useSearchParamState from '../../../lib/use-search-param-state';
 import useAuthStore from '../../../stores/useAuthStore';
 import { BurndownChart } from '../../reports/components/BurndownChart';
 import { fetchBurndown } from '../../reports/api/reportApi';
+import AcceptancePanel from '../../acceptances/components/acceptance-panel';
+import PaymentPanel from '../../payments/components/payment-panel';
+import { useProjectContract } from '../../contracts/hooks/useContract';
 import ContractPanel from '../../contracts/components/ContractPanel';
 import DesignPanel from '../../designs/components/DesignPanel';
 import KanbanBoard from '../../tasks/components/KanbanBoard';
@@ -35,6 +38,7 @@ const VIEW_TABS = [
   { value: 'timeline', label: 'Tiến độ' },
   { value: 'contract', label: 'Hợp đồng' },
   { value: 'designs', label: 'Thiết kế' },
+  { value: 'acceptance', label: 'Nghiệm thu' },
 ];
 
 function InfoItem({ label, children }) {
@@ -230,6 +234,8 @@ export default function ProjectDetail() {
         <ContractPanel projectId={projectId} />
       ) : view === 'designs' ? (
         <DesignPanel projectId={projectId} />
+      ) : view === 'acceptance' ? (
+        <ProjectAcceptanceAndPayments projectId={projectId} />
       ) : view === 'timeline' ? (
         <div className="flex flex-col gap-6">
           <GanttChart tasks={tasks} projectStart={project.startDate} projectEnd={project.endDate} />
@@ -258,6 +264,17 @@ export default function ProjectDetail() {
         confirmLabel="Xóa dự án"
       />
 
+    </div>
+  );
+}
+
+function ProjectAcceptanceAndPayments({ projectId }) {
+  const contractQuery = useProjectContract(projectId);
+  const permissions = contractQuery.data?.contract?.permissions ?? contractQuery.data?.permissions;
+  return (
+    <div className="space-y-6">
+      <AcceptancePanel projectId={projectId} canManage={permissions?.canManage} />
+      {permissions?.canViewFinance && <PaymentPanel projectId={projectId} canManage={permissions.canManage} />}
     </div>
   );
 }

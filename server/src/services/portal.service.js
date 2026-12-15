@@ -1,5 +1,5 @@
 import { Op } from 'sequelize'
-import { sequelize, ChangeOrder, ChangeOrderItem, Contract, Project, ProjectMember, Task, TaskEvidence, User } from '../models/index.js'
+import { sequelize, Acceptance, ChangeOrder, ChangeOrderItem, Contract, Project, ProjectMember, Task, TaskEvidence, User } from '../models/index.js'
 import AppError from '../utils/app-error.js'
 import { assertCustomerOwnsProject } from '../utils/project-auth.js'
 import { withSignedUrls } from './storage.service.js'
@@ -44,13 +44,17 @@ export const listProjects = async (user) => {
 export const getProject = async (projectId, user) => {
   const project = await assertCustomerOwnsProject(projectId, user, PROJECT_FIELDS)
 
-  const [counts, pendingChangeOrders, pendingDesigns, lead] = await Promise.all([
+  const [counts, pendingChangeOrders, pendingDesigns, pendingAcceptances, lead] = await Promise.all([
     countTasks([project.id]),
     ChangeOrder.count({
       where: { status: 'PENDING_CUSTOMER' },
       include: [{ model: Contract, as: 'contract', attributes: [], where: { projectId: project.id } }],
     }),
     countPendingDesigns(project.id),
+    Acceptance.count({
+      where: { status: 'PENDING_CUSTOMER' },
+      include: [{ model: Contract, as: 'contract', attributes: [], where: { projectId: project.id } }],
+    }),
     ProjectMember.findOne({
       where: { projectId: project.id, roleInProject: 'LEAD' },
       attributes: ['userId'],
@@ -63,6 +67,7 @@ export const getProject = async (projectId, user) => {
     tasks: counts.get(project.id),
     pendingChangeOrders,
     pendingDesigns,
+    pendingAcceptances,
     // Người khách liên hệ: Trưởng dự án.
     contact: lead?.user ?? null,
   }

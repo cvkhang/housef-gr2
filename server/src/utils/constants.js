@@ -76,3 +76,16 @@ export const NOTIFICATION_TYPE = {
 
 export const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
 export const ACCEPTED_MIME_TYPES = ['image/jpeg', 'image/png', 'application/pdf']
+
+export const ACCEPTANCE_STATUS = {
+  DRAFT: 'DRAFT',
+  PENDING_CUSTOMER: 'PENDING_CUSTOMER',
+  CHANGES_REQUESTED: 'CHANGES_REQUESTED',
+  CONFIRMED: 'CONFIRMED',
+}
+
+export const PAYMENT_DUE_TYPE = {
+  DATE: 'DATE',
+  ACCEPTANCE: 'ACCEPTANCE',
+  WARRANTY_END: 'WARRANTY_END',
+}

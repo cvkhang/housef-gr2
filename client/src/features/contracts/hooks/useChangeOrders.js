@@ -35,6 +35,7 @@ const useChangeOrderMutation = (mutationFn, successMessage) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['change-orders'] });
       queryClient.invalidateQueries({ queryKey: ['contracts'] });
+      queryClient.invalidateQueries({ queryKey: ['payments'] });
       toast.success(successMessage);
     },
   });

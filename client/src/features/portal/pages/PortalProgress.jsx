@@ -12,14 +12,18 @@ import PhotoGrid from '../components/PhotoGrid';
 import { usePortalPhotos, usePortalProject, usePortalTasks } from '../hooks/usePortal';
 import { PORTAL_PROJECT_STATUS, PORTAL_TASK_STATUS } from '../portal-labels';
 
+import { PaymentSummary } from '../../payments/components/payment-panel';
+import { usePayments } from '../../payments/hooks/use-payments';
+
 const TASK_PAGE_SIZE = 50;
 const LATEST_PHOTOS = 8;
 
-// Trang đầu của khách (DESIGN.md mục 5.4): dự án đến đâu rồi. Phần "chờ tôi duyệt" và
-// "đã trả, còn phải trả" thêm khi làm phát sinh, thiết kế và thanh toán trên cổng.
+// Trang đầu hiển thị tiến độ, các phiếu cần duyệt và công nợ của khách.
 export default function PortalProgress() {
   const { projectId } = useParams();
   const { data: project, isLoading, isError } = usePortalProject(projectId);
+
+  const { data: payments } = usePayments(projectId, true);
 
   if (isLoading) return <SkeletonText lines={6} />;
   if (isError || !project) {
@@ -40,7 +44,7 @@ export default function PortalProgress() {
         {project.address && <p className="mt-1 text-text-secondary">{project.address}</p>}
       </div>
 
-      {(project.pendingDesigns > 0 || project.pendingChangeOrders > 0) && (
+      {(project.pendingDesigns > 0 || project.pendingChangeOrders > 0 || project.pendingAcceptances > 0) && (
         <Link
           to={`/portal/p/${projectId}/approvals`}
           className="flex items-center justify-between gap-3 rounded-md border border-warning bg-warning-soft p-4"
@@ -48,6 +52,7 @@ export default function PortalProgress() {
           <span>
             Đang chờ bạn duyệt:{' '}
             {[
+              project.pendingAcceptances > 0 && project.pendingAcceptances + ' phiếu nghiệm thu',
               project.pendingDesigns > 0 && `${project.pendingDesigns} bản thiết kế`,
               project.pendingChangeOrders > 0 && `${project.pendingChangeOrders} phiếu phát sinh`,
             ]
@@ -58,6 +63,8 @@ export default function PortalProgress() {
           <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
         </Link>
       )}
+
+      {payments?.summary && <PaymentSummary summary={payments.summary} />}
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="md:col-span-2">

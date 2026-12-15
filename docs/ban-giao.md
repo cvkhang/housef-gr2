@@ -2,7 +2,7 @@
 
 Agent mới đọc file này thay vì đọc lại lịch sử chat. Cập nhật khi xong một phân hệ hoặc khi trạng thái môi trường đổi. Chi tiết từng thay đổi ở `nhat-ky-ai.md`.
 
-Cập nhật: 15/12/2026, sau phân hệ 2.
+Cập nhật ngày 15/12/2026, sau phân hệ 3.
 
 ## Đã xong
 
@@ -13,17 +13,20 @@ Cập nhật: 15/12/2026, sau phân hệ 2.
   - Cổng `/portal` (client `features/portal/`, API `/api/v1/portal`, quyền `assertCustomerOwnsProject`, khách khác nhận 404): Tiến độ, Cần duyệt (phiếu phát sinh, bản thiết kế), Ảnh công trình, Tài khoản.
   - Bản thiết kế theo phiên bản: `designs`, `design_versions` (`server/src/services/design.service.js`, tab Thiết kế trong chi tiết dự án).
   - Không có Socket.IO; thông báo hỏi lại mỗi 60 giây. Quản lý gửi link cho khách qua Zalo bằng nút "Sao chép link".
-- Test: 77 test API (`server/tests/api/`), mọi luồng có test chặn quyền.
+- **Phân hệ 3** (nghiệm thu, thanh toán, công nợ):
+  - Trong chi tiết dự án, tab **Nghiệm thu** có phiếu, lịch thanh toán và ghi thu. Phiếu chọn từ công việc đã hoàn thành. Khách xác nhận hoặc yêu cầu xử lý lại tại **Cần duyệt**, sau đó có thể tải biên bản PDF.
+  - Cổng có trang **Thanh toán** và tổng hợp **Còn phải thu**, **Đến hạn chưa thu**. Hợp đồng dùng tổng tỷ lệ 100%, phần phát sinh và sai số làm tròn vào đợt quyết toán. Khoản giữ lại đến hạn theo ngày hết hạn bảo hành nhập trong lịch.
+  - Lịch có thể thay thế trước lần ghi thu đầu tiên. Mỗi lần ghi thu có mã yêu cầu để xử lý gửi lại và được lưu riêng với người ghi nhận. Nhật ký tài chính áp dụng quyền theo dự án.
+- Kiểm thử server đạt 80 bài, gồm kiểm thử phân quyền và ghi thu đồng thời.
 
 ## Còn lại trong phạm vi
 
-- Phân hệ 3: nghiệm thu, thanh toán theo đợt, công nợ, biên bản nghiệm thu PDF. Phần "khách xác nhận nghiệm thu" trên cổng làm cùng phân hệ này. **Cần lập kế hoạch và chờ sinh viên duyệt trước khi code.**
 - Phân hệ 4 (vật tư), 5 (bảo hành; "khách gửi yêu cầu bảo hành" trên cổng làm cùng), 6 (CI, triển khai).
-- Việc chờ quyết: xem `viec-cho-quyet-dinh.md` (QĐ-01, 04, 05, 08–14, 16, 17).
+- Việc chờ quyết: xem `viec-cho-quyet-dinh.md` (QĐ-01, 04, 05, 08–14, 16, 17, 25).
 
 ## Môi trường
 
-- **Supabase** (dùng chung dev và demo): đã chạy migration 001–012. Không chạy `db:seed`/`db:reset`. Nhiều cột cũ từng là ENUM: 010 đã đổi hết sang VARCHAR, 012 đặt lại CHECK.
+- **Supabase** (dùng chung dev và demo): đã sao lưu dữ liệu và chạy migration 001–013. Không chạy `db:seed`/`db:reset`. Migration 010 đổi các ENUM cũ sang VARCHAR, 012 đặt lại CHECK, 013 tạo các bảng nghiệm thu và thanh toán có RLS.
 - **Dữ liệu demo trên Supabase** (QĐ-02): dự án "Biệt thự Thảo Điền" có hợp đồng HĐ-2026/012, 3 phiếu phát sinh (PS-02 chờ khách), 2 bản thiết kế (phối cảnh phòng khách chờ khách), tài khoản khách `hoang.nguyen@gmail.com`; mật khẩu chỉ lưu trên máy sinh viên. Bản thiết kế mẫu chưa có tệp thật. Supabase không có `designer1@`, `manager2@` như seed; `manager1@` trên Supabase là BOD.
 - **Storage:** 25/53 tệp cũ đã chép sang `housef-private`; 28 tệp còn lại vốn không tồn tại (URL seed). Bucket cũ `evidences` giữ đến sau demo 24/12 (sinh viên chốt 15/12), sau đó hỏi lại rồi mới xoá.
 - **Máy sinh viên:** repo ở `D:\STUDY\HUST\Subject\DATN\housef`. Việc cần Supabase thật (migrate, storage) chạy ở đó; sao lưu trước mỗi lần vào `D:\STUDY\HUST\Subject\DATN\backup-supabase\`.

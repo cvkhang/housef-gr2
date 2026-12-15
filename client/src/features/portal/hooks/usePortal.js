@@ -55,7 +55,10 @@ export const useDecidePortalChangeOrder = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, approved, note }) => decidePortalChangeOrder(id, approved, note),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['portal'] }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['portal'] }),
+      queryClient.invalidateQueries({ queryKey: ['payments'] }),
+    ]),
   });
 };
 

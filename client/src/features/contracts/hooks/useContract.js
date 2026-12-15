@@ -35,6 +35,8 @@ const useContractMutation = (projectId, mutationFn, successMessage) => {
     mutationFn,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: contractKey(projectId) });
+      queryClient.invalidateQueries({ queryKey: ['acceptances', String(projectId)] });
+      queryClient.invalidateQueries({ queryKey: ['payments', String(projectId)] });
       if (successMessage) toast.success(successMessage);
     },
   });

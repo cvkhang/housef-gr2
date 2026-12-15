@@ -83,3 +83,8 @@ Tất cả là **quyết định của sinh viên**, chi tiết kỹ thuật ở
 - **Ghi nhận thay khách khi duyệt thiết kế (QĐ-21):** như phiếu phát sinh (LEAD/DEPUTY, bắt buộc ghi cách khách đồng ý, lịch sử ghi rõ).
 - **Tài khoản khách (QĐ-22):** một tài khoản cho mỗi khách hàng; nhiều dự án thì chọn dự án trong cổng.
 - **Thông báo (QĐ-07, QĐ-23):** bỏ Socket.IO; số thông báo chưa đọc tự cập nhật mỗi 60 giây. Nút "Sao chép link" trên phiếu phát sinh và bản thiết kế để quản lý gửi khách qua Zalo, vì khách ít khi tự mở cổng và hệ thống không gửi email.
+
+## Quyết định ngày 15/12/2026 (nghiệm thu và thanh toán, phân hệ 3)
+
+- **Gửi lại phiếu nghiệm thu:** khi khách yêu cầu xử lý lại, quản lý có thể sửa và gửi lại cùng phiếu. Hệ thống lưu phạm vi và phản hồi theo từng lần gửi. Khách xác nhận phiên bản hiện đang chờ.
+- **Khoản giữ lại bảo hành:** quản lý nhập ngày hết hạn bảo hành trong lịch thanh toán để hệ thống xác định ngày đến hạn của khoản giữ lại.

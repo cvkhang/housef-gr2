@@ -16,6 +16,9 @@ import ChangeOrder from './change-order.js'
 import ChangeOrderItem from './change-order-item.js'
 import Design from './design.js'
 import DesignVersion from './design-version.js'
+import Acceptance from './acceptance.js'
+import PaymentMilestone from './payment-milestone.js'
+import Payment from './payment.js'
 
 // ============================================================================
 // ASSOCIATIONS (Quan hệ giữa các bảng)
@@ -143,7 +146,19 @@ Design.hasMany(DesignVersion, { foreignKey: 'design_id', as: 'versions' })
 DesignVersion.belongsTo(Design, { foreignKey: 'design_id', as: 'design' })
 DesignVersion.belongsTo(User, { foreignKey: 'uploaded_by', as: 'uploader' })
 
+Contract.hasMany(Acceptance, { foreignKey: 'contract_id', as: 'acceptances' })
+Acceptance.belongsTo(Contract, { foreignKey: 'contract_id', as: 'contract' })
+Contract.hasMany(PaymentMilestone, { foreignKey: 'contract_id', as: 'paymentMilestones' })
+PaymentMilestone.belongsTo(Contract, { foreignKey: 'contract_id', as: 'contract' })
+PaymentMilestone.belongsTo(Acceptance, { foreignKey: 'acceptance_id', as: 'acceptance' })
+PaymentMilestone.hasMany(Payment, { foreignKey: 'milestone_id', as: 'payments' })
+Payment.belongsTo(PaymentMilestone, { foreignKey: 'milestone_id', as: 'milestone' })
+Payment.belongsTo(User, { foreignKey: 'received_by', as: 'receiver' })
+
 export {
+  Acceptance,
+  PaymentMilestone,
+  Payment,
   sequelize,
   User,
   Project,
