@@ -117,18 +117,18 @@ INSERT INTO task_reviews (task_id, reviewer_id, verdict, quality_score, evidence
    (SELECT id FROM users WHERE email='manager2@housef.vn'), 'APPROVED', 4, 3, 'Đã sửa, quầy bar đạt yêu cầu.', '2026-01-31 09:00:00+07');
 
 -- Evidences T01
-INSERT INTO task_evidences (task_id, file_url, file_type, file_name, file_size, uploaded_by, created_at, updated_at) VALUES
+INSERT INTO task_evidences (task_id, file_path, file_type, file_name, file_size, uploaded_by, created_at, updated_at) VALUES
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Văn phòng StartupHub' AND t.title LIKE 'Thiết kế layout%'),
-   'https://storage.housef.vn/evidences/layout-startuphub.pdf', 'application/pdf', 'layout-coworking-v1.pdf', 6144000,
+   'seed/layout-startuphub.pdf', 'application/pdf', 'layout-coworking-v1.pdf', 6144000,
    (SELECT id FROM users WHERE email='designer1@housef.vn'), '2026-01-23 15:00:00+07', '2026-01-23 15:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Văn phòng StartupHub' AND t.title LIKE 'Ốp lát sàn%'),
-   'https://storage.housef.vn/evidences/san-vinyl-startuphub.jpg', 'image/jpeg', 'san-vinyl-hoan-thanh.jpg', 3072000,
+   'seed/san-vinyl-startuphub.jpg', 'image/jpeg', 'san-vinyl-hoan-thanh.jpg', 3072000,
    (SELECT id FROM users WHERE email='tiler1@housef.vn'), '2026-02-08 16:00:00+07', '2026-02-08 16:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Căn hộ Vinhomes Grand Park' AND t.title LIKE 'Đóng tủ bếp%'),
-   'https://storage.housef.vn/evidences/tu-bep-vinhomes.jpg', 'image/jpeg', 'tu-bep-hoan-thanh.jpg', 2048000,
+   'seed/tu-bep-vinhomes.jpg', 'image/jpeg', 'tu-bep-hoan-thanh.jpg', 2048000,
    (SELECT id FROM users WHERE email='worker1@housef.vn'), '2026-01-18 16:00:00+07', '2026-01-18 16:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Nhà hàng Phố Cổ' AND t.title LIKE 'Lắp đặt quầy bar%'),
-   'https://storage.housef.vn/evidences/quay-bar-v2.jpg', 'image/jpeg', 'quay-bar-sau-sua.jpg', 2560000,
+   'seed/quay-bar-v2.jpg', 'image/jpeg', 'quay-bar-sau-sua.jpg', 2560000,
    (SELECT id FROM users WHERE email='mason1@housef.vn'), '2026-01-30 09:00:00+07', '2026-01-30 09:00:00+07');
 
 -- Comments T01

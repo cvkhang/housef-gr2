@@ -1,5 +1,5 @@
 import { Task, TaskEvidence } from '../models/index.js'
-import { uploadFile, removeFileByUrl } from './storage.service.js'
+import { uploadFile, removeFile, withSignedUrls } from './storage.service.js'
 import AppError from '../utils/app-error.js'
 import { logActivity } from './activity.service.js'
 import { assertCanViewProject } from '../utils/project-auth.js'
@@ -18,11 +18,11 @@ export const uploadMultipleEvidences = async (taskId, files, user) => {
   const uploadedEvidences = []
 
   for (const file of files) {
-    const fileUrl = await uploadFile(`tasks/${taskId}`, file)
+    const filePath = await uploadFile(`tasks/${taskId}`, file)
 
     const evidence = await TaskEvidence.create({
       taskId,
-      fileUrl,
+      filePath,
       fileType: file.mimetype,
       fileName: file.originalname,
       fileSize: file.size,
@@ -37,7 +37,7 @@ export const uploadMultipleEvidences = async (taskId, files, user) => {
     await logActivity(user.userId, 'UPLOAD', 'TASK', taskId, { title: task.title })
   }
 
-  return uploadedEvidences
+  return withSignedUrls(uploadedEvidences.map((e) => e.toJSON()))
 }
 
 export const deleteEvidence = async (id, user) => {
@@ -53,7 +53,7 @@ export const deleteEvidence = async (id, user) => {
     throw new AppError(400, 'Cannot delete evidence from a completed task', 'TASK_ALREADY_DONE')
   }
 
-  await removeFileByUrl(evidence.fileUrl)
+  await removeFile(evidence.filePath)
 
   await evidence.destroy()
   return { message: 'Evidence deleted successfully' }

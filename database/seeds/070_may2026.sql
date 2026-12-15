@@ -101,18 +101,18 @@ WHERE project_id = (SELECT id FROM projects WHERE name='Biệt thự Đà Lạt'
   AND title LIKE 'Ốp sàn gỗ%';
 
 -- Evidences T05
-INSERT INTO task_evidences (task_id, file_url, file_type, file_name, file_size, uploaded_by, created_at, updated_at) VALUES
+INSERT INTO task_evidences (task_id, file_path, file_type, file_name, file_size, uploaded_by, created_at, updated_at) VALUES
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Biệt thự Đà Lạt' AND t.title LIKE 'Ốp sàn gỗ%'),
-   'https://storage.housef.vn/evidences/san-go-teak-dalat.jpg', 'image/jpeg', 'san-teak-hoan-thanh.jpg', 3584000,
+   'seed/san-go-teak-dalat.jpg', 'image/jpeg', 'san-teak-hoan-thanh.jpg', 3584000,
    (SELECT id FROM users WHERE email='carpenter2@housef.vn'), '2026-05-14 15:00:00+07', '2026-05-14 15:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Biệt thự Đà Lạt' AND t.title LIKE 'Bản vẽ chi tiết tầng 2%'),
-   'https://storage.housef.vn/evidences/banve-dalat-tang2.dwg', 'application/acad', 'chi-tiet-tang2.dwg', 4608000,
+   'seed/banve-dalat-tang2.dwg', 'application/acad', 'chi-tiet-tang2.dwg', 4608000,
    (SELECT id FROM users WHERE email='cad1@housef.vn'), '2026-05-21 09:00:00+07', '2026-05-21 09:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Biệt thự Đà Lạt' AND t.title LIKE 'Thi công hệ thống điện%'),
-   'https://storage.housef.vn/evidences/dien-dalat-tang1.jpg', 'image/jpeg', 'he-thong-dien-tang1.jpg', 2048000,
+   'seed/dien-dalat-tang1.jpg', 'image/jpeg', 'he-thong-dien-tang1.jpg', 2048000,
    (SELECT id FROM users WHERE email='electrical1@housef.vn'), '2026-04-08 15:00:00+07', '2026-04-08 15:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Chung cư The Manor Hà Nội' AND t.title LIKE 'Phá dỡ%'),
-   'https://storage.housef.vn/evidences/mat-bang-manor.jpg', 'image/jpeg', 'mat-bang-sau-pha-do.jpg', 2560000,
+   'seed/mat-bang-manor.jpg', 'image/jpeg', 'mat-bang-sau-pha-do.jpg', 2560000,
    (SELECT id FROM users WHERE email='mason1@housef.vn'), '2026-05-13 16:00:00+07', '2026-05-13 16:00:00+07');
 
 -- Comments T05

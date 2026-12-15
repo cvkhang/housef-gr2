@@ -31,12 +31,13 @@ Không thêm tính năng ngoài danh sách (không AI, không app di động) tr
 
 Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 12/01/2027 · bảo vệ 25–31/01/2027.
 
-## 3. Trạng thái hiện tại (cập nhật 14/12/2026)
+## 3. Trạng thái hiện tại (cập nhật 15/12/2026)
 
 - Đã xong: tách repo từ GR2; gộp migration/seed vào `database/` với `server/scripts/db.js`; Jest + Supertest (18 test); ESLint client và server; CI; chuyển sang yarn; token và component UI mới theo DESIGN.md (trang xem thử `/dev/ui` khi chạy dev).
 - Đã xong (11/12): dọn tech debt và lỗ hổng, xem `docs/nhat-ky-ai.md`.
 - Đã xong (13/12): làm lại toàn bộ frontend theo `DESIGN.md` (khung sidebar/thanh trên/điều hướng điện thoại, mọi trang GR2 dùng component chung, form và chi tiết dạng Drawer, gỡ token cũ). Trang mới chỉ ghép từ `client/src/components/ui`.
-- Phân hệ 1 (kế hoạch đã duyệt 14/12, quy tắc trong `docs/datn/quyet-dinh.md` mục 14/12): đã xong. Gồm bảng khách hàng (`customers`, trang Khách hàng); hợp đồng, dự toán (`contracts`, `boq_items`, tab Hợp đồng trong chi tiết dự án, ký và khoá dự toán, ẩn tiền với người không có quyền tài chính); phiếu phát sinh (`change_orders`, Trưởng/Phó ghi nhận thay khách, duyệt thì cộng giá trị hợp đồng và thêm dòng dự toán, có lưu vết); PDF phiếu phát sinh phía server (pdfmake); trang Hợp đồng; dữ liệu mẫu `database/seeds/080_contracts.sql`. Tiếp theo: phân hệ 2, cổng khách hàng (cần lập kế hoạch và chờ duyệt).
+- Phân hệ 1 (kế hoạch đã duyệt 14/12, quy tắc trong `docs/datn/quyet-dinh.md` mục 14/12): đã xong. Gồm bảng khách hàng (`customers`, trang Khách hàng); hợp đồng, dự toán (`contracts`, `boq_items`, tab Hợp đồng trong chi tiết dự án, ký và khoá dự toán, ẩn tiền với người không có quyền tài chính); phiếu phát sinh (`change_orders`, Trưởng/Phó ghi nhận thay khách, duyệt thì cộng giá trị hợp đồng và thêm dòng dự toán, có lưu vết); PDF phiếu phát sinh phía server (pdfmake); trang Hợp đồng; dữ liệu mẫu `database/seeds/080_contracts.sql`. Tiếp theo: phân hệ 2, cổng khách hàng.
+- Phân hệ 2 (kế hoạch duyệt 15/12, quyết định QĐ-06, 07, 15, 18–23 trong `docs/viec-cho-quyet-dinh.md` và `docs/datn/quyet-dinh.md` mục 15/12): đã xong bước 1, tệp tải lên vào bucket riêng tư `housef-private`, CSDL lưu đường dẫn, API trả URL ký 1 giờ (`storage.service.js`). Tiếp theo: tài khoản khách hàng và chặn CUSTOMER khỏi API nội bộ.
 - Đã chốt giữ nguyên (13/12): tài khoản bị khoá vẫn dùng được token cũ đến khi hết hạn (mặc định 1 ngày).
 - Khi xong một mục, cập nhật mục này.
 

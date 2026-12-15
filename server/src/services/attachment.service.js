@@ -1,5 +1,5 @@
 import { Task, TaskAttachment } from '../models/index.js'
-import { uploadFile, removeFileByUrl } from './storage.service.js'
+import { uploadFile, removeFile, withSignedUrls } from './storage.service.js'
 import AppError from '../utils/app-error.js'
 import { assertCanViewProject } from '../utils/project-auth.js'
 
@@ -10,11 +10,11 @@ export const uploadMultipleAttachments = async (taskId, files, user) => {
 
   const uploadedAttachments = []
   for (const file of files) {
-    const fileUrl = await uploadFile(`attachments/${taskId}`, file)
+    const filePath = await uploadFile(`attachments/${taskId}`, file)
 
     const attachment = await TaskAttachment.create({
       taskId,
-      fileUrl,
+      filePath,
       fileType: file.mimetype,
       fileName: file.originalname,
       fileSize: file.size,
@@ -24,7 +24,7 @@ export const uploadMultipleAttachments = async (taskId, files, user) => {
     uploadedAttachments.push(attachment)
   }
 
-  return uploadedAttachments
+  return withSignedUrls(uploadedAttachments.map((a) => a.toJSON()))
 }
 
 export const deleteAttachment = async (id, user) => {
@@ -36,7 +36,7 @@ export const deleteAttachment = async (id, user) => {
     throw new AppError(403, 'Bạn chỉ có thể xóa tài liệu bạn tải lên', 'FORBIDDEN')
   }
 
-  await removeFileByUrl(attachment.fileUrl)
+  await removeFile(attachment.filePath)
 
   await attachment.destroy()
   return { message: 'Đã xóa tài liệu đính kèm thành công' }

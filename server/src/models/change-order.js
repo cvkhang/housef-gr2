@@ -23,7 +23,7 @@ ChangeOrder.init(
     decidedBy: { type: DataTypes.INTEGER, field: 'decided_by' },
     decisionVia: { type: DataTypes.ENUM('ON_BEHALF', 'CUSTOMER'), field: 'decision_via' },
     decisionNote: { type: DataTypes.TEXT, field: 'decision_note' },
-    decisionEvidenceUrl: { type: DataTypes.TEXT, field: 'decision_evidence_url' },
+    decisionEvidencePath: { type: DataTypes.TEXT, field: 'decision_evidence_path' },
     createdBy: { type: DataTypes.INTEGER, allowNull: false, field: 'created_by' },
   },
   {

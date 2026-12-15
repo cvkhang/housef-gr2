@@ -110,18 +110,18 @@ INSERT INTO task_reviews (task_id, reviewer_id, verdict, quality_score, evidence
    (SELECT id FROM users WHERE email='manager2@housef.vn'), 'APPROVED', 5, 5, 'Nghiệm thu thành công, khách hàng ký biên bản.', '2026-02-26 10:00:00+07');
 
 -- Evidences T02
-INSERT INTO task_evidences (task_id, file_url, file_type, file_name, file_size, uploaded_by, created_at, updated_at) VALUES
+INSERT INTO task_evidences (task_id, file_path, file_type, file_name, file_size, uploaded_by, created_at, updated_at) VALUES
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Biệt thự Đà Lạt' AND t.title LIKE 'Khảo sát%'),
-   'https://storage.housef.vn/evidences/khaosat-dalat-01.jpg', 'image/jpeg', 'hien-trang-mat-tien.jpg', 3072000,
+   'seed/khaosat-dalat-01.jpg', 'image/jpeg', 'hien-trang-mat-tien.jpg', 3072000,
    (SELECT id FROM users WHERE email='designer3@housef.vn'), '2026-02-22 15:00:00+07', '2026-02-22 15:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Biệt thự Đà Lạt' AND t.title LIKE 'Thiết kế concept%'),
-   'https://storage.housef.vn/evidences/concept-french-v2.pdf', 'application/pdf', 'concept-french-colonial-v2.pdf', 10240000,
+   'seed/concept-french-v2.pdf', 'application/pdf', 'concept-french-colonial-v2.pdf', 10240000,
    (SELECT id FROM users WHERE email='designer3@housef.vn'), '2026-03-12 09:00:00+07', '2026-03-12 09:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Căn hộ Vinhomes Grand Park' AND t.title LIKE 'Lắp đặt nội thất%'),
-   'https://storage.housef.vn/evidences/noithat-phongngu.jpg', 'image/jpeg', 'phong-ngu-hoan-thanh.jpg', 2560000,
+   'seed/noithat-phongngu.jpg', 'image/jpeg', 'phong-ngu-hoan-thanh.jpg', 2560000,
    (SELECT id FROM users WHERE email='worker1@housef.vn'), '2026-02-14 15:00:00+07', '2026-02-14 15:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Nhà hàng Phố Cổ' AND t.title LIKE 'Nghiệm thu%'),
-   'https://storage.housef.vn/evidences/nghiemthu-nhahang.pdf', 'application/pdf', 'bien-ban-nghiem-thu.pdf', 1024000,
+   'seed/nghiemthu-nhahang.pdf', 'application/pdf', 'bien-ban-nghiem-thu.pdf', 1024000,
    (SELECT id FROM users WHERE email='supervisor2@housef.vn'), '2026-02-25 15:00:00+07', '2026-02-25 15:00:00+07');
 
 -- Comments T02

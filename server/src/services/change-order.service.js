@@ -2,10 +2,11 @@ import { sequelize, ActivityLog, BoqItem, ChangeOrder, ChangeOrderItem, Contract
 import AppError from '../utils/app-error.js'
 import { assertCanViewProject, assertCanManageFinance, canViewFinance } from '../utils/project-auth.js'
 import { logActivity } from './activity.service.js'
-import { uploadFile } from './storage.service.js'
+import { signPaths, uploadFile } from './storage.service.js'
 
 const ITEM_MONEY_FIELDS = ['unitPrice', 'amount']
-const ORDER_MONEY_FIELDS = ['totalAmount']
+// Ảnh bằng chứng thường là ảnh tin nhắn có giá tiền, tên, số điện thoại của khách: chỉ người xem được tiền mới thấy.
+const ORDER_MONEY_FIELDS = ['totalAmount', 'decisionEvidenceUrl']
 const ITEM_ATTRIBUTES = ['id', 'boqItemId', 'groupName', 'name', 'unit', 'quantity', 'unitPrice', 'amount', 'sortOrder']
 const LIST_ATTRIBUTES = ['id', 'code', 'title', 'status', 'totalAmount', 'submittedAt', 'decidedAt', 'decisionVia', 'createdAt']
 
@@ -93,8 +94,11 @@ const loadOrderView = async (id, user) => {
     canViewFinance(order.contract.projectId, user),
   ])
 
+  const { decisionEvidencePath, ...orderData } = order.toJSON()
+  const signed = showMoney ? await signPaths([decisionEvidencePath]) : new Map()
   const data = {
-    ...order.toJSON(),
+    ...orderData,
+    decisionEvidenceUrl: signed.get(decisionEvidencePath) ?? null,
     contract: { id: order.contract.id, code: order.contract.code },
     items: items.map((i) => i.toJSON()),
     history: history.map((h) => h.toJSON()),
@@ -203,11 +207,11 @@ export const approveChangeOrder = async (id, { note }, file, user) => {
   // Kiểm tra quyền trước khi tải file, để người không có quyền không đẩy được file lên Storage.
   const existing = await findOrder(id)
   await assertCanManageFinance(existing.contract.projectId, user)
-  const evidenceUrl = await uploadEvidence(id, file)
+  const evidencePath = await uploadEvidence(id, file)
 
   const { order, from, to } = await withOrder(id, user, ['PENDING_CUSTOMER'], 'Chỉ duyệt được phiếu đang chờ khách duyệt', async (pending, contract, transaction) => {
     await pending.update(
-      { status: 'APPROVED', decidedAt: new Date(), decidedBy: user.userId, decisionVia: 'ON_BEHALF', decisionNote: note, decisionEvidenceUrl: evidenceUrl },
+      { status: 'APPROVED', decidedAt: new Date(), decidedBy: user.userId, decisionVia: 'ON_BEHALF', decisionNote: note, decisionEvidencePath: evidencePath },
       { transaction },
     )
 
@@ -233,7 +237,7 @@ export const approveChangeOrder = async (id, { note }, file, user) => {
 
   await Promise.all([
     logActivity(user.userId, 'APPROVE', 'CHANGE_ORDER', order.id, {
-      code: order.code, via: 'ON_BEHALF', note, evidenceUrl, totalAmount: order.totalAmount,
+      code: order.code, via: 'ON_BEHALF', note, evidencePath, totalAmount: order.totalAmount,
     }),
     logActivity(user.userId, 'VALUE_CHANGE', 'CONTRACT', order.contractId, {
       changeOrderId: order.id, code: order.code, from, to,
@@ -246,14 +250,14 @@ export const rejectChangeOrder = async (id, { note }, file, user) => {
   // Kiểm tra quyền trước khi tải file, để người không có quyền không đẩy được file lên Storage.
   const existing = await findOrder(id)
   await assertCanManageFinance(existing.contract.projectId, user)
-  const evidenceUrl = await uploadEvidence(id, file)
+  const evidencePath = await uploadEvidence(id, file)
 
   const order = await withOrder(id, user, ['PENDING_CUSTOMER'], 'Chỉ từ chối được phiếu đang chờ khách duyệt', (pending, _, transaction) =>
     pending.update(
-      { status: 'REJECTED', decidedAt: new Date(), decidedBy: user.userId, decisionVia: 'ON_BEHALF', decisionNote: note, decisionEvidenceUrl: evidenceUrl },
+      { status: 'REJECTED', decidedAt: new Date(), decidedBy: user.userId, decisionVia: 'ON_BEHALF', decisionNote: note, decisionEvidencePath: evidencePath },
       { transaction },
     ),
   )
-  await logActivity(user.userId, 'REJECT', 'CHANGE_ORDER', order.id, { code: order.code, via: 'ON_BEHALF', note, evidenceUrl })
+  await logActivity(user.userId, 'REJECT', 'CHANGE_ORDER', order.id, { code: order.code, via: 'ON_BEHALF', note, evidencePath })
   return loadOrderView(order.id, user)
 }

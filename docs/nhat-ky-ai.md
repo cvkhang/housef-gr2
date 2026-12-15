@@ -6,6 +6,22 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Tệp tải lên chuyển sang bucket riêng tư, trả URL ký có hạn
+
+- **Làm gì:**
+  - Mọi tệp mới (minh chứng, tệp đính kèm công việc, ảnh bằng chứng phát sinh) tải vào bucket riêng tư `housef-private` thay cho bucket công khai `evidences`.
+  - CSDL lưu đường dẫn tệp trong bucket thay cho URL công khai. Migration `007_private_files.sql` đổi cột `file_url` thành `file_path` (`task_evidences`, `task_attachments`) và `decision_evidence_url` thành `decision_evidence_path` (`change_orders`), cắt URL cũ còn đường dẫn. Seed đổi theo (đường dẫn `seed/...`, không có tệp thật như trước).
+  - Khi trả dữ liệu, server ký URL hạn 1 giờ: chi tiết công việc (minh chứng, đính kèm) và phiếu phát sinh. Ký nhiều tệp trong một lần gọi Storage (`createSignedUrls`). Tên trường trả về vẫn là `fileUrl`, `decisionEvidenceUrl` nên giao diện không phải sửa.
+  - Ảnh bằng chứng phát sinh chỉ trả cho người xem được tiền (Admin, BOD, Trưởng/Phó); thợ, giám sát, thiết kế không nhận (ảnh tin nhắn thường có giá và số điện thoại của khách).
+  - Script `yarn storage:migrate --yes` (`server/scripts/storage.js`): tạo bucket riêng tư nếu chưa có (giới hạn 10 MB, chỉ loại tệp cho phép), chép các tệp CSDL đang trỏ tới từ bucket cũ sang, không xoá gì.
+- **Vì sao:** QĐ-06 chốt ngày 15/12: ảnh nhà khách và ảnh tin nhắn Zalo là dữ liệu cá nhân, URL công khai không thu hồi được. Làm trước khi dựng cổng khách hàng.
+- **File chính:** `server/src/services/storage.service.js` (`uploadFile`, `removeFile`, `signPaths`, `withSignedUrls`), `database/migrations/007_private_files.sql`, `server/scripts/storage.js`, `server/src/services/task.service.js`, `evidence.service.js`, `attachment.service.js`, `change-order.service.js`, `server/tests/api/private-files.test.js`.
+- **Nên hiểu:**
+  - URL ký (signed URL) là URL có chữ ký và hạn dùng do server tạo bằng khoá service role; hết hạn thì vô dụng, nên lộ ra cũng chỉ trong 1 giờ. Bucket riêng tư không có URL công khai.
+  - CSDL lưu đường dẫn chứ không lưu URL ký, vì URL ký hết hạn; mỗi lần đọc thì ký lại.
+- **Chưa làm, cần sinh viên quyết:** trên Supabase, sinh viên tự chạy theo thứ tự: `yarn db:migrate --allow-protected` (gồm cả migration 004–006 nếu chưa chạy, xem QĐ-03), rồi `yarn storage:migrate --yes`, mở ứng dụng kiểm tra ảnh hiện được, sau đó mới xoá bucket `evidences` trên dashboard. Agent không chạy lệnh nào trên Supabase. Chưa thử với Supabase thật (môi trường thử không có Storage).
+- **Kiểm tra:** server `yarn lint` đạt, `yarn test` 55/55 đạt (thêm 2 test: tải minh chứng lưu đường dẫn và trả URL ký 1 giờ; ảnh bằng chứng phát sinh chỉ Trưởng dự án nhận, thợ không nhận; Storage được thay bằng bản giả). Chạy migration 007 trên CSDL thử: URL dạng `.../storage/v1/object/public/evidences/tasks/3/...jpg` thành `tasks/3/...jpg`. `db reset` với seed mới đạt (27 minh chứng mẫu).
+
 ## 15/12/2026 · Dọn lại thư mục docs
 
 - **Làm gì:** thêm `docs/README.md` (mục lục và quy ước đặt tên, chỗ để tài liệu). Chuyển tài liệu GR2 còn giá trị tham khảo vào `docs/gr2/`, đổi tên sang kebab-case tiếng Việt không dấu; ảnh vào `docs/gr2/hinh/` (bỏ mã project Supabase khỏi tên ảnh schema). Xoá 5 file hết dùng: kế hoạch và theo dõi tiến độ GR2 (`task_management.md`, `task_diagram.md`, `diagram_implementation_plan.md`), `ui_style_guide.md` (token cũ đã gỡ, thay bằng `DESIGN.md`), `database_design.html` (trùng nội dung `.md`). `AGENTS.md` và `README.md` trỏ tới mục lục mới.

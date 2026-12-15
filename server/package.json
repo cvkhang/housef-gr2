@@ -13,7 +13,8 @@
     "db:migrate": "node scripts/db.js migrate",
     "db:seed": "node scripts/db.js seed",
     "db:reset": "node scripts/db.js reset",
-    "db:baseline": "node scripts/db.js baseline"
+    "db:baseline": "node scripts/db.js baseline",
+    "storage:migrate": "node scripts/storage.js migrate"
   },
   "keywords": [],
   "license": "ISC",

@@ -108,21 +108,21 @@ INSERT INTO task_reviews (task_id, reviewer_id, verdict, quality_score, evidence
    (SELECT id FROM users WHERE email='manager1@housef.vn'), 'APPROVED', 3, 3, 'Pantry nhỏ gọn, đạt yêu cầu cơ bản.', '2026-03-24 10:00:00+07');
 
 -- Evidences T03
-INSERT INTO task_evidences (task_id, file_url, file_type, file_name, file_size, uploaded_by, created_at, updated_at) VALUES
+INSERT INTO task_evidences (task_id, file_path, file_type, file_name, file_size, uploaded_by, created_at, updated_at) VALUES
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Showroom Nội thất Milano' AND t.title LIKE 'Thiết kế mặt bằng%'),
-   'https://storage.housef.vn/evidences/layout-milano.dwg', 'application/acad', 'layout-showroom-milano.dwg', 5120000,
+   'seed/layout-milano.dwg', 'application/acad', 'layout-showroom-milano.dwg', 5120000,
    (SELECT id FROM users WHERE email='designer1@housef.vn'), '2026-03-13 15:00:00+07', '2026-03-13 15:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Showroom Nội thất Milano' AND t.title LIKE 'Render 3D%'),
-   'https://storage.housef.vn/evidences/render-milano-01.jpg', 'image/jpeg', 'render-goc-chinh.jpg', 8192000,
+   'seed/render-milano-01.jpg', 'image/jpeg', 'render-goc-chinh.jpg', 8192000,
    (SELECT id FROM users WHERE email='designer3@housef.vn'), '2026-03-24 16:00:00+07', '2026-03-24 16:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Showroom Nội thất Milano' AND t.title LIKE 'Render 3D%'),
-   'https://storage.housef.vn/evidences/render-milano-02.jpg', 'image/jpeg', 'render-khu-vip.jpg', 7168000,
+   'seed/render-milano-02.jpg', 'image/jpeg', 'render-khu-vip.jpg', 7168000,
    (SELECT id FROM users WHERE email='designer3@housef.vn'), '2026-03-24 16:30:00+07', '2026-03-24 16:30:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Showroom Nội thất Milano' AND t.title LIKE 'Ốp lát sàn%'),
-   'https://storage.housef.vn/evidences/san-marble-v2.jpg', 'image/jpeg', 'san-marble-sau-sua.jpg', 3072000,
+   'seed/san-marble-v2.jpg', 'image/jpeg', 'san-marble-sau-sua.jpg', 3072000,
    (SELECT id FROM users WHERE email='tiler1@housef.vn'), '2026-04-17 16:00:00+07', '2026-04-17 16:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Biệt thự Đà Lạt' AND t.title LIKE 'Bản vẽ chi tiết%'),
-   'https://storage.housef.vn/evidences/banve-dalat-tang1.dwg', 'application/acad', 'chi-tiet-tang1.dwg', 4096000,
+   'seed/banve-dalat-tang1.dwg', 'application/acad', 'chi-tiet-tang1.dwg', 4096000,
    (SELECT id FROM users WHERE email='cad1@housef.vn'), '2026-03-18 16:00:00+07', '2026-03-18 16:00:00+07');
 
 -- Comments T03

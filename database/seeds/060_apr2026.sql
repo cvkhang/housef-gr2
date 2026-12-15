@@ -93,18 +93,18 @@ INSERT INTO task_reviews (task_id, reviewer_id, verdict, quality_score, evidence
    (SELECT id FROM users WHERE email='manager1@housef.vn'), 'APPROVED', 5, 4, 'Hệ thống VRV chạy ổn định, nhiệt độ đều.', '2026-02-14 11:00:00+07');
 
 -- Evidences T04
-INSERT INTO task_evidences (task_id, file_url, file_type, file_name, file_size, uploaded_by, created_at, updated_at) VALUES
+INSERT INTO task_evidences (task_id, file_path, file_type, file_name, file_size, uploaded_by, created_at, updated_at) VALUES
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Chung cư The Manor Hà Nội' AND t.title LIKE 'Khảo sát%'),
-   'https://storage.housef.vn/evidences/khaosat-manor.jpg', 'image/jpeg', 'panorama-penthouse.jpg', 5120000,
+   'seed/khaosat-manor.jpg', 'image/jpeg', 'panorama-penthouse.jpg', 5120000,
    (SELECT id FROM users WHERE email='designer4@housef.vn'), '2026-04-16 15:00:00+07', '2026-04-16 15:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Chung cư The Manor Hà Nội' AND t.title LIKE 'Thiết kế concept%'),
-   'https://storage.housef.vn/evidences/concept-luxury-manor.pdf', 'application/pdf', 'concept-luxury-modern.pdf', 12288000,
+   'seed/concept-luxury-manor.pdf', 'application/pdf', 'concept-luxury-modern.pdf', 12288000,
    (SELECT id FROM users WHERE email='designer4@housef.vn'), '2026-05-03 15:00:00+07', '2026-05-03 15:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Chung cư The Manor Hà Nội' AND t.title LIKE 'Bản vẽ kỹ thuật%'),
-   'https://storage.housef.vn/evidences/banve-manor.dwg', 'application/acad', 'ky-thuat-thi-cong-manor.dwg', 6144000,
+   'seed/banve-manor.dwg', 'application/acad', 'ky-thuat-thi-cong-manor.dwg', 6144000,
    (SELECT id FROM users WHERE email='designer4@housef.vn'), '2026-05-18 15:00:00+07', '2026-05-18 15:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Biệt thự Đà Lạt' AND t.title LIKE 'Đóng cửa sổ vòm%'),
-   'https://storage.housef.vn/evidences/cuaso-vom-dalat.jpg', 'image/jpeg', 'cua-so-vom-hoan-thanh.jpg', 3072000,
+   'seed/cuaso-vom-dalat.jpg', 'image/jpeg', 'cua-so-vom-hoan-thanh.jpg', 3072000,
    (SELECT id FROM users WHERE email='carpenter2@housef.vn'), '2026-04-28 15:00:00+07', '2026-04-28 15:00:00+07');
 
 -- Comments T04

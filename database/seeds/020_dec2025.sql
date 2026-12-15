@@ -141,24 +141,24 @@ INSERT INTO task_reviews (task_id, reviewer_id, verdict, quality_score, evidence
    (SELECT id FROM users WHERE email='manager2@housef.vn'), 'APPROVED', 3, 3, 'Đã sửa, chấp nhận được.', '2026-01-02 09:00:00+07');
 
 -- Task Evidences T12
-INSERT INTO task_evidences (task_id, file_url, file_type, file_name, file_size, uploaded_by, created_at, updated_at) VALUES
+INSERT INTO task_evidences (task_id, file_path, file_type, file_name, file_size, uploaded_by, created_at, updated_at) VALUES
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Căn hộ Vinhomes Grand Park' AND t.title LIKE 'Khảo sát%'),
-   'https://storage.housef.vn/evidences/khaosat-vinhomes-01.jpg', 'image/jpeg', 'khaosat-vinhomes-01.jpg', 2048000,
+   'seed/khaosat-vinhomes-01.jpg', 'image/jpeg', 'khaosat-vinhomes-01.jpg', 2048000,
    (SELECT id FROM users WHERE email='designer1@housef.vn'), '2025-12-08 15:00:00+07', '2025-12-08 15:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Căn hộ Vinhomes Grand Park' AND t.title LIKE 'Khảo sát%'),
-   'https://storage.housef.vn/evidences/khaosat-vinhomes-02.pdf', 'application/pdf', 'ban-ve-hien-trang.pdf', 5120000,
+   'seed/khaosat-vinhomes-02.pdf', 'application/pdf', 'ban-ve-hien-trang.pdf', 5120000,
    (SELECT id FROM users WHERE email='designer1@housef.vn'), '2025-12-08 15:30:00+07', '2025-12-08 15:30:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Căn hộ Vinhomes Grand Park' AND t.title LIKE 'Thiết kế concept%'),
-   'https://storage.housef.vn/evidences/concept-scandinavian.pdf', 'application/pdf', 'concept-scandinavian-v2.pdf', 8192000,
+   'seed/concept-scandinavian.pdf', 'application/pdf', 'concept-scandinavian-v2.pdf', 8192000,
    (SELECT id FROM users WHERE email='designer3@housef.vn'), '2025-12-21 09:00:00+07', '2025-12-21 09:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Căn hộ Vinhomes Grand Park' AND t.title LIKE 'Sơn tường%'),
-   'https://storage.housef.vn/evidences/son-tuong-ket-qua.jpg', 'image/jpeg', 'son-tuong-hoan-thanh.jpg', 3072000,
+   'seed/son-tuong-ket-qua.jpg', 'image/jpeg', 'son-tuong-hoan-thanh.jpg', 3072000,
    (SELECT id FROM users WHERE email='painter1@housef.vn'), '2025-12-28 16:00:00+07', '2025-12-28 16:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Nhà hàng Phố Cổ' AND t.title LIKE 'Thiết kế mặt bằng%'),
-   'https://storage.housef.vn/evidences/layout-nhahang.dwg', 'application/acad', 'layout-nhahang-v1.dwg', 4096000,
+   'seed/layout-nhahang.dwg', 'application/acad', 'layout-nhahang-v1.dwg', 4096000,
    (SELECT id FROM users WHERE email='designer4@housef.vn'), '2025-12-18 15:00:00+07', '2025-12-18 15:00:00+07'),
   ((SELECT t.id FROM tasks t JOIN projects p ON t.project_id=p.id WHERE p.name='Nhà hàng Phố Cổ' AND t.title LIKE 'Xây dựng vách%'),
-   'https://storage.housef.vn/evidences/vach-go-lim.jpg', 'image/jpeg', 'vach-go-hoan-thanh.jpg', 2560000,
+   'seed/vach-go-lim.jpg', 'image/jpeg', 'vach-go-hoan-thanh.jpg', 2560000,
    (SELECT id FROM users WHERE email='mason1@housef.vn'), '2025-12-27 15:00:00+07', '2025-12-27 15:00:00+07');
 
 -- Task Comments T12

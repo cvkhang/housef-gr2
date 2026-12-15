@@ -8,6 +8,7 @@ import {
   assertCanViewProject,
 } from '../utils/project-auth.js'
 import { logActivity } from './activity.service.js'
+import { withSignedUrls } from './storage.service.js'
 
 export const getAllTasks = async (user, { page = 1, limit = 50, status, priority, projectIds }) => {
   const offset = (page - 1) * limit
@@ -141,7 +142,11 @@ export const getTaskDetails = async (id, user) => {
 
   if (!task) throw new AppError(404, 'Không tìm thấy công việc', 'TASK_NOT_FOUND')
   await assertCanViewProject(task.projectId, user)
-  return task
+
+  // Tệp nằm trong bucket riêng tư: ký URL cho minh chứng và đính kèm, mỗi loại một lần gọi Storage.
+  const data = task.toJSON()
+  const [evidences, attachments] = await Promise.all([withSignedUrls(data.evidences), withSignedUrls(data.attachments)])
+  return { ...data, evidences, attachments }
 }
 
 export const updateTask = async (id, updateData, user) => {

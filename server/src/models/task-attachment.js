@@ -11,10 +11,10 @@ TaskAttachment.init(
       allowNull: false,
       field: 'task_id',
     },
-    fileUrl: {
+    filePath: {
       type: DataTypes.TEXT,
       allowNull: false,
-      field: 'file_url',
+      field: 'file_path',
     },
     fileType: {
       type: DataTypes.STRING(50),
