@@ -59,4 +59,26 @@ router.delete(
   asyncHandler(customerController.deleteCustomer)
 )
 
+// Tài khoản cổng khách hàng: cấp quản lý tạo, cấp lại mật khẩu tạm, khoá/mở khoá.
+router.post(
+  '/:id/account',
+  roleMiddleware('ADMIN', 'MANAGER'),
+  [idParam, body('email').trim().isEmail().withMessage('Email không hợp lệ'), validate],
+  asyncHandler(customerController.createAccount)
+)
+
+router.post(
+  '/:id/account/reset-password',
+  roleMiddleware('ADMIN', 'MANAGER'),
+  [idParam, validate],
+  asyncHandler(customerController.resetAccountPassword)
+)
+
+router.patch(
+  '/:id/account',
+  roleMiddleware('ADMIN', 'MANAGER'),
+  [idParam, body('status').isIn(['ACTIVE', 'LOCKED']).withMessage('Trạng thái không hợp lệ'), validate],
+  asyncHandler(customerController.setAccountStatus)
+)
+
 export default router

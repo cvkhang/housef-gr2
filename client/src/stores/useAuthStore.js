@@ -37,6 +37,9 @@ const useAuthStore = create(
         }
       },
 
+      // Sau khi đổi mật khẩu server cấp token mới (token cũ của khách còn cờ phải đổi mật khẩu).
+      setSession: ({ token, user }) => set({ token, user, isAuthenticated: true }),
+
       logout: () => {
         set({ user: null, token: null, isAuthenticated: false });
       },

@@ -17,7 +17,8 @@ export const getUsers = async ({ page = 1, limit = 10, search, role, status, dep
     ]
   }
 
-  if (role) where.role = role
+  // Tài khoản khách quản lý ở trang Khách hàng, không lẫn vào danh sách nhân viên.
+  where.role = role || { [Op.ne]: 'CUSTOMER' }
   if (status) where.status = status
   if (department) where.department = department
   if (branch) where.branch = branch
@@ -57,7 +58,10 @@ export const createUser = async (userData, currentUser) => {
       user = await existingUser.update({
         ...userData,
         password: hashedPassword,
-        status: userData.status || 'ACTIVE'
+        status: userData.status || 'ACTIVE',
+        // Email có thể từng là tài khoản khách đã xoá.
+        customerId: null,
+        mustChangePassword: false,
       })
     } else {
       throw new AppError(400, 'Email đã được đăng ký', 'EMAIL_IN_USE')
@@ -82,6 +86,9 @@ export const createUser = async (userData, currentUser) => {
 export const updateUser = async (id, updateData, currentUser) => {
   const user = await User.findByPk(id)
   if (!user) throw new AppError(404, 'Không tìm thấy người dùng', 'USER_NOT_FOUND')
+  if (user.role === 'CUSTOMER') {
+    throw new AppError(400, 'Tài khoản khách hàng quản lý ở trang Khách hàng', 'CUSTOMER_ACCOUNT')
+  }
 
   if (updateData.email && updateData.email !== user.email) {
     const existingEmail = await User.findOne({ 

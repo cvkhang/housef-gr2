@@ -1,12 +1,13 @@
 import { Router } from 'express'
 import { query } from 'express-validator'
 import { validate } from '../middleware/validate.js'
-import { authMiddleware } from '../middleware/auth.js'
+import { anyRoleAuth } from '../middleware/auth.js'
 import asyncHandler from '../middleware/async-handler.js'
 import * as notificationController from '../controllers/notification.controller.js'
 
 const router = Router()
-router.use(authMiddleware)
+// Khách cũng nhận thông báo (phiếu phát sinh, bản thiết kế chờ duyệt).
+router.use(anyRoleAuth)
 
 router.get(
   '/',

@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { body } from 'express-validator'
 import { validate } from '../middleware/validate.js'
-import { authMiddleware } from '../middleware/auth.js'
+import { anyRoleAuth } from '../middleware/auth.js'
 import asyncHandler from '../middleware/async-handler.js'
 import * as authController from '../controllers/auth.controller.js'
 
@@ -33,14 +33,27 @@ router.post(
 
 router.post(
   '/logout',
-  authMiddleware,
+  anyRoleAuth,
   asyncHandler(authController.logout)
 )
 
 router.get(
   '/me',
-  authMiddleware,
+  anyRoleAuth,
   asyncHandler(authController.getMe)
+)
+
+router.post(
+  '/change-password',
+  anyRoleAuth,
+  // Cùng giới hạn với đăng nhập: chặn dò mật khẩu hiện tại bằng token bị lộ.
+  loginLimiter,
+  [
+    body('currentPassword').isString().notEmpty().withMessage('Nhập mật khẩu hiện tại'),
+    body('newPassword').isString().isLength({ min: 8, max: 72 }).withMessage('Mật khẩu mới từ 8 đến 72 ký tự'),
+    validate,
+  ],
+  asyncHandler(authController.changePassword)
 )
 
 export default router

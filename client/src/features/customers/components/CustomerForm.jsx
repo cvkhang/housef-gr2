@@ -7,6 +7,7 @@ import Drawer from '../../../components/ui/Drawer';
 import Input from '../../../components/ui/Input';
 import StatusBadge from '../../../components/ui/StatusBadge';
 import Textarea from '../../../components/ui/Textarea';
+import CustomerAccount from './CustomerAccount';
 import { PROJECT_STATUS_LABELS, PROJECT_STATUS_TONES } from '../../../lib/constants';
 import { useCreateCustomer, useCustomer, useUpdateCustomer } from '../hooks/useCustomers';
 import { initialCustomerData, toCustomerPayload, validateCustomer } from '../utils/customer-form';
@@ -63,6 +64,7 @@ export default function CustomerForm({ isOpen, onClose, onDelete, customer = nul
       {isOpen && (
         <>
           <CustomerFormBody customer={customer} onSubmit={submit} pending={pending} onDirty={() => setDirty(true)} />
+          {isEdit && <CustomerAccount customer={customer} />}
           {isEdit && <CustomerProjects customerId={customer.id} />}
         </>
       )}

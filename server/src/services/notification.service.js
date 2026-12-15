@@ -1,6 +1,5 @@
 import { Notification } from '../models/index.js'
 import AppError from '../utils/app-error.js'
-import { getIO } from '../config/socket.js'
 
 export const getNotifications = async (userId, { page = 1, limit = 20, isRead }) => {
   const offset = (page - 1) * limit
@@ -32,12 +31,6 @@ export const getNotifications = async (userId, { page = 1, limit = 20, isRead })
 export const createNotification = async (payload) => {
   // payload: { userId, type, title, message, referenceType, referenceId }
   const notification = await Notification.create(payload)
-  
-  try {
-    getIO().to(`user:${payload.userId}`).emit('notification:new', notification)
-  } catch (err) {
-    console.error('[Socket] Failed to emit notification:new', err)
-  }
 
   return notification
 }

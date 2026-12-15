@@ -39,6 +39,8 @@ ProjectMember.belongsTo(Project, { foreignKey: 'project_id', as: 'project' })
 // --------------------------------------------------------------------------
 Customer.hasMany(Project, { foreignKey: 'customer_id', as: 'projects' })
 Project.belongsTo(Customer, { foreignKey: 'customer_id', as: 'customer' })
+Customer.hasOne(User, { foreignKey: 'customer_id', as: 'account' })
+User.belongsTo(Customer, { foreignKey: 'customer_id', as: 'customer' })
 
 // --------------------------------------------------------------------------
 // Project <-> Contract (1–1) <-> BoqItem

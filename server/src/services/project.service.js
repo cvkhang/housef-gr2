@@ -1,7 +1,6 @@
 import { Op } from 'sequelize'
 import { Project, ProjectMember, Task, User, ActivityLog, Customer } from '../models/index.js'
 import AppError from '../utils/app-error.js'
-import { getIO } from '../config/socket.js'
 import { BRANCH_VALUES } from '../utils/constants.js'
 import {
   canManageProject,
@@ -196,12 +195,6 @@ export const updateProject = async (id, updateData, user) => {
 
   await logActivity(user.userId, 'UPDATE', 'PROJECT', project.id, { name: project.name })
 
-  try {
-    getIO().to(`project:${id}`).emit('project:updated', project)
-  } catch (err) {
-    console.error('[Socket] Không thể gửi sự kiện project:updated', err)
-  }
-
   return project
 }
 
@@ -222,12 +215,6 @@ export const deleteProject = async (id, user) => {
   await project.destroy()
   
   await logActivity(user.userId, 'DELETE', 'PROJECT', idToLog, { name })
-
-  try {
-    getIO().emit('project:deleted', { id }) // Có thể phát sự kiện toàn cục để reload danh sách
-  } catch (err) {
-    console.error('[Socket] Lỗi event project:deleted', err)
-  }
 
   return true
 }
@@ -265,12 +252,6 @@ export const updateProjectStatus = async (id, newStatus, user) => {
     to: newStatus
   })
 
-  try {
-    getIO().to(`project:${id}`).emit('project:updated', project)
-  } catch (err) {
-    console.error('[Socket] Không thể gửi sự kiện project:updated', err)
-  }
-
   return project
 }
 
@@ -288,6 +269,10 @@ export const addMember = async (projectId, userId, roleInProject, user) => {
 
   const targetUser = await User.findByPk(userId)
   if (!targetUser) throw new AppError(404, 'Không tìm thấy người dùng', 'USER_NOT_FOUND')
+  // Khách xem dự án qua cổng khách hàng, không làm thành viên (thành viên thấy dữ liệu nội bộ).
+  if (targetUser.role === 'CUSTOMER') {
+    throw new AppError(400, 'Không thể thêm tài khoản khách hàng làm thành viên dự án', 'INVALID_MEMBER')
+  }
 
   const existing = await ProjectMember.findOne({ where: { projectId, userId } })
   if (existing) throw new AppError(400, 'Người dùng đã là thành viên dự án', 'ALREADY_MEMBER')
@@ -302,14 +287,6 @@ export const addMember = async (projectId, userId, roleInProject, user) => {
     userId,
     roleInProject: roleInProject || 'WORKER'
   })
-
-  try {
-    const io = getIO()
-    io.in(`user:${userId}`).socketsJoin(`project:${projectId}`)
-    io.to(`project:${projectId}`).emit('project:updated', project)
-  } catch (err) {
-    console.error('[Socket] Lỗi khi xử lý socket cho addMember', err)
-  }
 
   return membership
 }
@@ -350,14 +327,6 @@ export const removeMember = async (projectId, userId, user) => {
 
   await membership.destroy()
 
-  try {
-    const io = getIO()
-    io.in(`user:${userId}`).socketsLeave(`project:${projectId}`)
-    io.to(`project:${projectId}`).emit('project:updated', project)
-  } catch (err) {
-    console.error('[Socket] Lỗi khi xử lý socket cho removeMember', err)
-  }
-
   return { message: 'Đã xóa thành viên khỏi dự án' }
 }
 
@@ -391,12 +360,6 @@ export const updateMemberRole = async (projectId, userId, newRole, user) => {
   }
 
   await membership.update({ roleInProject: newRole })
-
-  try {
-    getIO().to(`project:${projectId}`).emit('project:updated', project)
-  } catch (err) {
-    console.error('[Socket] Lỗi khi xử lý socket cho updateMemberRole', err)
-  }
 
   return membership
 }

@@ -1,3 +1,4 @@
+import { validatedBody } from '../middleware/validate.js'
 import * as authService from '../services/auth.service.js'
 
 export const login = async (req, res) => {
@@ -27,4 +28,9 @@ export const getMe = async (req, res) => {
     success: true,
     data: user
   })
+}
+
+export const changePassword = async (req, res) => {
+  const data = await authService.changePassword(req.user.userId, validatedBody(req))
+  res.status(200).json({ success: true, data })
 }

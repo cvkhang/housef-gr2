@@ -33,7 +33,7 @@ User.init(
       allowNull: true,
     },
     role: {
-      type: DataTypes.ENUM('ADMIN', 'MANAGER', 'STAFF', 'BOD'),
+      type: DataTypes.ENUM('ADMIN', 'MANAGER', 'STAFF', 'BOD', 'CUSTOMER'),
       allowNull: false,
     },
     department: {
@@ -48,6 +48,18 @@ User.init(
       type: DataTypes.ENUM('ACTIVE', 'LOCKED'),
       allowNull: false,
       defaultValue: 'ACTIVE',
+    },
+    // Chỉ có với tài khoản khách hàng (role CUSTOMER).
+    customerId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      field: 'customer_id',
+    },
+    mustChangePassword: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+      field: 'must_change_password',
     },
   },
   {

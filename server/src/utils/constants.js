@@ -18,6 +18,7 @@ export const USER_ROLE = {
   MANAGER: 'MANAGER',
   STAFF: 'STAFF',
   BOD: 'BOD',
+  CUSTOMER: 'CUSTOMER',
 }
 
 export const DEPARTMENT = {

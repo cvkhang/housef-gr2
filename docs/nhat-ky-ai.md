@@ -6,6 +6,23 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Tài khoản khách hàng, đổi mật khẩu, chặn khách khỏi API nội bộ, bỏ Socket.IO
+
+- **Làm gì:**
+  - Migration `008_customer_accounts.sql`: thêm vai trò `CUSTOMER` cho `users`, cột `customer_id` (mỗi khách tối đa một tài khoản, QĐ-22) và `must_change_password`.
+  - Quản lý (Admin, Manager) tạo tài khoản cho khách trong drawer khách hàng, mục "Tài khoản cổng khách hàng": nhập email, server sinh mật khẩu tạm 10 ký tự (bỏ ký tự dễ nhầm như 0/O, 1/l), chỉ trả một lần, có nút sao chép thông tin đăng nhập để gửi qua Zalo. Cấp lại mật khẩu tạm, khoá và mở khoá tài khoản. API `POST/PATCH /customers/:id/account`, `POST /customers/:id/account/reset-password`.
+  - `POST /auth/change-password` cho mọi vai trò (trước đây chưa có): kiểm mật khẩu hiện tại, mật khẩu mới 8–72 ký tự, xong thì bỏ cờ phải đổi và trả token mới. Trang Tài khoản có thêm mục "Đổi mật khẩu".
+  - `authMiddleware` nay chặn `CUSTOMER` với mọi API nội bộ (403). Hai middleware mới: `anyRoleAuth` (hồ sơ, đăng xuất, đổi mật khẩu, thông báo) và `customerAuth` (cổng khách hàng, chặn khi còn mật khẩu tạm). Không thêm được tài khoản khách làm thành viên dự án; danh sách người dùng không hiện tài khoản khách; Admin không sửa tài khoản khách ở trang Người dùng.
+  - Bỏ Socket.IO khỏi server (QĐ-07): xoá `config/socket.js`, các đoạn phát sự kiện trong service và thư viện `socket.io`. Client không dùng socket từ trước; số thông báo chưa đọc nay hỏi lại mỗi 60 giây và lấy `unreadCount` từ server (trước đây đếm trên trang 20 thông báo đầu nên có thể sai).
+- **Vì sao:** bước 2 kế hoạch phân hệ 2 (cổng khách hàng). Khách phải đăng nhập được nhưng không được thấy dữ liệu nội bộ (ngân sách, tên thợ, bản nháp).
+- **File chính:** `database/migrations/008_customer_accounts.sql`, `server/src/middleware/auth.js`, `server/src/services/auth.service.js`, `server/src/services/customer.service.js`, `server/tests/api/customer-accounts.test.js`, `client/src/features/customers/components/CustomerAccount.jsx`, `client/src/features/account/components/ChangePasswordForm.jsx`.
+- **Nên hiểu:**
+  - "Chặn mặc định": `authMiddleware` dùng cho mọi route nội bộ nên tự chặn khách; route nội bộ thêm sau này không thể vô tình mở cho khách. Route cho khách phải khai báo rõ bằng `anyRoleAuth` hoặc `customerAuth`.
+  - Mật khẩu tạm chỉ lưu dạng băm (bcrypt), server không xem lại được, nên chỉ hiện một lần; quên thì cấp lại.
+  - Cờ `mustChangePassword` nằm trong token của khách, nên đổi mật khẩu xong phải cấp token mới.
+- **Kiểm tra:** server `yarn lint` đạt, `yarn test` 62/62 đạt (thêm 7 test: tạo tài khoản và đăng nhập bằng mật khẩu tạm, trùng tài khoản/email bị từ chối, BOD không tạo được, cấp lại và khoá, đổi mật khẩu, khách bị 403 ở 12 API nội bộ nhưng xem được hồ sơ và thông báo, không thêm khách làm thành viên). Client `yarn lint` đạt, `yarn build` đạt. Chạy migration 008 trên CSDL thử, mở drawer khách tạo tài khoản bằng Playwright: hiện mật khẩu tạm, trạng thái "Chưa đổi mật khẩu tạm".
+- **Chưa làm, cần sinh viên quyết:** trên Supabase cần chạy `yarn db:migrate --allow-protected` để có migration 008.
+
 ## 15/12/2026 · Tệp tải lên chuyển sang bucket riêng tư, trả URL ký có hạn
 
 - **Làm gì:**

@@ -25,3 +25,18 @@ export const deleteCustomer = async (id) => {
   const response = await apiClient.delete(`/customers/${id}`);
   return response.data.data;
 };
+
+export const createCustomerAccount = async (id, email) => {
+  const response = await apiClient.post(`/customers/${id}/account`, { email });
+  return response.data.data;
+};
+
+export const resetCustomerPassword = async (id) => {
+  const response = await apiClient.post(`/customers/${id}/account/reset-password`);
+  return response.data.data;
+};
+
+export const setCustomerAccountStatus = async (id, status) => {
+  const response = await apiClient.patch(`/customers/${id}/account`, { status });
+  return response.data.data;
+};

@@ -1,7 +1,6 @@
 import { Op } from 'sequelize'
 import { Task, Project, User, TaskEvidence, TaskReview, TaskComment, TaskAttachment } from '../models/index.js'
 import AppError from '../utils/app-error.js'
-import { getIO } from '../config/socket.js'
 import {
   canManageProject,
   getUserManagedProjectIds,
@@ -240,12 +239,6 @@ export const updateTaskStatus = async (id, newStatus, user) => {
     from: oldStatus,
     to: newStatus
   })
-  
-  try {
-    getIO().to(`project:${task.projectId}`).emit('task:statusChanged', task)
-  } catch (err) {
-    console.error('[Socket] Không thể gửi sự kiện task:statusChanged', err)
-  }
 
   return task
 }

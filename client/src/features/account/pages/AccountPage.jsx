@@ -6,6 +6,7 @@ import Button from '../../../components/ui/Button';
 import { BRANCH_LABELS, DEPARTMENT_LABELS, USER_ROLE_LABELS } from '../../../lib/constants';
 import useAuthStore from '../../../stores/useAuthStore';
 import useThemeStore from '../../../stores/useThemeStore';
+import ChangePasswordForm from '../components/ChangePasswordForm';
 
 function InfoRow({ label, value }) {
   if (!value) return null;
@@ -69,6 +70,11 @@ export default function AccountPage() {
             </button>
           ))}
         </div>
+      </section>
+
+      <section className="rounded-md border border-border bg-surface p-4">
+        <h2 className="mb-3 text-lg font-semibold text-text">Đổi mật khẩu</h2>
+        <ChangePasswordForm />
       </section>
 
       {/* Trên điện thoại không có sidebar: liệt kê các mục còn lại để không mất chức năng. */}

@@ -1,15 +1,16 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
 import { fetchNotifications, markNotificationRead, markAllNotificationsRead } from '../api/notificationsApi';
 
 export const useNotifications = () => {
   return useQuery({
     queryKey: ['notifications'],
     queryFn: fetchNotifications,
-    refetchInterval: 30000, // poll every 30s
+    // Không có realtime (QĐ-07): hỏi lại server mỗi 60 giây.
+    refetchInterval: 60000,
+    // Đếm từ server, vì danh sách chỉ là trang đầu (20 thông báo).
     select: (data) => ({
       notifications: data?.notifications || [],
-      unreadCount: (data?.notifications || []).filter(n => !n.isRead).length,
+      unreadCount: data?.unreadCount ?? 0,
     }),
   });
 };
@@ -30,16 +31,3 @@ export const useMarkAllRead = () => {
   });
 };
 
-
-//Lắng nghe Socket.io event "notification:new" và invalidate cache
-export const useNotificationSocket = (socket) => {
-  const queryClient = useQueryClient();
-  useEffect(() => {
-    if (!socket) return;
-    const handler = () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    };
-    socket.on('notification:new', handler);
-    return () => socket.off('notification:new', handler);
-  }, [socket, queryClient]);
-};
