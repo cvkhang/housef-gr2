@@ -6,6 +6,7 @@ Mục lục thư mục `docs/`. Ai thêm, đổi tên hay xoá tài liệu thì 
 
 | File | Nội dung | Ai cập nhật |
 |---|---|---|
+| [ban-giao.md](ban-giao.md) | Trạng thái hiện tại, môi trường, việc còn lại; agent mới đọc file này trước | Agent, khi xong một phân hệ |
 | [nhat-ky-ai.md](nhat-ky-ai.md) | Nhật ký mọi thay đổi do AI làm, mới nhất ở trên | Agent, sau mỗi thay đổi code |
 | [viec-cho-quyet-dinh.md](viec-cho-quyet-dinh.md) | Việc đang chờ sinh viên quyết và các việc đã quyết | Agent thêm việc; sinh viên chốt |
 

@@ -6,6 +6,13 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Ghi chú bàn giao, rút gọn trạng thái trong AGENTS.md
+
+- **Làm gì:** thêm `docs/ban-giao.md` (trạng thái phân hệ 1–2, việc còn lại, môi trường Supabase/Storage, dữ liệu demo, lưu ý migration). Mục 3 của `AGENTS.md` rút còn vài dòng, trỏ sang file này. Ghi QĐ-02, QĐ-03, QĐ-24 vào phần "Đã quyết". Bucket `evidences` giữ đến sau demo.
+- **Vì sao:** sinh viên muốn giảm token; `AGENTS.md` được nạp vào mọi phiên nên càng ngắn càng đỡ tốn. Phân hệ 3 sẽ bắt đầu ở thread mới, đọc file bàn giao thay vì lịch sử chat.
+- **File chính:** `docs/ban-giao.md`, `AGENTS.md`, `docs/viec-cho-quyet-dinh.md`, `docs/README.md`.
+- **Kiểm tra:** chỉ sửa tài liệu, không chạy lint/test.
+
 ## 15/12/2026 · Dữ liệu mẫu cổng khách hàng, khôi phục ràng buộc CHECK
 
 - **Làm gì:**

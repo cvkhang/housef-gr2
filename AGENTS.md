@@ -9,7 +9,7 @@ Luôn trả lời và viết tài liệu bằng tiếng Việt. Code, tên biế
 1. `PRODUCT.md`: sản phẩm, người dùng, phạm vi.
 2. `DESIGN.md` (nếu có ở gốc repo): mọi thay đổi giao diện phải theo file này.
 3. Nếu có thư mục `docs/datn/` (chỉ có trên máy sinh viên, không có trên GitHub), đọc theo thứ tự: `phieu-giao-nhiem-vu.md` (phạm vi chính thức, chấm điểm theo phiếu này), `ke-hoach.md`, `quyet-dinh.md` (các quyết định đã chốt và lý do), `ui-guidelines.md` (nguyên tắc UI và các mẫu "AI slop" cần tránh).
-4. 3 mục mới nhất của `docs/nhat-ky-ai.md`: việc agent trước vừa làm, việc còn dở.
+4. `docs/ban-giao.md`: trạng thái hiện tại và môi trường. Sau đó chỉ đọc 3 mục mới nhất của `docs/nhat-ky-ai.md` (phần đầu file), không đọc cả file.
 5. `docs/viec-cho-quyet-dinh.md`: các việc đang chờ sinh viên quyết. Không tự làm việc nào còn `Chờ quyết`; việc liên quan tới phần mình làm thì nhắc sinh viên.
 
 Mục lục và quy ước của thư mục `docs/` ở `docs/README.md`; thêm, đổi tên hay xoá tài liệu thì sửa mục lục cùng lúc. `docs/gr2/` là tài liệu GR2 lưu trữ, đã cũ: không dùng làm quy tắc hay nguồn schema (schema đúng nằm ở `database/`).
@@ -33,13 +33,10 @@ Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 1
 
 ## 3. Trạng thái hiện tại (cập nhật 15/12/2026)
 
-- Đã xong: tách repo từ GR2; gộp migration/seed vào `database/` với `server/scripts/db.js`; Jest + Supertest (18 test); ESLint client và server; CI; chuyển sang yarn; token và component UI mới theo DESIGN.md (trang xem thử `/dev/ui` khi chạy dev).
-- Đã xong (11/12): dọn tech debt và lỗ hổng, xem `docs/nhat-ky-ai.md`.
-- Đã xong (13/12): làm lại toàn bộ frontend theo `DESIGN.md` (khung sidebar/thanh trên/điều hướng điện thoại, mọi trang GR2 dùng component chung, form và chi tiết dạng Drawer, gỡ token cũ). Trang mới chỉ ghép từ `client/src/components/ui`.
-- Phân hệ 1 (kế hoạch đã duyệt 14/12, quy tắc trong `docs/datn/quyet-dinh.md` mục 14/12): đã xong. Gồm bảng khách hàng (`customers`, trang Khách hàng); hợp đồng, dự toán (`contracts`, `boq_items`, tab Hợp đồng trong chi tiết dự án, ký và khoá dự toán, ẩn tiền với người không có quyền tài chính); phiếu phát sinh (`change_orders`, Trưởng/Phó ghi nhận thay khách, duyệt thì cộng giá trị hợp đồng và thêm dòng dự toán, có lưu vết); PDF phiếu phát sinh phía server (pdfmake); trang Hợp đồng; dữ liệu mẫu `database/seeds/080_contracts.sql`. Tiếp theo: phân hệ 2, cổng khách hàng.
-- Phân hệ 2 (kế hoạch duyệt 15/12, quyết định QĐ-06, 07, 15, 18–23 trong `docs/viec-cho-quyet-dinh.md` và `docs/datn/quyet-dinh.md` mục 15/12): đã xong bước 1, tệp tải lên vào bucket riêng tư `housef-private`, CSDL lưu đường dẫn, API trả URL ký 1 giờ (`storage.service.js`). Bước 2 xong: tài khoản khách (`users.role = CUSTOMER`, `customer_id`, mật khẩu tạm phải đổi), `POST /auth/change-password`, `authMiddleware` chặn CUSTOMER khỏi API nội bộ (route cho khách dùng `anyRoleAuth`/`customerAuth`), bỏ Socket.IO (thông báo hỏi lại mỗi 60 giây). Bước 3 xong: cổng `/portal` (API `/api/v1/portal` dùng `assertCustomerOwnsProject`, trang Tiến độ, Ảnh công trình, Tài khoản; ẩn ảnh khỏi khách bằng `hidden_from_customer`). Bước 4 xong: khách duyệt/từ chối phiếu phát sinh trên cổng (`decideAsCustomer`, dùng chung `applyApproval`), nút sao chép link cho khách; migration 010 đổi hết cột ENUM trên Supabase sang VARCHAR. Bước 5 xong: bản thiết kế theo phiên bản (`designs`, `design_versions`, migration 011), tab Thiết kế nội bộ, khách duyệt hoặc yêu cầu sửa trên cổng, Trưởng/Phó ghi nhận thay khách. Bước 6 xong: dữ liệu mẫu `database/seeds/090_portal.sql` (khách mẫu hoang.nguyen@gmail.com, mật khẩu như tài khoản mẫu), migration 012 khôi phục CHECK trên Supabase. Phân hệ 2 xong phần duyệt; xác nhận nghiệm thu và yêu cầu bảo hành trên cổng làm cùng phân hệ 3 và 5. Tiếp theo: phân hệ 3, nghiệm thu và thanh toán (cần lập kế hoạch, chờ duyệt). Lưu ý: trên Supabase nhiều cột cũ là ENUM (do Sequelize sync thời GR2), migration thêm giá trị mới phải đổi kiểu cột trước (xem migration 008).
+- Đã xong: nền tảng (repo, `database/`, Jest, ESLint, CI, yarn, giao diện theo `DESIGN.md`), phân hệ 1 (hợp đồng, dự toán, phát sinh) và phân hệ 2 (cổng khách hàng, phần duyệt).
+- Tiếp theo: phân hệ 3, nghiệm thu và thanh toán (lập kế hoạch, chờ duyệt).
+- Chi tiết trạng thái, môi trường Supabase/Storage, dữ liệu demo và lưu ý migration: `docs/ban-giao.md`. Xong một phân hệ thì cập nhật file đó và hai dòng trên.
 - Đã chốt giữ nguyên (13/12): tài khoản bị khoá vẫn dùng được token cũ đến khi hết hạn (mặc định 1 ngày).
-- Khi xong một mục, cập nhật mục này.
 
 ## 4. Stack và lệnh
 
@@ -129,7 +126,7 @@ Ngoài ra:
 
 - Mỗi phân hệ mới: lập kế hoạch trước, chờ sinh viên duyệt rồi mới code.
 - Viết test API cho mỗi luồng nghiệp vụ ngay khi xong luồng đó (gồm cả test bị chặn quyền).
-- **Định nghĩa xong việc**: `yarn lint` (0 lỗi, 0 cảnh báo) và `yarn build` ở client; `yarn lint` và `yarn test` ở server; đã thêm mục vào `docs/nhat-ky-ai.md`; đã cập nhật mục 3 nếu xong một phần trong kế hoạch.
+- **Định nghĩa xong việc**: `yarn lint` (0 lỗi, 0 cảnh báo) và `yarn build` ở client; `yarn lint` và `yarn test` ở server; đã thêm mục vào `docs/nhat-ky-ai.md`; đã cập nhật mục 3 và `docs/ban-giao.md` nếu xong một phần trong kế hoạch.
 - Commit nhỏ theo từng phần, message tiếng Anh dạng `feat(contracts): ...`, `fix(server): ...`.
 - Commit và PR **không** có dòng ghi công cho AI: không `Co-Authored-By`, không "Generated with ...", không link phiên làm việc.
 - Xong mỗi bước (lint/test đạt) thì commit và push thẳng lên `master`, không cần hỏi lại. Sai thì `git revert` ở commit sau. Không force push.

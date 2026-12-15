@@ -1,0 +1,42 @@
+# Bàn giao giữa các phiên làm việc
+
+Agent mới đọc file này thay vì đọc lại lịch sử chat. Cập nhật khi xong một phân hệ hoặc khi trạng thái môi trường đổi. Chi tiết từng thay đổi ở `nhat-ky-ai.md`.
+
+Cập nhật: 15/12/2026, sau phân hệ 2.
+
+## Đã xong
+
+- **Phân hệ 1** (hợp đồng, dự toán, phát sinh, PDF phiếu phát sinh): xem nhật ký 14/12.
+- **Phân hệ 2** (cổng khách hàng, phần duyệt):
+  - Tệp riêng tư: bucket `housef-private`, CSDL lưu đường dẫn, API trả URL ký 1 giờ (`server/src/services/storage.service.js`).
+  - Tài khoản khách: `users.role = CUSTOMER` + `customer_id`, mật khẩu tạm phải đổi. Ba middleware: `authMiddleware` (chặn CUSTOMER), `anyRoleAuth`, `customerAuth` (cho `/portal`).
+  - Cổng `/portal` (client `features/portal/`, API `/api/v1/portal`, quyền `assertCustomerOwnsProject`, khách khác nhận 404): Tiến độ, Cần duyệt (phiếu phát sinh, bản thiết kế), Ảnh công trình, Tài khoản.
+  - Bản thiết kế theo phiên bản: `designs`, `design_versions` (`server/src/services/design.service.js`, tab Thiết kế trong chi tiết dự án).
+  - Không có Socket.IO; thông báo hỏi lại mỗi 60 giây. Quản lý gửi link cho khách qua Zalo bằng nút "Sao chép link".
+- Test: 77 test API (`server/tests/api/`), mọi luồng có test chặn quyền.
+
+## Còn lại trong phạm vi
+
+- Phân hệ 3: nghiệm thu, thanh toán theo đợt, công nợ, biên bản nghiệm thu PDF. Phần "khách xác nhận nghiệm thu" trên cổng làm cùng phân hệ này. **Cần lập kế hoạch và chờ sinh viên duyệt trước khi code.**
+- Phân hệ 4 (vật tư), 5 (bảo hành; "khách gửi yêu cầu bảo hành" trên cổng làm cùng), 6 (CI, triển khai).
+- Việc chờ quyết: xem `viec-cho-quyet-dinh.md` (QĐ-01, 04, 05, 08–14, 16, 17).
+
+## Môi trường
+
+- **Supabase** (dùng chung dev và demo): đã chạy migration 001–012. Không chạy `db:seed`/`db:reset`. Nhiều cột cũ từng là ENUM: 010 đã đổi hết sang VARCHAR, 012 đặt lại CHECK.
+- **Dữ liệu demo trên Supabase** (QĐ-02): dự án "Biệt thự Thảo Điền" có hợp đồng HĐ-2026/012, 3 phiếu phát sinh (PS-02 chờ khách), 2 bản thiết kế (phối cảnh phòng khách chờ khách), tài khoản khách `hoang.nguyen@gmail.com`; mật khẩu chỉ lưu trên máy sinh viên. Bản thiết kế mẫu chưa có tệp thật. Supabase không có `designer1@`, `manager2@` như seed; `manager1@` trên Supabase là BOD.
+- **Storage:** 25/53 tệp cũ đã chép sang `housef-private`; 28 tệp còn lại vốn không tồn tại (URL seed). Bucket cũ `evidences` giữ đến sau demo 24/12 (sinh viên chốt 15/12), sau đó hỏi lại rồi mới xoá.
+- **Máy sinh viên:** repo ở `D:\STUDY\HUST\Subject\DATN\housef`. Việc cần Supabase thật (migrate, storage) chạy ở đó; sao lưu trước mỗi lần vào `D:\STUDY\HUST\Subject\DATN\backup-supabase\`.
+- **Render/Vercel:** chưa kiểm bản deploy có code mới nhất (QĐ-04, 05, 08, 09 còn chờ).
+
+## Lưu ý khi viết migration
+
+- Migration thêm giá trị cho cột trạng thái: đổi/sửa CHECK theo tên mặc định của PostgreSQL (`<bảng>_<cột>_check`), như 010, 012.
+- Thử migration trên CSDL trống (`db:migrate` + `db:seed`) trước khi push.
+- Seed tìm dự án theo tên, người dùng theo email; không dùng id.
+
+## Tiết kiệm token cho agent
+
+- Đọc `nhat-ky-ai.md` chỉ phần đầu (3 mục mới nhất), không đọc cả file.
+- `DESIGN.md` chỉ đọc khi sửa giao diện; `docs/gr2/` không cần đọc.
+- Mỗi phân hệ làm trong một thread mới, bắt đầu bằng file này.

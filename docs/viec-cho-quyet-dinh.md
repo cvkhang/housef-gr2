@@ -17,8 +17,6 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 
 | Mã | Việc cần quyết | Nhóm | Ngày phát sinh | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
 | QĐ-01 | Thêm tên công ty, địa chỉ, mã số thuế vào đầu phiếu PDF phát sinh | Phân hệ 1 | 14/12/2026 | Trước demo | Chờ quyết |
-| QĐ-02 | Có đưa hợp đồng mẫu (file 080) lên Supabase cho bản demo không | Phân hệ 1 | 14/12/2026 | Trước demo | Đã quyết |
-| QĐ-03 | Chạy `db:migrate` trên Supabase cho các bảng của phân hệ 1 | Phân hệ 1 | 14/12/2026 | Trước demo | Chờ quyết |
 | QĐ-04 | Nâng Node 22 lên 24 cho CI và Render | Triển khai | 13/12/2026 | Trước demo | Chờ quyết |
 | QĐ-05 | Viết `render.yaml`, thêm `engines.node`, mục "Triển khai" trong README | Triển khai | 13/12/2026 | Trước demo | Chờ quyết |
 | QĐ-08 | Chặn deploy khi CI đỏ | Triển khai | 13/12/2026 | Nên làm | Chờ quyết |
@@ -28,7 +26,6 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 
 | QĐ-12 | Xử lý `SIGTERM` để Render deploy không cắt ngang request | Triển khai | 13/12/2026 | Nên làm | Chờ quyết |
 | QĐ-13 | Dự toán của một hợp đồng trả về đủ, không phân trang | Phân hệ 1 | 14/12/2026 | Thấp | Chờ quyết |
 | QĐ-14 | Ô chọn khách trong form dự án chỉ tải 100 khách đầu | Phân hệ 1 | 14/12/2026 | Thấp | Chờ quyết |
-| QĐ-24 | Giới hạn dung lượng tệp bản thiết kế (đang 10 MB) | Phân hệ 2 | 15/12/2026 | Nên làm | Chờ quyết |
 | QĐ-16 | Sắp xếp danh sách dự án, người dùng phía server | Giao diện | 13/12/2026 | Thấp | Chờ quyết |
 | QĐ-17 | Biểu đồ Gantt tự cuộn tới hôm nay | Giao diện | 13/12/2026 | Thấp | Chờ quyết |
 
@@ -40,22 +37,6 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 
 - **Lựa chọn:** (a) giữ "HouseF"; (b) thêm cấu hình thông tin công ty (biến môi trường hoặc một file cấu hình) dùng chung cho mọi PDF; (c) ghi cứng vào code.
 - **Đề xuất:** (b), với thông tin công ty giả định cho demo. Làm một lần, phân hệ 3 dùng lại.
 - **Nguồn:** thread "Xây phân hệ hợp đồng, dự toán, phát sinh"; `docs/nhat-ky-ai.md` mục 14/12/2026 "In phiếu phát sinh ra PDF phía server".
-- **Đã chốt:**
-
-### QĐ-02 · Hợp đồng mẫu trên Supabase cho bản demo
-
-- **Bối cảnh:** `database/seeds/080_contracts.sql` có 4 hợp đồng mẫu. Supabase dev/demo đã có dữ liệu thật nên agent không chạy `db:seed` ở đó (`PROTECTED_DB_REFS` chặn).
-- **Lựa chọn:** (a) chạy riêng file 080 bằng SQL editor của Supabase; (b) nhập tay 1–2 hợp đồng qua giao diện; (c) không cần hợp đồng mẫu trên demo.
-- **Đề xuất:** (a) nếu Supabase có đủ 4 dự án mẫu (tìm theo tên, như "Biệt thự Thảo Điền") và tài khoản `manager1@housef.vn`, `manager2@housef.vn`, vì file 080 tìm theo tên và email, không theo id; nếu thiếu thì (b). Chạy trên Supabase là việc không hoàn tác dễ, sinh viên tự chạy.
-- **Nguồn:** thread "Xây phân hệ hợp đồng, dự toán, phát sinh"; nhật ký mục 14/12/2026 "Trang Hợp đồng và dữ liệu mẫu".
-- **Đã chốt:** 15/12/2026, sinh viên đồng ý nạp dữ liệu mẫu lên Supabase. Supabase thiếu `designer1@housef.vn`, `manager2@housef.vn` nên không chạy nguyên file 080/090: nạp cho dự án "Biệt thự Thảo Điền" (hợp đồng đã ký, phiếu phát sinh, hai bản thiết kế, tài khoản khách) bằng nhân viên đang có. Mật khẩu khách sinh ngẫu nhiên, không dùng mật khẩu mẫu trên GitHub.
-
-### QĐ-03 · Chạy migration phân hệ 1 trên Supabase
-
-- **Bối cảnh:** phân hệ 1 thêm bảng `customers`, `contracts`, `boq_items`, `change_orders`. Migration khách hàng tự gắn khách cho các dự án cũ; cột `updated_at` của các dự án đó sẽ đổi thành lúc chạy (do trigger). Chưa rõ đã chạy trên Supabase hay chưa.
-- **Lựa chọn:** (a) chạy `yarn db:migrate --allow-protected` (trong `server/`) ngay; (b) chờ tới sát demo.
-- **Đề xuất:** (a), sau khi kiểm `yarn db:status`. Bản demo cần các bảng này, chạy sớm để còn thời gian xử lý nếu lỗi.
-- **Nguồn:** nhật ký mục 14/12/2026 "Khách hàng: bảng customers..."; thread "Kiểm tra công việc deployment" (mục 3: chưa tự chạy migration khi deploy).
 - **Đã chốt:**
 
 ### QĐ-04 · Nâng Node lên 24
@@ -146,20 +127,14 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 
 - **Nguồn:** nhật ký mục 13/12/2026 "Chuyển toàn bộ màn hình sang nền giao diện mới".
 - **Đã chốt:**
 
-### QĐ-24 · Giới hạn dung lượng tệp bản thiết kế
-
-- **Bối cảnh:** QĐ-20 ghi "xem lại giới hạn 10 MB". Hiện tệp bản vẽ (JPG, PNG, WEBP, PDF) tối đa 10 MB (`uploadDrawing` trong `server/src/middleware/upload.js`). Bản PDF xuất từ phần mềm thiết kế nhiều trang có thể vượt 10 MB. Gói Supabase miễn phí giới hạn 50 MB mỗi tệp và 1 GB tổng.
-- **Lựa chọn:** (a) giữ 10 MB, nhân viên nén PDF trước khi tải; (b) nâng lên 25 MB; (c) nâng lên 50 MB.
-- **Đề xuất:** (a) cho bản demo, đủ với ảnh phối cảnh và PDF vài trang. Nếu đổi phải sửa hai chỗ: `uploadDrawing` trong code và giới hạn tệp của bucket `housef-private` trên Supabase (bucket cũng đang đặt 10 MB).
-- **Nguồn:** nhật ký mục 15/12/2026 "Bản thiết kế theo phiên bản".
-- **Đã chốt:**
-
 ## Đã quyết
 
 Mới nhất ở trên.
 
 | Ngày chốt | Việc | Quyết định | Nguồn |
 |---|---|---|---|
+| 15/12/2026 | QĐ-03 · Chạy migration trên Supabase | Sinh viên giao agent tự chạy mọi việc Supabase (sao lưu trước mỗi lần). Đã chạy migration 001–012 | Thread phân hệ 2, 15/12/2026 |
+| 15/12/2026 | QĐ-24 · Giới hạn dung lượng tệp bản thiết kế | Giữ 10 MB (`uploadDrawing` và giới hạn bucket `housef-private`). Đổi thì sửa cả hai chỗ. Sinh viên chốt | Thread phân hệ 2, 15/12/2026 |
 | 15/12/2026 | QĐ-02 · Dữ liệu mẫu trên Supabase cho bản demo | Nạp hợp đồng, phiếu phát sinh, bản thiết kế và tài khoản khách mẫu cho dự án "Biệt thự Thảo Điền" bằng nhân viên đang có trên Supabase; mật khẩu khách ngẫu nhiên. Sinh viên chốt | Thread phân hệ 2, 15/12/2026 |
 | 15/12/2026 | QĐ-06 · Ảnh bằng chứng và mọi tệp tải lên: URL công khai hay bucket riêng | Bucket riêng, trả URL ký có hạn (khoảng 1 giờ) thay cho URL công khai, áp dụng cho mọi tệp (minh chứng, đính kèm, bằng chứng phát sinh, bản thiết kế). CSDL lưu đường dẫn tệp thay cho URL; `storage.service.js` tạo URL ký bằng `createSignedUrls` (ký nhiều tệp một lần); migration đổi URL cũ thành đường dẫn. Làm trước khi dựng cổng khách hàng; nếu quá căng thì sau demo 24/12 nhưng phải xong trước khi nộp quyển. Sinh viên chốt (khác đề xuất ban đầu) | Chat với Claude trên claude.ai, 15/12/2026; `docs/datn/quyet-dinh.md` mục 15/12 |
 | 15/12/2026 | QĐ-07, QĐ-23 · Realtime Socket.IO và cách báo cho khách | Bỏ Socket.IO khỏi server. Thông báo dùng bảng hiện có, không realtime; số thông báo chưa đọc tự cập nhật mỗi 60 giây bằng `refetchInterval` của React Query (cả nội bộ và cổng). Thêm nút "Sao chép link" trên phiếu phát sinh và bản thiết kế để quản lý gửi khách qua Zalo (không có dịch vụ email). Sinh viên chốt | Chat với Claude trên claude.ai, 15/12/2026; `docs/datn/quyet-dinh.md` mục 15/12 |
