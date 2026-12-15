@@ -6,6 +6,23 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Khách duyệt phiếu phát sinh trên cổng khách hàng
+
+- **Làm gì:**
+  - API cổng: danh sách phiếu phát sinh của dự án (kèm giá trị hợp đồng ban đầu và hiện tại), chi tiết phiếu, duyệt, từ chối (bắt buộc ghi lý do), tải PDF. Khách chỉ thấy phiếu đã gửi cho mình (chờ duyệt, đã duyệt, đã từ chối), không thấy phiếu nháp, phiếu huỷ, ảnh bằng chứng hay lịch sử nội bộ. Tổng quan dự án có số phiếu đang chờ khách duyệt.
+  - Khách duyệt thì chạy cùng một hàm với quản lý ghi nhận thay khách (`applyApproval`): thêm dòng phát sinh vào dự toán, cộng giá trị hợp đồng bằng SQL, lưu vết; phiếu ghi `decision_via = CUSTOMER`. Trưởng/Phó dự án nhận thông báo "Khách đã duyệt/từ chối phiếu PS-xx".
+  - Giao diện cổng: mục "Cần duyệt" (có số phiếu chờ trên thanh điều hướng), trang chi tiết phiếu ghi rõ giá trị hợp đồng đổi từ bao nhiêu thành bao nhiêu, nút "Duyệt phát sinh <số tiền>" và "Từ chối" dính cuối màn hình trên điện thoại. Trang Tiến độ báo khi có phiếu chờ duyệt.
+  - Nội bộ (QĐ-23): nút "Sao chép link cho khách" trên phiếu đang chờ khách duyệt, dán vào Zalo; lịch sử phiếu ghi "duyệt phiếu trên cổng khách hàng" khi khách tự duyệt.
+  - Migration `010_portal_notifications.sql`: đổi mọi cột ENUM còn sót trên Supabase (13 cột, do Sequelize sync thời GR2) sang `VARCHAR(50)`, giữ giá trị mặc định; thêm loại thông báo cho phiếu phát sinh và bản thiết kế. CSDL tạo từ migration không có cột ENUM nên chỉ thêm loại thông báo.
+  - Gộp đoạn lưu tệp tải về thành `saveBlob` trong `lib/utils.js`.
+- **Vì sao:** bước 4 kế hoạch phân hệ 2. Trước đây chỉ Trưởng/Phó ghi nhận thay khách.
+- **File chính:** `server/src/services/change-order.service.js` (`applyApproval`, `decideAsCustomer`), `server/src/services/portal.service.js`, `server/src/services/change-order-pdf.service.js`, `database/migrations/010_portal_notifications.sql`, `server/tests/api/portal-change-orders.test.js`, `client/src/features/portal/pages/PortalApprovals.jsx`, `PortalChangeOrder.jsx`, `client/src/features/contracts/components/ChangeOrderDrawer.jsx`.
+- **Nên hiểu:**
+  - Hai đường duyệt (khách tự duyệt, quản lý ghi nhận thay) dùng chung một hàm và một transaction có khoá dòng (`SELECT ... FOR UPDATE`), nên hai người bấm cùng lúc thì chỉ một lần được tính, lần sau nhận lỗi 409.
+  - Số tiền trên giao diện cộng bằng `BigInt` (tiền là số nguyên đồng), không cộng số thực.
+- **Kiểm tra:** server `yarn lint` đạt, `yarn test` 71/71 đạt (thêm 4 test: khách không thấy phiếu nháp; khách duyệt thì giá trị hợp đồng tăng, ghi CUSTOMER, báo Trưởng/Phó, duyệt lần hai bị 409; từ chối phải có lý do; khách khác nhận 404 ở xem, duyệt, PDF, danh sách; nhân viên không gọi được API duyệt của khách, khách không gọi được PDF nội bộ). Client `yarn lint`, `yarn build` đạt. Thử migration 010 trên CSDL dựng cột ENUM có mặc định: đạt. Xem bằng Playwright trên CSDL thử: danh sách "Cần duyệt" và chi tiết phiếu trên iPhone 13 không tràn ngang.
+- **Chưa làm:** trên Supabase cần chạy migration 010.
+
 ## 15/12/2026 · Cổng khách hàng: tiến độ và ảnh công trình
 
 - **Làm gì:**

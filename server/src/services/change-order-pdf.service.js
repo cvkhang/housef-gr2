@@ -1,7 +1,8 @@
 import { ActivityLog, ChangeOrder, ChangeOrderItem, Contract, Customer, Project, User } from '../models/index.js'
 import AppError from '../utils/app-error.js'
 import { moneyToWords } from '../utils/money-words.js'
-import { assertCanViewProject, canViewFinance } from '../utils/project-auth.js'
+import { CUSTOMER_VISIBLE_STATUSES } from './change-order.service.js'
+import { assertCanViewProject, assertCustomerOwnsProject, canViewFinance } from '../utils/project-auth.js'
 import { renderPdf } from './pdf.service.js'
 
 const STATUS_TEXT = {
@@ -52,10 +53,18 @@ const loadPdfData = async (id, user) => {
     ],
   })
   if (!order) throw new AppError(404, 'Không tìm thấy phiếu phát sinh', 'CHANGE_ORDER_NOT_FOUND')
-  await assertCanViewProject(order.contract.projectId, user)
-  // Phiếu in có đơn giá, thành tiền: chỉ người xem được tiền của dự án mới in được.
-  if (!(await canViewFinance(order.contract.projectId, user))) {
-    throw new AppError(403, 'Bạn không có quyền xem giá trị phiếu phát sinh', 'FORBIDDEN')
+  if (user.role === 'CUSTOMER') {
+    // Khách chỉ in phiếu của dự án mình và đã gửi cho mình.
+    await assertCustomerOwnsProject(order.contract.projectId, user)
+    if (!CUSTOMER_VISIBLE_STATUSES.includes(order.status)) {
+      throw new AppError(404, 'Không tìm thấy phiếu phát sinh', 'CHANGE_ORDER_NOT_FOUND')
+    }
+  } else {
+    await assertCanViewProject(order.contract.projectId, user)
+    // Phiếu in có đơn giá, thành tiền: chỉ người xem được tiền của dự án mới in được.
+    if (!(await canViewFinance(order.contract.projectId, user))) {
+      throw new AppError(403, 'Bạn không có quyền xem giá trị phiếu phát sinh', 'FORBIDDEN')
+    }
   }
 
   const [items, decider, valueChange] = await Promise.all([

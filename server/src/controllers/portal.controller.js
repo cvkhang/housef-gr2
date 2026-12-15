@@ -1,3 +1,5 @@
+import { validatedBody } from '../middleware/validate.js'
+import { getChangeOrderPdf } from '../services/change-order-pdf.service.js'
 import * as portalService from '../services/portal.service.js'
 
 export const listProjects = async (req, res) => {
@@ -20,4 +22,32 @@ export const listPhotos = async (req, res) => {
   const { page, limit } = req.query
   const data = await portalService.listPhotos(req.params.id, req.user, { page, limit })
   res.status(200).json({ success: true, data })
+}
+
+export const listChangeOrders = async (req, res) => {
+  const { page, limit } = req.query
+  const data = await portalService.listChangeOrders(req.params.id, req.user, { page, limit })
+  res.status(200).json({ success: true, data })
+}
+
+export const getChangeOrder = async (req, res) => {
+  const data = await portalService.getChangeOrder(req.params.id, req.user)
+  res.status(200).json({ success: true, data })
+}
+
+export const approveChangeOrder = async (req, res) => {
+  const data = await portalService.decideChangeOrder(req.params.id, true, validatedBody(req), req.user)
+  res.status(200).json({ success: true, data })
+}
+
+export const rejectChangeOrder = async (req, res) => {
+  const data = await portalService.decideChangeOrder(req.params.id, false, validatedBody(req), req.user)
+  res.status(200).json({ success: true, data })
+}
+
+export const downloadChangeOrderPdf = async (req, res) => {
+  const { buffer, filename } = await getChangeOrderPdf(req.params.id, req.user)
+  res.setHeader('Content-Type', 'application/pdf')
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`)
+  res.status(200).send(buffer)
 }

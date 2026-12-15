@@ -1,5 +1,15 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { fetchPortalPhotos, fetchPortalProject, fetchPortalProjects, fetchPortalTasks } from '../api/portalApi';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { saveBlob } from '../../../lib/utils';
+import {
+  decidePortalChangeOrder,
+  downloadPortalChangeOrderPdf,
+  fetchPortalChangeOrder,
+  fetchPortalChangeOrders,
+  fetchPortalPhotos,
+  fetchPortalProject,
+  fetchPortalProjects,
+  fetchPortalTasks,
+} from '../api/portalApi';
 
 export const usePortalProjects = () =>
   useQuery({ queryKey: ['portal', 'projects'], queryFn: fetchPortalProjects });
@@ -24,4 +34,30 @@ export const usePortalPhotos = (id, params) =>
     placeholderData: keepPreviousData,
     staleTime: 30 * 60 * 1000,
     gcTime: 45 * 60 * 1000,
+  });
+
+export const usePortalChangeOrders = (projectId, params) =>
+  useQuery({
+    queryKey: ['portal', 'projects', projectId, 'change-orders', params],
+    queryFn: () => fetchPortalChangeOrders(projectId, params),
+    enabled: Boolean(projectId),
+    placeholderData: keepPreviousData,
+  });
+
+export const usePortalChangeOrder = (id) =>
+  useQuery({ queryKey: ['portal', 'change-orders', id], queryFn: () => fetchPortalChangeOrder(id), enabled: Boolean(id) });
+
+// Duyệt xong thì số phiếu chờ duyệt, danh sách và giá trị hợp đồng đều đổi: làm mới cả cổng.
+export const useDecidePortalChangeOrder = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, approved, note }) => decidePortalChangeOrder(id, approved, note),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['portal'] }),
+  });
+};
+
+export const useDownloadPortalChangeOrderPdf = () =>
+  useMutation({
+    mutationFn: ({ id }) => downloadPortalChangeOrderPdf(id),
+    onSuccess: (blob, { fileName }) => saveBlob(blob, fileName),
   });

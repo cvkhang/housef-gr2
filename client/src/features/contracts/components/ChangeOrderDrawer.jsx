@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Download, Paperclip } from 'lucide-react';
+import { Download, Link2, Paperclip } from 'lucide-react';
+import toast from 'react-hot-toast';
 import ApprovalTimeline from '../../../components/ui/ApprovalTimeline';
 import Button from '../../../components/ui/Button';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
@@ -24,8 +25,8 @@ const HISTORY_ACTIONS = {
   CREATE: { text: 'lập phiếu', tone: 'neutral' },
   UPDATE: { text: 'sửa phiếu', tone: 'neutral' },
   SUBMIT: { text: 'gửi khách duyệt', tone: 'info' },
-  APPROVE: { text: 'ghi nhận khách duyệt (thay khách)', tone: 'success' },
-  REJECT: { text: 'ghi nhận khách từ chối (thay khách)', tone: 'danger' },
+  APPROVE: { text: 'ghi nhận khách duyệt (thay khách)', customerText: 'duyệt phiếu trên cổng khách hàng', tone: 'success' },
+  REJECT: { text: 'ghi nhận khách từ chối (thay khách)', customerText: 'từ chối phiếu trên cổng khách hàng', tone: 'danger' },
   CANCEL: { text: 'hủy phiếu', tone: 'neutral' },
 };
 
@@ -33,7 +34,9 @@ const toTimeline = (history) =>
   history.map((h) => ({
     id: h.id,
     actor: h.user?.fullName ?? 'Hệ thống',
-    action: HISTORY_ACTIONS[h.action]?.text ?? h.action,
+    // details chỉ có với người xem được tiền; không có thì hiện câu ghi nhận thay khách như cũ.
+    action:
+      (h.details?.via === 'CUSTOMER' ? HISTORY_ACTIONS[h.action]?.customerText : HISTORY_ACTIONS[h.action]?.text) ?? h.action,
     tone: HISTORY_ACTIONS[h.action]?.tone,
     at: h.createdAt,
     note: h.details?.note ?? undefined,
@@ -54,6 +57,17 @@ function EvidenceInput({ onChange }) {
       )}
     </Field>
   );
+}
+
+// QĐ-23: không gửi email; quản lý dán link vào Zalo cho khách, khách mở là tới thẳng phiếu trên cổng.
+async function copyPortalLink(projectId, order) {
+  const url = `${window.location.origin}/portal/p/${projectId}/change-orders/${order.id}`;
+  try {
+    await navigator.clipboard.writeText(`Anh/chị xem và duyệt phiếu phát sinh ${order.code} tại: ${url}`);
+    toast.success('Đã sao chép link, dán vào Zalo gửi khách');
+  } catch {
+    toast.error('Trình duyệt không cho sao chép. Link: ' + url);
+  }
 }
 
 // Chi tiết phiếu phát sinh và các thao tác theo trạng thái. Quyền lấy từ hợp đồng (đã tính ở server).
@@ -141,18 +155,24 @@ export default function ChangeOrderDrawer({ orderId, onClose, contract }) {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            {showMoney && (
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={Download}
-                className="self-start"
-                loading={pdf.isPending}
-                onClick={() => pdf.mutate({ id: order.id, fileName: `phieu-phat-sinh-${order.code}.pdf` })}
-              >
-                Tải phiếu PDF
-              </Button>
-            )}
+            <div className="flex flex-wrap gap-2">
+              {showMoney && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={Download}
+                  loading={pdf.isPending}
+                  onClick={() => pdf.mutate({ id: order.id, fileName: `phieu-phat-sinh-${order.code}.pdf` })}
+                >
+                  Tải phiếu PDF
+                </Button>
+              )}
+              {isPending && permissions.canManage && (
+                <Button variant="secondary" size="sm" icon={Link2} onClick={() => copyPortalLink(contract.projectId, order)}>
+                  Sao chép link cho khách
+                </Button>
+              )}
+            </div>
             {order.reason && (
               <section>
                 <h3 className="mb-1 text-sm font-semibold text-text">Lý do phát sinh</h3>

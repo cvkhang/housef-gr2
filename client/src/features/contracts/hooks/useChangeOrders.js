@@ -10,6 +10,7 @@ import {
   submitChangeOrder,
   updateChangeOrder,
 } from '../api/changeOrderApi';
+import { saveBlob } from '../../../lib/utils';
 
 export const useChangeOrders = (contractId, page) =>
   useQuery({
@@ -59,12 +60,5 @@ export const useRejectChangeOrder = () =>
 export const useDownloadChangeOrderPdf = () =>
   useMutation({
     mutationFn: ({ id }) => downloadChangeOrderPdf(id),
-    onSuccess: (blob, { fileName }) => {
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = fileName;
-      link.click();
-      URL.revokeObjectURL(url);
-    },
+    onSuccess: (blob, { fileName }) => saveBlob(blob, fileName),
   });

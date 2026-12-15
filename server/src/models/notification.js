@@ -17,7 +17,11 @@ Notification.init(
         'TASK_STATUS_CHANGED',
         'EVIDENCE_UPLOADED',
         'REVIEW_SUBMITTED',
-        'COMMENT_ADDED'
+        'COMMENT_ADDED',
+        'CHANGE_ORDER_SUBMITTED',
+        'CHANGE_ORDER_DECIDED',
+        'DESIGN_SUBMITTED',
+        'DESIGN_DECIDED'
       ),
       allowNull: false,
     },

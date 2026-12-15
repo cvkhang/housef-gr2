@@ -25,3 +25,13 @@ export const isPastDate = (dateString) => {
   now.setHours(0, 0, 0, 0);
   return target < now;
 };
+
+// Lưu tệp server trả về (PDF, Excel) xuống máy người dùng.
+export const saveBlob = (blob, fileName) => {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+};

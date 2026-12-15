@@ -40,6 +40,18 @@ export default function PortalProgress() {
         {project.address && <p className="mt-1 text-text-secondary">{project.address}</p>}
       </div>
 
+      {project.pendingChangeOrders > 0 && (
+        <Link
+          to={`/portal/p/${projectId}/approvals`}
+          className="flex items-center justify-between gap-3 rounded-md border border-warning bg-warning-soft p-4"
+        >
+          <span>
+            Có <span className="font-semibold tabular-nums">{project.pendingChangeOrders}</span> phiếu phát sinh đang chờ bạn duyệt.
+          </span>
+          <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+        </Link>
+      )}
+
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="md:col-span-2">
           <h2 className="text-lg font-semibold text-text">Tiến độ</h2>

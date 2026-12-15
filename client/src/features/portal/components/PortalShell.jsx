@@ -1,8 +1,8 @@
 import { Suspense } from 'react';
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router-dom';
-import { Camera, ClipboardList, UserRound } from 'lucide-react';
+import { Camera, ClipboardList, FileCheck, UserRound } from 'lucide-react';
 import Select from '../../../components/ui/Select';
-import { usePortalProjects } from '../hooks/usePortal';
+import { usePortalProject, usePortalProjects } from '../hooks/usePortal';
 
 const NAV_COLUMNS = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' };
 
@@ -14,9 +14,12 @@ export default function PortalShell() {
   const navigate = useNavigate();
   const currentId = projectId ?? (projects[0] ? String(projects[0].id) : null);
   const current = projects.find((p) => String(p.id) === currentId);
+  const { data: overview } = usePortalProject(currentId);
+  const pending = overview?.pendingChangeOrders ?? 0;
 
   const nav = [
     currentId && { to: `/portal/p/${currentId}`, label: 'Tiến độ', icon: ClipboardList, end: true },
+    currentId && { to: `/portal/p/${currentId}/approvals`, label: 'Cần duyệt', icon: FileCheck, badge: pending },
     currentId && { to: `/portal/p/${currentId}/photos`, label: 'Ảnh công trình', icon: Camera },
     { to: '/portal/account', label: 'Tài khoản', icon: UserRound },
   ].filter(Boolean);
@@ -51,6 +54,7 @@ export default function PortalShell() {
               >
                 <item.icon size={16} strokeWidth={1.75} aria-hidden="true" />
                 {item.label}
+                {item.badge > 0 && <CountBadge count={item.badge} />}
               </NavLink>
             ))}
           </nav>
@@ -74,18 +78,28 @@ export default function PortalShell() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `flex h-full flex-col items-center justify-center gap-0.5 text-xs ${
+                  `relative flex h-full flex-col items-center justify-center gap-0.5 text-xs ${
                     isActive ? 'font-medium text-brand-text' : 'text-text-secondary'
                   }`
                 }
               >
                 <item.icon size={20} strokeWidth={1.75} aria-hidden="true" />
                 <span>{item.label}</span>
+                {item.badge > 0 && <CountBadge count={item.badge} className="absolute top-1 left-1/2 ml-1.5" />}
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
     </div>
+  );
+}
+
+function CountBadge({ count, className = '' }) {
+  return (
+    <span className={`min-w-4 rounded-sm bg-danger px-1 text-center text-xs leading-4 font-medium text-on-brand tabular-nums ${className}`}>
+      {count > 9 ? '9+' : count}
+      <span className="sr-only"> phiếu chờ duyệt</span>
+    </span>
   );
 }

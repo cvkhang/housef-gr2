@@ -12,3 +12,9 @@ export const PORTAL_PROJECT_STATUS = {
   COMPLETED: { label: 'Đã hoàn thành', tone: 'success' },
   CANCELLED: { label: 'Đã dừng', tone: 'neutral' },
 };
+
+export const PORTAL_CHANGE_ORDER_STATUS = {
+  PENDING_CUSTOMER: { label: 'Chờ bạn duyệt', tone: 'warning' },
+  APPROVED: { label: 'Đã duyệt', tone: 'success' },
+  REJECTED: { label: 'Đã từ chối', tone: 'danger' },
+};

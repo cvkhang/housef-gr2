@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { param, query } from 'express-validator'
+import { body, param, query } from 'express-validator'
 import { validate } from '../middleware/validate.js'
 import { customerAuth } from '../middleware/auth.js'
 import asyncHandler from '../middleware/async-handler.js'
@@ -20,5 +20,23 @@ router.get('/projects', asyncHandler(portalController.listProjects))
 router.get('/projects/:id', [idParam, validate], asyncHandler(portalController.getProject))
 router.get('/projects/:id/tasks', [idParam, ...paging, validate], asyncHandler(portalController.listTasks))
 router.get('/projects/:id/photos', [idParam, ...paging, validate], asyncHandler(portalController.listPhotos))
+
+router.get('/projects/:id/change-orders', [idParam, ...paging, validate], asyncHandler(portalController.listChangeOrders))
+router.get('/change-orders/:id', [idParam, validate], asyncHandler(portalController.getChangeOrder))
+router.get('/change-orders/:id/pdf', [idParam, validate], asyncHandler(portalController.downloadChangeOrderPdf))
+router.post(
+  '/change-orders/:id/approve',
+  [idParam, body('note').optional({ values: 'falsy' }).isString().trim().isLength({ max: 1000 }), validate],
+  asyncHandler(portalController.approveChangeOrder),
+)
+router.post(
+  '/change-orders/:id/reject',
+  [
+    idParam,
+    body('note').isString().trim().notEmpty().withMessage('Cho HouseF biết lý do để điều chỉnh phiếu').isLength({ max: 1000 }),
+    validate,
+  ],
+  asyncHandler(portalController.rejectChangeOrder),
+)
 
 export default router

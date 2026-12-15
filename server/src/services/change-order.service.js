@@ -1,6 +1,8 @@
-import { sequelize, ActivityLog, BoqItem, ChangeOrder, ChangeOrderItem, Contract, User } from '../models/index.js'
+import { sequelize, ActivityLog, BoqItem, ChangeOrder, ChangeOrderItem, Contract, Notification, User } from '../models/index.js'
 import AppError from '../utils/app-error.js'
-import { assertCanViewProject, assertCanManageFinance, canViewFinance } from '../utils/project-auth.js'
+import {
+  assertCanViewProject, assertCanManageFinance, assertCustomerOwnsProject, canViewFinance, getProjectManagerIds,
+} from '../utils/project-auth.js'
 import { logActivity } from './activity.service.js'
 import { signPaths, uploadFile } from './storage.service.js'
 
@@ -160,12 +162,13 @@ export const createChangeOrder = async (contractId, { items, ...data }, user) =>
 }
 
 // Chạy một thao tác trên phiếu trong transaction, khoá dòng phiếu, kiểm tra quyền và trạng thái.
-const withOrder = (id, user, allowedStatuses, statusMessage, work) =>
+// authorize mặc định: người quản lý tiền của dự án (Admin, Trưởng/Phó).
+const withOrder = (id, user, allowedStatuses, statusMessage, work, authorize = (contract) => assertCanManageFinance(contract.projectId, user)) =>
   sequelize.transaction(async (transaction) => {
     const order = await ChangeOrder.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE })
     if (!order) throw notFound()
     const contract = await Contract.findByPk(order.contractId, { transaction, lock: transaction.LOCK.UPDATE })
-    await assertCanManageFinance(contract.projectId, user)
+    await authorize(contract, order)
     if (!allowedStatuses.includes(order.status)) throw wrongStatus(statusMessage)
     return work(order, contract, transaction)
   })
@@ -203,46 +206,51 @@ export const cancelChangeOrder = async (id, { note }, user) => {
 // có thể đính kèm ảnh chụp tin nhắn hoặc bản scan. Tải file lên trước transaction để không giữ khoá lâu.
 const uploadEvidence = async (id, file) => (file ? uploadFile(`change-orders/${id}`, file) : null)
 
+// Duyệt phiếu: thêm dòng phát sinh vào dự toán và cộng giá trị hợp đồng. Dùng chung cho
+// quản lý ghi nhận thay khách và khách tự duyệt trên cổng.
+const applyApproval = async (pending, contract, decision, transaction) => {
+  await pending.update({ status: 'APPROVED', decidedAt: new Date(), ...decision }, { transaction })
+
+  // Thêm các dòng phát sinh vào dự toán, đánh dấu thuộc phiếu này qua change_order_id; dự toán gốc giữ nguyên.
+  await sequelize.query(
+    `INSERT INTO boq_items (contract_id, change_order_id, group_name, name, unit, quantity, unit_price, sort_order)
+     SELECT :contractId, coi.change_order_id, coi.group_name, coi.name, coi.unit, coi.quantity, coi.unit_price,
+            (SELECT COALESCE(MAX(sort_order), 0) FROM boq_items WHERE contract_id = :contractId) + coi.sort_order
+     FROM change_order_items coi
+     WHERE coi.change_order_id = :orderId AND coi.deleted_at IS NULL`,
+    { replacements: { contractId: contract.id, orderId: pending.id }, transaction },
+  )
+
+  // Cộng tổng phiếu vào giá trị hiện tại bằng SQL, lấy lại cả giá trị cũ và mới để ghi lưu vết.
+  const [rows] = await sequelize.query(
+    `UPDATE contracts SET current_value = current_value + :total
+     WHERE id = :contractId
+     RETURNING (current_value - :total)::text AS "from", current_value::text AS "to"`,
+    { replacements: { total: pending.totalAmount, contractId: contract.id }, transaction },
+  )
+  return { order: pending, ...rows[0] }
+}
+
+const logApproval = (userId, order, { via, note, evidencePath = null, from, to }) =>
+  Promise.all([
+    logActivity(userId, 'APPROVE', 'CHANGE_ORDER', order.id, {
+      code: order.code, via, note, evidencePath, totalAmount: order.totalAmount,
+    }),
+    logActivity(userId, 'VALUE_CHANGE', 'CONTRACT', order.contractId, {
+      changeOrderId: order.id, code: order.code, from, to,
+    }),
+  ])
+
 export const approveChangeOrder = async (id, { note }, file, user) => {
   // Kiểm tra quyền trước khi tải file, để người không có quyền không đẩy được file lên Storage.
   const existing = await findOrder(id)
   await assertCanManageFinance(existing.contract.projectId, user)
   const evidencePath = await uploadEvidence(id, file)
 
-  const { order, from, to } = await withOrder(id, user, ['PENDING_CUSTOMER'], 'Chỉ duyệt được phiếu đang chờ khách duyệt', async (pending, contract, transaction) => {
-    await pending.update(
-      { status: 'APPROVED', decidedAt: new Date(), decidedBy: user.userId, decisionVia: 'ON_BEHALF', decisionNote: note, decisionEvidencePath: evidencePath },
-      { transaction },
-    )
-
-    // Thêm các dòng phát sinh vào dự toán, đánh dấu thuộc phiếu này qua change_order_id; dự toán gốc giữ nguyên.
-    await sequelize.query(
-      `INSERT INTO boq_items (contract_id, change_order_id, group_name, name, unit, quantity, unit_price, sort_order)
-       SELECT :contractId, coi.change_order_id, coi.group_name, coi.name, coi.unit, coi.quantity, coi.unit_price,
-              (SELECT COALESCE(MAX(sort_order), 0) FROM boq_items WHERE contract_id = :contractId) + coi.sort_order
-       FROM change_order_items coi
-       WHERE coi.change_order_id = :orderId AND coi.deleted_at IS NULL`,
-      { replacements: { contractId: contract.id, orderId: pending.id }, transaction },
-    )
-
-    // Cộng tổng phiếu vào giá trị hiện tại bằng SQL, lấy lại cả giá trị cũ và mới để ghi lưu vết.
-    const [rows] = await sequelize.query(
-      `UPDATE contracts SET current_value = current_value + :total
-       WHERE id = :contractId
-       RETURNING (current_value - :total)::text AS "from", current_value::text AS "to"`,
-      { replacements: { total: pending.totalAmount, contractId: contract.id }, transaction },
-    )
-    return { order: pending, ...rows[0] }
-  })
-
-  await Promise.all([
-    logActivity(user.userId, 'APPROVE', 'CHANGE_ORDER', order.id, {
-      code: order.code, via: 'ON_BEHALF', note, evidencePath, totalAmount: order.totalAmount,
-    }),
-    logActivity(user.userId, 'VALUE_CHANGE', 'CONTRACT', order.contractId, {
-      changeOrderId: order.id, code: order.code, from, to,
-    }),
-  ])
+  const { order, from, to } = await withOrder(id, user, ['PENDING_CUSTOMER'], 'Chỉ duyệt được phiếu đang chờ khách duyệt', (pending, contract, transaction) =>
+    applyApproval(pending, contract, { decidedBy: user.userId, decisionVia: 'ON_BEHALF', decisionNote: note, decisionEvidencePath: evidencePath }, transaction),
+  )
+  await logApproval(user.userId, order, { via: 'ON_BEHALF', note, evidencePath, from, to })
   return loadOrderView(order.id, user)
 }
 
@@ -260,4 +268,47 @@ export const rejectChangeOrder = async (id, { note }, file, user) => {
   )
   await logActivity(user.userId, 'REJECT', 'CHANGE_ORDER', order.id, { code: order.code, via: 'ON_BEHALF', note, evidencePath })
   return loadOrderView(order.id, user)
+}
+
+// ---------------------------------------------------------------------------
+// Khách tự duyệt hoặc từ chối trên cổng khách hàng (decision_via = CUSTOMER)
+// ---------------------------------------------------------------------------
+
+// Khách chỉ thấy phiếu đã gửi cho mình; phiếu nháp và phiếu huỷ là việc nội bộ.
+export const CUSTOMER_VISIBLE_STATUSES = ['PENDING_CUSTOMER', 'APPROVED', 'REJECTED']
+
+const notifyManagers = async (projectId, order, approved) => {
+  const managerIds = await getProjectManagerIds(projectId)
+  if (managerIds.length === 0) return
+  await Notification.bulkCreate(managerIds.map((userId) => ({
+    userId,
+    type: 'CHANGE_ORDER_DECIDED',
+    title: `Khách đã ${approved ? 'duyệt' : 'từ chối'} phiếu ${order.code}`,
+    message: order.title,
+    referenceType: 'PROJECT',
+    referenceId: projectId,
+  })))
+}
+
+export const decideAsCustomer = async (id, approved, { note }, user) => {
+  const authorize = async (contract, order) => {
+    await assertCustomerOwnsProject(contract.projectId, user)
+    if (!CUSTOMER_VISIBLE_STATUSES.includes(order.status)) throw notFound()
+  }
+  const decision = { decidedBy: user.userId, decisionVia: 'CUSTOMER', decisionNote: note ?? null }
+
+  const result = await withOrder(id, user, ['PENDING_CUSTOMER'], 'Phiếu này đã có quyết định trước đó', async (pending, contract, transaction) => {
+    if (approved) return { ...(await applyApproval(pending, contract, decision, transaction)), projectId: contract.projectId }
+    await pending.update({ status: 'REJECTED', decidedAt: new Date(), ...decision }, { transaction })
+    return { order: pending, projectId: contract.projectId }
+  }, authorize)
+
+  const { order, projectId } = result
+  await Promise.all([
+    approved
+      ? logApproval(user.userId, order, { via: 'CUSTOMER', note: note ?? null, from: result.from, to: result.to })
+      : logActivity(user.userId, 'REJECT', 'CHANGE_ORDER', order.id, { code: order.code, via: 'CUSTOMER', note }),
+    notifyManagers(projectId, order, approved),
+  ])
+  return order
 }
