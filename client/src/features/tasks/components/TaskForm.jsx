@@ -29,7 +29,8 @@ export default function TaskForm({ isOpen, onClose, projectId: fixedProjectId })
   const mutation = useMutation({
     mutationFn: async ({ projectId, payload, files }) => {
       const task = await taskApi.createTask(projectId, payload);
-      if (files.length > 0) await taskApi.uploadEvidence(task.id, files);
+      // QĐ-15/19: tệp lúc tạo việc là tài liệu giao việc, không phải minh chứng.
+      if (files.length > 0) await taskApi.uploadTaskAttachment(task.id, files);
       return task;
     },
     onSuccess: () => {

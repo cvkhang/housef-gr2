@@ -37,14 +37,14 @@ Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 1
 - Đã xong (11/12): dọn tech debt và lỗ hổng, xem `docs/nhat-ky-ai.md`.
 - Đã xong (13/12): làm lại toàn bộ frontend theo `DESIGN.md` (khung sidebar/thanh trên/điều hướng điện thoại, mọi trang GR2 dùng component chung, form và chi tiết dạng Drawer, gỡ token cũ). Trang mới chỉ ghép từ `client/src/components/ui`.
 - Phân hệ 1 (kế hoạch đã duyệt 14/12, quy tắc trong `docs/datn/quyet-dinh.md` mục 14/12): đã xong. Gồm bảng khách hàng (`customers`, trang Khách hàng); hợp đồng, dự toán (`contracts`, `boq_items`, tab Hợp đồng trong chi tiết dự án, ký và khoá dự toán, ẩn tiền với người không có quyền tài chính); phiếu phát sinh (`change_orders`, Trưởng/Phó ghi nhận thay khách, duyệt thì cộng giá trị hợp đồng và thêm dòng dự toán, có lưu vết); PDF phiếu phát sinh phía server (pdfmake); trang Hợp đồng; dữ liệu mẫu `database/seeds/080_contracts.sql`. Tiếp theo: phân hệ 2, cổng khách hàng.
-- Phân hệ 2 (kế hoạch duyệt 15/12, quyết định QĐ-06, 07, 15, 18–23 trong `docs/viec-cho-quyet-dinh.md` và `docs/datn/quyet-dinh.md` mục 15/12): đã xong bước 1, tệp tải lên vào bucket riêng tư `housef-private`, CSDL lưu đường dẫn, API trả URL ký 1 giờ (`storage.service.js`). Bước 2 xong: tài khoản khách (`users.role = CUSTOMER`, `customer_id`, mật khẩu tạm phải đổi), `POST /auth/change-password`, `authMiddleware` chặn CUSTOMER khỏi API nội bộ (route cho khách dùng `anyRoleAuth`/`customerAuth`), bỏ Socket.IO (thông báo hỏi lại mỗi 60 giây). Tiếp theo: cổng `/portal`.
+- Phân hệ 2 (kế hoạch duyệt 15/12, quyết định QĐ-06, 07, 15, 18–23 trong `docs/viec-cho-quyet-dinh.md` và `docs/datn/quyet-dinh.md` mục 15/12): đã xong bước 1, tệp tải lên vào bucket riêng tư `housef-private`, CSDL lưu đường dẫn, API trả URL ký 1 giờ (`storage.service.js`). Bước 2 xong: tài khoản khách (`users.role = CUSTOMER`, `customer_id`, mật khẩu tạm phải đổi), `POST /auth/change-password`, `authMiddleware` chặn CUSTOMER khỏi API nội bộ (route cho khách dùng `anyRoleAuth`/`customerAuth`), bỏ Socket.IO (thông báo hỏi lại mỗi 60 giây). Bước 3 xong: cổng `/portal` (API `/api/v1/portal` dùng `assertCustomerOwnsProject`, trang Tiến độ, Ảnh công trình, Tài khoản; ẩn ảnh khỏi khách bằng `hidden_from_customer`). Tiếp theo: duyệt phát sinh trên cổng. Lưu ý: trên Supabase nhiều cột cũ là ENUM (do Sequelize sync thời GR2), migration thêm giá trị mới phải đổi kiểu cột trước (xem migration 008).
 - Đã chốt giữ nguyên (13/12): tài khoản bị khoá vẫn dùng được token cũ đến khi hết hạn (mặc định 1 ngày).
 - Khi xong một mục, cập nhật mục này.
 
 ## 4. Stack và lệnh
 
 - Client (`client/`): React 19, Vite, Tailwind CSS v4 (token trong `src/index.css`), Zustand (chỉ auth, theme), TanStack Query v5 cho mọi API, Axios, React Router, Lucide, Recharts.
-- Server (`server/`): Node.js 22 ESM, Express 5, Sequelize 6, PostgreSQL (Supabase), Socket.IO, JWT, express-validator, Supabase Storage.
+- Server (`server/`): Node.js 22 ESM, Express 5, Sequelize 6, PostgreSQL (Supabase), JWT, express-validator, Supabase Storage.
 - Dùng **yarn 1** cho cả hai, không dùng npm (lock file là `yarn.lock`).
 
 | Việc | Lệnh |

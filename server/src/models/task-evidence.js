@@ -42,6 +42,12 @@ TaskEvidence.init(
       defaultValue: 1,
       field: 'submission_round',
     },
+    hiddenFromCustomer: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+      field: 'hidden_from_customer',
+    },
   },
   {
     sequelize,

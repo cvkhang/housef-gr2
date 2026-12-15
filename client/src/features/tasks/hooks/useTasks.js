@@ -74,6 +74,15 @@ export function useUploadTaskAttachment() {
   });
 }
 
+export function useSetEvidenceVisibility(taskId) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ evidenceId, hidden }) => taskApi.setEvidenceVisibility(evidenceId, hidden),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks', taskId] }),
+  });
+}
+
 export function useCreateReview() {
   const queryClient = useQueryClient();
 

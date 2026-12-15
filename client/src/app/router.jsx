@@ -15,17 +15,33 @@ const CustomersList = lazy(() => import('../features/customers/pages/CustomersLi
 const NotificationsPage = lazy(() => import('../features/notifications/pages/NotificationsPage'))
 const AccountPage = lazy(() => import('../features/account/pages/AccountPage'))
 const Reports = lazy(() => import('../features/reports/pages/Reports').then((m) => ({ default: m.Reports })))
+const PortalShell = lazy(() => import('../features/portal/components/PortalShell'))
+const PortalHome = lazy(() => import('../features/portal/pages/PortalHome'))
+const PortalProgress = lazy(() => import('../features/portal/pages/PortalProgress'))
+const PortalPhotos = lazy(() => import('../features/portal/pages/PortalPhotos'))
+const PortalAccount = lazy(() => import('../features/portal/pages/PortalAccount'))
+const PortalChangePassword = lazy(() => import('../features/portal/pages/PortalChangePassword'))
 import Login from '../features/auth/pages/Login'
+import { homePath } from '../features/auth/home-path'
 import useAuthStore from '../stores/useAuthStore'
 
-function ProtectedRoute({ children }) {
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+// area: 'internal' (nhân viên) hoặc 'portal' (khách). Người dùng vào nhầm khu thì đưa về trang đầu
+// của mình; API cũng chặn (403), ở đây chỉ để khách không thấy màn hình nội bộ trống.
+function ProtectedRoute({ area, children }) {
+  const { isAuthenticated, user } = useAuthStore()
   const location = useLocation()
-  
+
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />
   }
-  
+  const isCustomer = user?.role === 'CUSTOMER'
+  if (isCustomer !== (area === 'portal')) {
+    return <Navigate to={homePath(user)} replace />
+  }
+  if (isCustomer && user.mustChangePassword && location.pathname !== '/portal/change-password') {
+    return <Navigate to="/portal/change-password" replace />
+  }
+
   return children
 }
 
@@ -38,7 +54,15 @@ function AppRouter() {
       <Routes location={backgroundLocation || location}>
         <Route path="/login" element={<Login />} />
         
-        <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
+        <Route path="/portal/change-password" element={<ProtectedRoute area="portal"><PortalChangePassword /></ProtectedRoute>} />
+        <Route path="/portal" element={<ProtectedRoute area="portal"><PortalShell /></ProtectedRoute>}>
+          <Route index element={<PortalHome />} />
+          <Route path="p/:projectId" element={<PortalProgress />} />
+          <Route path="p/:projectId/photos" element={<PortalPhotos />} />
+          <Route path="account" element={<PortalAccount />} />
+        </Route>
+
+        <Route element={<ProtectedRoute area="internal"><AppShell /></ProtectedRoute>}>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/projects" element={<ProjectsList />} />

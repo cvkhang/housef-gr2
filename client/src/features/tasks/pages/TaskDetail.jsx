@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Camera, Check, Download, Paperclip, Pencil, Play, RotateCcw, Send, Trash2, Upload } from 'lucide-react';
+import { Camera, Check, Download, Eye, EyeOff, Paperclip, Pencil, Play, RotateCcw, Send, Trash2, Upload } from 'lucide-react';
 import ApprovalTimeline from '../../../components/ui/ApprovalTimeline';
 import Avatar from '../../../components/ui/Avatar';
 import Button from '../../../components/ui/Button';
@@ -28,6 +28,7 @@ import {
   useTaskDetails,
   useUpdateTask,
   useUpdateTaskStatus,
+  useSetEvidenceVisibility,
   useUploadTaskAttachment,
 } from '../hooks/useTasks';
 
@@ -247,8 +248,19 @@ function Attachments({ task }) {
   );
 }
 
+// QĐ-18: ảnh jpg/png của vòng nộp được duyệt tự hiện trên cổng khách hàng.
+const CUSTOMER_PHOTO_TYPES = ['image/jpeg', 'image/png'];
+const shownToCustomer = (task, ev) =>
+  task.status === 'DONE' &&
+  CUSTOMER_PHOTO_TYPES.includes(ev.fileType) &&
+  ev.submissionRound === (task.rejectionCount ?? 0) + 1;
+
 function Evidences({ task }) {
+  // Server kiểm thêm người bấm phải là Trưởng/Phó của dự án.
+  const role = useAuthStore((state) => state.user?.role);
+  const canHide = role === 'ADMIN' || role === 'MANAGER';
   const evidences = [...(task.evidences ?? [])].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const setVisibility = useSetEvidenceVisibility(String(task.id));
   return (
     <section>
       <h3 className="mb-2 text-sm font-semibold text-text">
@@ -264,6 +276,24 @@ function Evidences({ task }) {
                 <img src={ev.fileUrl} alt={`Minh chứng gửi lúc ${formatDateTimeVN(ev.createdAt)}`} className="aspect-square w-full bg-subtle object-cover" />
               </a>
               <p className="mt-1 text-xs text-text-secondary tabular-nums">{formatDateTimeVN(ev.createdAt)}</p>
+              {shownToCustomer(task, ev) && (
+                <div className="mt-1 flex flex-wrap items-center gap-1">
+                  <StatusBadge tone={ev.hiddenFromCustomer ? 'neutral' : 'info'}>
+                    {ev.hiddenFromCustomer ? 'Đã ẩn với khách' : 'Khách xem được'}
+                  </StatusBadge>
+                  {canHide && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={ev.hiddenFromCustomer ? Eye : EyeOff}
+                      loading={setVisibility.isPending && setVisibility.variables?.evidenceId === ev.id}
+                      onClick={() => setVisibility.mutate({ evidenceId: ev.id, hidden: !ev.hiddenFromCustomer })}
+                    >
+                      {ev.hiddenFromCustomer ? 'Hiện cho khách' : 'Ẩn khỏi khách'}
+                    </Button>
+                  )}
+                </div>
+              )}
             </li>
           ))}
         </ul>

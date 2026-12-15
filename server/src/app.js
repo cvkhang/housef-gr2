@@ -15,6 +15,7 @@ import reportRoutes from './routes/report.routes.js'
 import customerRoutes from './routes/customer.routes.js'
 import { contractRouter, boqItemRouter } from './routes/contract.routes.js'
 import changeOrderRoutes from './routes/change-order.routes.js'
+import portalRoutes from './routes/portal.routes.js'
 
 const app = express()
 
@@ -52,6 +53,7 @@ app.use('/api/v1/customers', customerRoutes)
 app.use('/api/v1/contracts', contractRouter)
 app.use('/api/v1/boq-items', boqItemRouter)
 app.use('/api/v1/change-orders', changeOrderRoutes)
+app.use('/api/v1/portal', portalRoutes)
 
 app.use((req, res) => {
   res.status(404).json({

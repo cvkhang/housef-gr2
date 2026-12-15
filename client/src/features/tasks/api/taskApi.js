@@ -48,6 +48,11 @@ export const taskApi = {
     return data.data;
   },
 
+  setEvidenceVisibility: async (evidenceId, hiddenFromCustomer) => {
+    const { data } = await apiClient.patch(`/evidences/${evidenceId}/visibility`, { hiddenFromCustomer });
+    return data.data;
+  },
+
   createReview: async (taskId, reviewData) => {
     const { data } = await apiClient.post(`/tasks/${taskId}/reviews`, reviewData);
     return data.data;

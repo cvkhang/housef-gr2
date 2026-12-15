@@ -1,4 +1,4 @@
-import { ProjectMember } from '../models/index.js'
+import { Project, ProjectMember } from '../models/index.js'
 import AppError from './app-error.js'
 
 /**
@@ -122,6 +122,19 @@ export const assertCanManageFinance = async (projectId, user) => {
   if (!(await canManageProject(projectId, user.userId))) {
     throw new AppError(403, 'Chỉ Trưởng/Phó dự án mới được sửa hợp đồng và dự toán', 'FORBIDDEN')
   }
+}
+
+/**
+ * Cổng khách hàng: khách chỉ xem dự án của chính mình (projects.customer_id).
+ * Dự án của khách khác trả 404 chứ không 403, để khách không dò được id dự án nào tồn tại.
+ * Trả về dự án (chỉ các cột `attributes`) để service dùng luôn, khỏi truy vấn lại.
+ */
+export const assertCustomerOwnsProject = async (projectId, user, attributes = ['id']) => {
+  const project = user.role === 'CUSTOMER' && user.customerId
+    ? await Project.findOne({ where: { id: projectId, customerId: user.customerId }, attributes })
+    : null
+  if (!project) throw new AppError(404, 'Không tìm thấy dự án', 'PROJECT_NOT_FOUND')
+  return project
 }
 
 export {

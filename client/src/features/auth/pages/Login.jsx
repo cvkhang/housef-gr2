@@ -3,21 +3,22 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import Button from '../../../components/ui/Button';
 import Input from '../../../components/ui/Input';
 import useAuthStore from '../../../stores/useAuthStore';
+import { homePath } from '../home-path';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { login, isLoading, error, isAuthenticated } = useAuthStore();
+  const { login, isLoading, error, isAuthenticated, user } = useAuthStore();
   const navigate = useNavigate();
 
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={homePath(user)} replace />;
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const success = await login(email, password);
-    if (success) navigate('/dashboard');
+    if (success) navigate(homePath(useAuthStore.getState().user));
   };
 
   return (
@@ -27,7 +28,7 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} className="rounded-md border border-border bg-surface p-6" noValidate>
           <h1 className="text-lg font-semibold text-text">Đăng nhập</h1>
-          <p className="mt-1 text-sm text-text-secondary">Dùng tài khoản công ty cấp cho bạn.</p>
+          <p className="mt-1 text-sm text-text-secondary">Dùng tài khoản HouseF cấp cho bạn.</p>
 
           {error && (
             <p role="alert" className="mt-4 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">

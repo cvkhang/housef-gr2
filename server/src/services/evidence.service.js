@@ -2,7 +2,7 @@ import { Task, TaskEvidence } from '../models/index.js'
 import { uploadFile, removeFile, withSignedUrls } from './storage.service.js'
 import AppError from '../utils/app-error.js'
 import { logActivity } from './activity.service.js'
-import { assertCanViewProject } from '../utils/project-auth.js'
+import { assertCanViewProject, canManageProject } from '../utils/project-auth.js'
 
 export const uploadMultipleEvidences = async (taskId, files, user) => {
   const task = await Task.findByPk(taskId)
@@ -57,4 +57,21 @@ export const deleteEvidence = async (id, user) => {
 
   await evidence.destroy()
   return { message: 'Evidence deleted successfully' }
+}
+
+// QĐ-18: ảnh minh chứng đã duyệt tự hiện trên cổng khách; Trưởng/Phó ẩn từng ảnh nếu cần.
+export const setCustomerVisibility = async (id, { hiddenFromCustomer }, user) => {
+  const evidence = await TaskEvidence.findByPk(id, { include: [{ model: Task, as: 'task', attributes: ['id', 'projectId'] }] })
+  if (!evidence) throw new AppError(404, 'Evidence not found', 'EVIDENCE_NOT_FOUND')
+  await assertCanViewProject(evidence.task.projectId, user)
+  if (user.role !== 'ADMIN' && !(await canManageProject(evidence.task.projectId, user.userId))) {
+    throw new AppError(403, 'Chỉ Trưởng/Phó dự án được ẩn hoặc hiện ảnh với khách', 'FORBIDDEN')
+  }
+
+  await evidence.update({ hiddenFromCustomer })
+  await logActivity(user.userId, 'UPDATE', 'TASK', evidence.taskId, {
+    action: hiddenFromCustomer ? 'HIDE_EVIDENCE_FROM_CUSTOMER' : 'SHOW_EVIDENCE_TO_CUSTOMER',
+    fileName: evidence.fileName,
+  })
+  return { id: evidence.id, hiddenFromCustomer: evidence.hiddenFromCustomer }
 }

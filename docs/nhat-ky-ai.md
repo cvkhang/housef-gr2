@@ -6,6 +6,23 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Cổng khách hàng: tiến độ và ảnh công trình
+
+- **Làm gì:**
+  - API `/api/v1/portal` (chỉ tài khoản khách đã đổi mật khẩu tạm): danh sách dự án của khách, tổng quan một dự án (trạng thái, địa chỉ, ngày bắt đầu và bàn giao, số hạng mục đã xong, Trưởng dự án để liên hệ), danh sách hạng mục công việc (tên, trạng thái, ngày dự kiến xong) và ảnh công trình. Không trả ngân sách, chi phí thực tế, ghi chú nội bộ, người được giao việc hay điểm đánh giá.
+  - Hàm `assertCustomerOwnsProject` trong `project-auth.js`: khách mở dự án của khách khác thì nhận 404.
+  - Ảnh khách xem (QĐ-18): chỉ jpg, png của minh chứng thuộc công việc đã duyệt, đúng vòng nộp được duyệt, trừ ảnh quản lý đã ẩn. Migration `009_customer_photos.sql` thêm cột `task_evidences.hidden_from_customer`. Trong chi tiết công việc, ảnh khách xem được có nhãn "Khách xem được" và nút "Ẩn khỏi khách" (Admin, Manager; server kiểm thêm người bấm phải là Trưởng/Phó dự án).
+  - Giao diện `/portal` theo DESIGN.md mục 5.4: không có sidebar; thanh trên có tên dự án (chọn được nếu khách có nhiều dự án); điện thoại có thanh dưới đáy. Gồm các trang Tiến độ, Ảnh công trình (lưới 2 cột trên điện thoại, 3–4 cột trên máy tính, bấm vào thì phóng to bằng component mới `ImageViewer`) và Tài khoản (đổi mật khẩu, đăng xuất). Đăng nhập bằng mật khẩu tạm thì vào màn "Đặt mật khẩu của bạn" trước. Khách vào đường dẫn nội bộ thì được đưa về `/portal`, nhân viên vào `/portal` thì về `/dashboard`.
+  - QĐ-15/19: tệp chọn lúc tạo công việc lưu vào `task_attachments` (tệp đính kèm), không vào minh chứng nữa.
+- **Vì sao:** bước 3 kế hoạch phân hệ 2: khách xem được tiến độ và ảnh công trình đã duyệt, chỉ của dự án mình.
+- **File chính:** `server/src/services/portal.service.js`, `server/src/routes/portal.routes.js`, `server/src/utils/project-auth.js`, `database/migrations/009_customer_photos.sql`, `server/tests/api/portal.test.js`, `client/src/features/portal/`, `client/src/components/ui/ImageViewer.jsx`, `client/src/app/router.jsx`.
+- **Nên hiểu:**
+  - "Vòng nộp được duyệt" = số lần bị trả lại + 1 (`rejection_count + 1`). Ảnh của các vòng bị trả lại không cho khách xem.
+  - Trả 404 thay cho 403 khi khách mở dự án của người khác, để khách không dò được id nào tồn tại.
+  - Đếm hạng mục theo trạng thái cho nhiều dự án bằng một truy vấn `GROUP BY`, không đếm trong vòng lặp.
+- **Kiểm tra:** server `yarn lint` đạt, `yarn test` 67/67 đạt (thêm 5 test: khách chỉ thấy dự án của mình và không lộ ngân sách, chi phí, ghi chú, tên thợ; đổi id sang dự án khách khác thì 404; nhân viên và khách còn mật khẩu tạm bị chặn; lọc ảnh đúng QĐ-18; Trưởng dự án ẩn được ảnh, thợ thì không). Client `yarn lint`, `yarn build` đạt. Thử bằng Playwright trên CSDL thử: đăng nhập bằng mật khẩu tạm, đổi mật khẩu rồi vào trang tiến độ; iPhone 13 không tràn ngang; khách mở `/dashboard` thì về `/portal`. Chưa xem được ảnh thật vì môi trường thử không có Storage.
+- **Chưa làm:** trên Supabase cần chạy migration 009.
+
 ## 15/12/2026 · Sửa migration 008 cho Supabase (cột role kiểu ENUM)
 
 - **Làm gì:** migration `008_customer_accounts.sql` đổi `users.role` sang `VARCHAR(20)` trước khi thêm vai trò `CUSTOMER`.
