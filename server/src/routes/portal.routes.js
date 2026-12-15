@@ -6,6 +6,7 @@ import asyncHandler from '../middleware/async-handler.js'
 import * as portalController from '../controllers/portal.controller.js'
 import { portalAcceptanceRouter } from './acceptance.routes.js'
 import { portalPaymentRouter } from './payment.routes.js'
+import { portalWarrantyRouter } from './warranty.routes.js'
 
 // Cổng khách hàng: chỉ tài khoản CUSTOMER đã đổi mật khẩu tạm.
 // Quyền theo dự án kiểm trong service bằng assertCustomerOwnsProject.
@@ -60,5 +61,6 @@ router.post(
 
 router.use('/projects/:projectId/acceptances', portalAcceptanceRouter)
 router.use('/projects/:projectId/payments', portalPaymentRouter)
+router.use('/projects/:projectId/warranty', portalWarrantyRouter)
 
 export default router

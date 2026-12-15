@@ -14,10 +14,18 @@ export const getActivities = async ({ page = 1, limit = 20, entityType, entityId
       getUserManagedProjectIds(user.userId),
     ])
     const projectId = sequelize.literal('"ActivityLog"."details"->>\'projectId\'')
+    const warrantyTaskProject = sequelize.literal(
+      '(SELECT project_id FROM tasks WHERE id = "ActivityLog"."entity_id" AND warranty_request_id IS NOT NULL)',
+    )
     where[Op.or] = [
-      { entityType: { [Op.notIn]: ['ACCEPTANCE', 'PAYMENT_PLAN', 'PAYMENT', 'MATERIAL_REQUEST'] } },
+      { entityType: { [Op.notIn]: ['TASK', 'ACCEPTANCE', 'PAYMENT_PLAN', 'PAYMENT', 'MATERIAL_REQUEST', 'WARRANTY_REQUEST', 'WARRANTY_HANDOVER'] } },
+      { entityType: 'TASK', [Op.or]: [
+        sequelize.where(warrantyTaskProject, { [Op.is]: null }),
+        sequelize.where(warrantyTaskProject, { [Op.in]: projectIds }),
+      ] },
       { entityType: 'ACCEPTANCE', [Op.and]: sequelize.where(projectId, { [Op.in]: projectIds.map(String) }) },
-      { entityType: { [Op.in]: ['PAYMENT_PLAN', 'PAYMENT', 'MATERIAL_REQUEST'] }, [Op.and]: sequelize.where(projectId, { [Op.in]: managedIds.map(String) }) },
+      { entityType: { [Op.in]: ['PAYMENT_PLAN', 'PAYMENT', 'MATERIAL_REQUEST', 'WARRANTY_REQUEST', 'WARRANTY_HANDOVER'] },
+        [Op.and]: sequelize.where(projectId, { [Op.in]: managedIds.map(String) }) },
     ]
   }
 

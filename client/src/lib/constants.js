@@ -146,6 +146,8 @@ export const ENTITY_TYPE_LABELS = {
   BOQ_ITEM: 'Hạng mục dự toán',
   CHANGE_ORDER: 'Phiếu phát sinh',
   MATERIAL_REQUEST: 'Đề xuất vật tư',
+  WARRANTY_REQUEST: 'Yêu cầu bảo hành',
+  WARRANTY_HANDOVER: 'Mốc bàn giao',
 }
 
 // Nhóm màu của StatusBadge (DESIGN.md mục 6.4):
@@ -228,5 +230,12 @@ export const PAYMENT_DUE_TYPE = {
 export const MATERIAL_REQUEST_STATUS = {
   PENDING: { label: 'Chờ duyệt', tone: 'warning' },
   APPROVED: { label: 'Đã duyệt', tone: 'success' },
+  REJECTED: { label: 'Từ chối', tone: 'danger' },
+};
+
+export const WARRANTY_STATUS = {
+  PENDING: { label: 'Chờ tiếp nhận', tone: 'warning' },
+  IN_PROGRESS: { label: 'Đang xử lý', tone: 'info' },
+  RESOLVED: { label: 'Đã xử lý', tone: 'success' },
   REJECTED: { label: 'Từ chối', tone: 'danger' },
 };

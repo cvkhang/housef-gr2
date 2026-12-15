@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Camera, Check, Download, Eye, EyeOff, Paperclip, Pencil, Play, RotateCcw, Send, Trash2, Upload } from 'lucide-react';
+import { Ban, Camera, Check, Download, Eye, EyeOff, Paperclip, Pencil, Play, RotateCcw, Send, Trash2, Upload } from 'lucide-react';
 import ApprovalTimeline from '../../../components/ui/ApprovalTimeline';
 import Avatar from '../../../components/ui/Avatar';
 import Button from '../../../components/ui/Button';
@@ -65,9 +65,12 @@ export default function TaskDetail() {
   const location = useLocation();
   const { taskId } = useParams();
   const user = useAuthStore((state) => state.user);
-  const isManager = ['ADMIN', 'MANAGER', 'BOD'].includes(user?.role);
 
   const { data: task, isLoading, isError } = useTaskDetails(taskId);
+  const isWarranty = Boolean(task?.warrantyRequestId);
+  const isManager = isWarranty ? task.warranty?.canManage : ['ADMIN', 'MANAGER', 'BOD'].includes(user?.role);
+  const canWork = !isWarranty || task.assigneeId === user?.id;
+  const canEdit = isManager && (!isWarranty || !['DONE', 'CANCELLED'].includes(task.status));
   const [isEditing, setIsEditing] = useState(false);
   const [reviewTarget, setReviewTarget] = useState(null);
   const [isEvidenceOpen, setIsEvidenceOpen] = useState(false);
@@ -83,9 +86,9 @@ export default function TaskDetail() {
   // Một nút chính ở chân panel, theo bước tiếp theo của công việc.
   const primaryAction = (() => {
     if (!task || isEditing) return null;
-    if (task.status === 'TODO')
+    if (task.status === 'TODO' && canWork)
       return <Button icon={Play} loading={isStarting} onClick={startTask}>Bắt đầu thực hiện</Button>;
-    if (task.status === 'IN_PROGRESS')
+    if (task.status === 'IN_PROGRESS' && canWork)
       return <Button icon={Camera} onClick={() => setIsEvidenceOpen(true)}>Gửi minh chứng</Button>;
     if (task.status === 'PENDING_REVIEW' && isManager)
       return (
@@ -97,12 +100,16 @@ export default function TaskDetail() {
     return null;
   })();
 
-  const footer = !task || isEditing || (!isManager && !primaryAction) ? null : (
+  const footer = !task || isEditing || (!canEdit && !primaryAction) ? null : (
     <>
-      {isManager && (
+      {canEdit && (
         <div className="flex gap-2 sm:mr-auto">
           <Button variant="secondary" icon={Pencil} onClick={() => setIsEditing(true)}>Sửa</Button>
-          <Button variant="ghost" icon={Trash2} aria-label="Xóa công việc" title="Xóa công việc" onClick={() => setIsDeleteOpen(true)} />
+          {isWarranty ? (
+            <Button variant="secondary" icon={Ban} onClick={() => setIsDeleteOpen(true)}>Hủy công việc</Button>
+          ) : (
+            <Button variant="ghost" icon={Trash2} aria-label="Xóa công việc" title="Xóa công việc" onClick={() => setIsDeleteOpen(true)} />
+          )}
         </div>
       )}
       {primaryAction}
@@ -137,12 +144,19 @@ export default function TaskDetail() {
           <ConfirmDialog
             open={isDeleteOpen}
             onClose={() => setIsDeleteOpen(false)}
-            onConfirm={() => deleteTask(taskId, { onSuccess: close })}
-            loading={isDeleting}
+            onConfirm={() => {
+              if (isWarranty) {
+                updateStatus({ taskId, status: 'CANCELLED' }, { onSuccess: () => setIsDeleteOpen(false) });
+              } else {
+                deleteTask(taskId, { onSuccess: close });
+              }
+            }}
+            loading={isDeleting || (isWarranty && isStarting)}
             tone="danger"
-            title={`Xóa công việc "${task.title}"?`}
-            description="Minh chứng, tệp đính kèm và thảo luận của công việc này cũng bị xóa. Không thể hoàn tác."
-            confirmLabel="Xóa công việc"
+            title={isWarranty ? 'Hủy công việc bảo hành?' : `Xóa công việc "${task.title}"?`}
+            description={isWarranty ? 'Yêu cầu quay về chờ tiếp nhận để có thể giao lại.' :
+              'Minh chứng, tệp đính kèm và thảo luận của công việc này cũng bị xóa. Không thể hoàn tác.'}
+            confirmLabel={isWarranty ? 'Hủy công việc bảo hành' : 'Xóa công việc'}
           />
         </>
       )}
@@ -198,6 +212,16 @@ function TaskView({ task }) {
         <p className="text-sm whitespace-pre-wrap text-text">{task.description || <span className="text-text-secondary">Chưa có mô tả.</span>}</p>
       </section>
 
+      {task.warranty?.fileUrl && (
+        <section>
+          <h3 className="mb-2 text-sm font-semibold text-text">Ảnh sự cố khách gửi</h3>
+          <a href={task.warranty.fileUrl} target="_blank" rel="noreferrer">
+            <img src={task.warranty.fileUrl} alt="Ảnh sự cố khách gửi" className="max-h-48 max-w-full rounded-md object-contain" />
+          </a>
+          {task.warranty.canManage && <Link to={'/projects/' + task.projectId + '?view=warranty&warranty=' + task.warranty.id}
+            className="inline-flex min-h-11 items-center text-sm text-brand-text hover:underline">Mở yêu cầu bảo hành</Link>}
+        </section>
+      )}
       <Attachments task={task} />
       <Evidences task={task} />
       <ApprovalTimeline items={reviewTimeline(task)} title="Lịch sử duyệt" />
@@ -251,6 +275,7 @@ function Attachments({ task }) {
 // QĐ-18: ảnh jpg/png của vòng nộp được duyệt tự hiện trên cổng khách hàng.
 const CUSTOMER_PHOTO_TYPES = ['image/jpeg', 'image/png'];
 const shownToCustomer = (task, ev) =>
+  !task.warrantyRequestId &&
   task.status === 'DONE' &&
   CUSTOMER_PHOTO_TYPES.includes(ev.fileType) &&
   ev.submissionRound === (task.rejectionCount ?? 0) + 1;
@@ -372,7 +397,7 @@ function TaskEditForm({ task, onDone }) {
     enabled: Boolean(task.projectId),
   });
   const memberOptions = (projectQuery.data?.members ?? [])
-    .filter((m) => m.user)
+    .filter((m) => m.user && (!task.warrantyRequestId || (m.roleInProject === 'WORKER' && ['STAFF', 'MANAGER'].includes(m.user.role))))
     .map((m) => ({ value: String(m.user.id), label: `${m.user.fullName} (${PROJECT_ROLE_LABELS[m.roleInProject] ?? m.roleInProject})` }));
 
   const set = (field) => (value) => setForm((prev) => ({ ...prev, [field]: value }));
@@ -414,7 +439,8 @@ function TaskEditForm({ task, onDone }) {
         label="Người làm"
         value={form.assigneeId}
         onChange={(e) => set('assigneeId')(e.target.value)}
-        options={[{ value: '', label: projectQuery.isLoading ? 'Đang tải thành viên…' : 'Chưa giao' }, ...memberOptions]}
+        options={task.warrantyRequestId ? memberOptions :
+          [{ value: '', label: projectQuery.isLoading ? 'Đang tải thành viên…' : 'Chưa giao' }, ...memberOptions]}
       />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <DateInput label="Hạn hoàn thành" value={form.dueDate} onChange={set('dueDate')} />

@@ -25,6 +25,7 @@ import { useProjectContract } from '../../contracts/hooks/useContract';
 import ContractPanel from '../../contracts/components/ContractPanel';
 import DesignPanel from '../../designs/components/DesignPanel';
 import MaterialPanel from '../../materials/components/material-panel';
+import WarrantyPanel from '../../warranty/components/warranty-panel';
 import KanbanBoard from '../../tasks/components/KanbanBoard';
 import TaskForm from '../../tasks/components/TaskForm';
 import { useUpdateTaskStatus } from '../../tasks/hooks/useTasks';
@@ -131,7 +132,12 @@ export default function ProjectDetail() {
 
   const projectRole = project.members?.find((member) => member.userId === userId)?.roleInProject;
   const showMaterials = ['ADMIN', 'BOD'].includes(role) || ['LEAD', 'DEPUTY', 'WORKER', 'SUPERVISOR'].includes(projectRole);
-  const tabs = showMaterials ? [...VIEW_TABS, { value: 'materials', label: 'Vật tư' }] : VIEW_TABS;
+  const showWarranty = ['ADMIN', 'BOD'].includes(role) || ['LEAD', 'DEPUTY'].includes(projectRole);
+  const tabs = [
+    ...VIEW_TABS,
+    ...(showMaterials ? [{ value: 'materials', label: 'Vật tư' }] : []),
+    ...(showWarranty ? [{ value: 'warranty', label: 'Bảo hành' }] : []),
+  ];
 
   return (
     <div>
@@ -244,6 +250,8 @@ export default function ProjectDetail() {
         <ProjectAcceptanceAndPayments projectId={projectId} />
       ) : view === 'materials' && showMaterials ? (
         <MaterialPanel key={projectId} projectId={projectId} />
+      ) : view === 'warranty' && showWarranty ? (
+        <WarrantyPanel key={projectId} projectId={projectId} members={project.members} />
       ) : view === 'timeline' ? (
         <div className="flex flex-col gap-6">
           <GanttChart tasks={tasks} projectStart={project.startDate} projectEnd={project.endDate} />

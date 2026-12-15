@@ -20,6 +20,7 @@ import Acceptance from './acceptance.js'
 import PaymentMilestone from './payment-milestone.js'
 import Payment from './payment.js'
 import MaterialRequest from './material-request.js'
+import WarrantyRequest from './warranty-request.js'
 
 // ============================================================================
 // ASSOCIATIONS (Quan hệ giữa các bảng)
@@ -160,7 +161,14 @@ MaterialRequest.belongsTo(Project, { foreignKey: 'project_id', as: 'project' })
 MaterialRequest.belongsTo(BoqItem, { foreignKey: 'boq_item_id', as: 'item' })
 MaterialRequest.belongsTo(User, { foreignKey: 'requested_by', as: 'requester' })
 
+Project.belongsTo(Acceptance, { foreignKey: 'warranty_acceptance_id', as: 'warrantyAcceptance' })
+WarrantyRequest.belongsTo(Project, { foreignKey: 'project_id', as: 'project' })
+WarrantyRequest.belongsTo(User, { foreignKey: 'requested_by', as: 'requester' })
+WarrantyRequest.hasOne(Task, { foreignKey: 'warranty_request_id', as: 'activeTask' })
+Task.belongsTo(WarrantyRequest, { foreignKey: 'warranty_request_id', as: 'warrantyRequest' })
+
 export {
+  WarrantyRequest,
   MaterialRequest,
   Acceptance,
   PaymentMilestone,

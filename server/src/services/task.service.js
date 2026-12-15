@@ -1,10 +1,12 @@
 import { Op } from 'sequelize'
-import { Task, Project, User, TaskEvidence, TaskReview, TaskComment, TaskAttachment } from '../models/index.js'
+import { Task, Project, User, TaskEvidence, TaskReview, TaskComment, TaskAttachment, WarrantyRequest, sequelize } from '../models/index.js'
 import AppError from '../utils/app-error.js'
 import {
   canManageProject,
   getUserManagedProjectIds,
   assertCanViewProject,
+  assertWarrantyWorker,
+  getWarrantyProject,
 } from '../utils/project-auth.js'
 import { logActivity } from './activity.service.js'
 import { withSignedUrls } from './storage.service.js'
@@ -29,14 +31,10 @@ export const getAllTasks = async (user, { page = 1, limit = 50, status, priority
   } else if (user.role === 'MANAGER') {
     // MANAGER: thấy task trong các dự án mà họ quản lý (LEAD hoặc DEPUTY)
     const managedProjectIds = await getUserManagedProjectIds(user.userId)
-    if (where.projectId) {
-      // Intersection of user-selected projects and managed projects
-      where.projectId = {
-        [Op.in]: where.projectId[Op.in].filter(id => managedProjectIds.includes(id))
-      }
-    } else {
-      where.projectId = { [Op.in]: managedProjectIds }
-    }
+    where[Op.or] = [
+      { projectId: { [Op.in]: managedProjectIds } },
+      { warrantyRequestId: { [Op.ne]: null }, assigneeId: user.userId },
+    ]
   }
   // ADMIN: thấy tất cả
 
@@ -89,13 +87,13 @@ export const getProjectTasks = async (projectId, user, { page = 1, limit = 10, s
   }
 }
 
-export const createTask = async (projectId, taskData, user) => {
-  const project = await Project.findByPk(projectId)
+export const createTask = async (projectId, taskData, user, transaction) => {
+  const project = await Project.findByPk(projectId, { transaction })
   if (!project) throw new AppError(404, 'Không tìm thấy dự án', 'PROJECT_NOT_FOUND')
 
   // Kiểm tra quyền: LEAD hoặc DEPUTY mới được tạo task
   if (user.role !== 'ADMIN') {
-    const canManage = await canManageProject(projectId, user.userId)
+    const canManage = await canManageProject(projectId, user.userId, transaction)
     if (!canManage) {
       throw new AppError(403, 'Chỉ Trưởng/Phó dự án mới có quyền tạo công việc', 'FORBIDDEN')
     }
@@ -104,9 +102,9 @@ export const createTask = async (projectId, taskData, user) => {
   const task = await Task.create({
     ...taskData,
     projectId
-  })
+  }, { transaction })
 
-  await logActivity(user.userId, 'CREATE', 'TASK', task.id, { title: task.title })
+  await logActivity(user.userId, 'CREATE', 'TASK', task.id, { title: task.title }, transaction)
 
   return task
 }
@@ -144,35 +142,48 @@ export const getTaskDetails = async (id, user) => {
 
   // Tệp nằm trong bucket riêng tư: ký URL cho minh chứng và đính kèm, mỗi loại một lần gọi Storage.
   const data = task.toJSON()
-  const [evidences, attachments] = await Promise.all([withSignedUrls(data.evidences), withSignedUrls(data.attachments)])
-  return { ...data, evidences, attachments }
+  const [evidences, attachments, warranty] = await Promise.all([
+    withSignedUrls(data.evidences), withSignedUrls(data.attachments), getWarrantyPhoto(task, user),
+  ])
+  return { ...data, evidences, attachments, ...(warranty ? { warranty } : {}) }
 }
 
-export const updateTask = async (id, updateData, user) => {
-  const task = await Task.findByPk(id, {
-    include: [{ model: Project, as: 'project' }]
-  })
-  if (!task) throw new AppError(404, 'Không tìm thấy công việc', 'TASK_NOT_FOUND')
+const getWarrantyPhoto = async (task, user) => {
+  if (!task.warrantyRequestId) return null
+  const canManage = user.role !== 'BOD' && await canManageProject(task.projectId, user.userId)
+  if (!['ADMIN', 'BOD'].includes(user.role) && task.assigneeId !== user.userId && !canManage) {
+    return null
+  }
+  const request = await WarrantyRequest.findByPk(task.warrantyRequestId, { attributes: ['id', 'filePath'] })
+  if (!request) return null
+  const [photo] = await withSignedUrls([request.toJSON()])
+  return { ...photo, canManage }
+}
 
-  // Kiểm tra quyền: LEAD/DEPUTY của dự án mới được sửa task
-  if (user.role !== 'ADMIN') {
-    const canManage = await canManageProject(task.projectId, user.userId)
-    if (!canManage) {
+export const updateTask = async (id, updateData, user) =>
+  sequelize.transaction(async (transaction) => {
+    const task = await Task.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE })
+    if (!task) throw new AppError(404, 'Không tìm thấy công việc', 'TASK_NOT_FOUND')
+    if (user.role !== 'ADMIN' && !(await canManageProject(task.projectId, user.userId, transaction))) {
       throw new AppError(403, 'Chỉ Trưởng/Phó dự án mới có quyền chỉnh sửa công việc', 'FORBIDDEN')
     }
-  }
 
-  // Không cho đổi status/timestamps qua route này
-  delete updateData.status
-  delete updateData.submittedAt
-  delete updateData.completedAt
+    if (task.warrantyRequestId) {
+      await getWarrantyProject(task.projectId, user, { manage: true, transaction })
+      if (['DONE', 'CANCELLED'].includes(task.status)) throw new AppError(409, 'Công việc bảo hành đã kết thúc', 'WARRANTY_TASK_STATE')
+      if ('assigneeId' in updateData) await assertWarrantyWorker(task.projectId, updateData.assigneeId, transaction)
+      if ('dueDate' in updateData && !updateData.dueDate) throw new AppError(422, 'Công việc bảo hành cần hạn xử lý', 'WARRANTY_DUE_DATE')
+    }
 
-  await task.update(updateData)
+    // Trạng thái và thời điểm xử lý chỉ đổi qua luồng chuyển trạng thái.
+    delete updateData.status
+    delete updateData.submittedAt
+    delete updateData.completedAt
 
-  await logActivity(user.userId, 'UPDATE', 'TASK', task.id, { title: task.title })
-
-  return task
-}
+    await task.update(updateData, { transaction })
+    await logActivity(user.userId, 'UPDATE', 'TASK', task.id, { title: task.title }, transaction)
+    return task
+  })
 
 export const deleteTask = async (id, user) => {
   const task = await Task.findByPk(id)
@@ -185,6 +196,9 @@ export const deleteTask = async (id, user) => {
     }
   }
 
+  if (task.warrantyRequestId) {
+    throw new AppError(409, 'Hủy công việc bảo hành để giữ lịch sử yêu cầu', 'WARRANTY_TASK_LINKED')
+  }
   const title = task.title
   await task.destroy()
 
@@ -193,31 +207,44 @@ export const deleteTask = async (id, user) => {
   return { success: true }
 }
 
-export const updateTaskStatus = async (id, newStatus, user) => {
-  const task = await Task.findByPk(id, {
-    include: [{ model: Project, as: 'project' }]
-  })
-  if (!task) throw new AppError(404, 'Không tìm thấy công việc', 'TASK_NOT_FOUND')
-
-  // Xác thực quyền: STAFF chỉ được đổi sang IN_PROGRESS và PENDING_REVIEW 
-  if (user.role === 'STAFF') {
+const assertStatusPermission = async (task, newStatus, user, transaction) => {
+  const workerAction = ['IN_PROGRESS', 'PENDING_REVIEW'].includes(newStatus)
+  if (task.warrantyRequestId && task.assigneeId === user.userId && workerAction) {
+    await assertWarrantyWorker(task.projectId, user.userId, transaction)
+  } else if (task.warrantyRequestId) {
+    await getWarrantyProject(task.projectId, user, { manage: true, transaction })
+  } else if (user.role === 'STAFF') {
     if (task.assigneeId !== user.userId) {
       throw new AppError(403, 'Chỉ người được giao mới có thể tương tác với công việc này', 'FORBIDDEN')
     }
     
-    if (newStatus !== 'IN_PROGRESS' && newStatus !== 'PENDING_REVIEW') {
+    if (!workerAction) {
       throw new AppError(403, 'Bạn không có quyền chuyển trạng thái công việc sang ' + newStatus, 'FORBIDDEN')
     }
   } else if (user.role !== 'ADMIN') {
-    const canManage = await canManageProject(task.projectId, user.userId)
+    const canManage = await canManageProject(task.projectId, user.userId, transaction)
     if (!canManage) {
       throw new AppError(403, 'Chỉ Trưởng/Phó dự án mới có quyền thực hiện thao tác này', 'FORBIDDEN')
     }
   }
+}
 
-  // Ràng buộc nghiệp vụ: Muốn chuyển thành PENDING_REVIEW thì bắt buộc phải có Bằng chứng
-  if (newStatus === 'PENDING_REVIEW') {
-    const evidenceCount = await TaskEvidence.count({ where: { taskId: id } })
+const allowedWarrantyTransition = (from, to, review) => {
+  if (['DONE', 'CANCELLED'].includes(from)) return false
+  if (to === 'CANCELLED') return true
+  if (review) return from === 'PENDING_REVIEW' && ['DONE', 'IN_PROGRESS'].includes(to)
+  return (from === 'TODO' && to === 'IN_PROGRESS') || (from === 'IN_PROGRESS' && to === 'PENDING_REVIEW')
+}
+
+// Dùng chung với luồng duyệt để trạng thái công việc và nhật ký được ghi trong cùng giao dịch.
+export const applyTaskStatus = async (task, newStatus, user, transaction, { review = false } = {}) => {
+  if (task.warrantyRequestId && !allowedWarrantyTransition(task.status, newStatus, review)) {
+    throw new AppError(409, 'Chuyển trạng thái công việc bảo hành qua đúng luồng xử lý và duyệt', 'WARRANTY_TASK_STATE')
+  }
+  if (newStatus === 'PENDING_REVIEW' || (task.warrantyRequestId && newStatus === 'DONE')) {
+    const where = { taskId: task.id }
+    if (task.warrantyRequestId) where.submissionRound = task.rejectionCount + 1
+    const evidenceCount = await TaskEvidence.count({ where, transaction })
     if (evidenceCount === 0) {
       throw new AppError(400, 'Cần có ít nhất một bằng chứng hiện trường trước khi nộp duyệt', 'EVIDENCE_REQUIRED')
     }
@@ -232,13 +259,26 @@ export const updateTaskStatus = async (id, newStatus, user) => {
   }
 
   const oldStatus = task.status
-  await task.update(updatePayload)
+  await task.update(updatePayload, { transaction })
   
   await logActivity(user.userId, 'STATUS_CHANGE', 'TASK', task.id, {
     title: task.title,
     from: oldStatus,
     to: newStatus
-  })
+  }, transaction)
+
+  if (task.warrantyRequestId && ['CANCELLED', 'DONE'].includes(newStatus)) {
+    await logActivity(user.userId, newStatus === 'DONE' ? 'RESOLVE' : 'RETURN_TO_QUEUE', 'WARRANTY_REQUEST',
+      task.warrantyRequestId, { projectId: task.projectId, taskId: task.id }, transaction)
+  }
 
   return task
 }
+
+export const updateTaskStatus = async (id, newStatus, user) =>
+  sequelize.transaction(async (transaction) => {
+    const task = await Task.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE })
+    if (!task) throw new AppError(404, 'Không tìm thấy công việc', 'TASK_NOT_FOUND')
+    await assertStatusPermission(task, newStatus, user, transaction)
+    return applyTaskStatus(task, newStatus, user, transaction)
+  })

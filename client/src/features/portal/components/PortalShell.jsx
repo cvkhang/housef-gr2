@@ -1,10 +1,8 @@
 import { Suspense } from 'react';
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router-dom';
-import { Camera, ClipboardList, FileCheck, UserRound, Wallet } from 'lucide-react';
+import { Camera, ClipboardList, FileCheck, ShieldCheck, UserRound, Wallet } from 'lucide-react';
 import Select from '../../../components/ui/Select';
 import { usePortalProject, usePortalProjects } from '../hooks/usePortal';
-
-const NAV_COLUMNS = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4', 5: 'grid-cols-5' };
 
 // DESIGN.md mục 5.4: không có sidebar. Thanh trên: tên công ty, dự án (đổi được nếu khách
 // có nhiều dự án), tài khoản. Điện thoại: thanh điều hướng dưới đáy.
@@ -20,9 +18,8 @@ export default function PortalShell() {
   const nav = [
     currentId && { to: `/portal/p/${currentId}`, label: 'Tiến độ', icon: ClipboardList, end: true },
     currentId && { to: `/portal/p/${currentId}/approvals`, label: 'Cần duyệt', icon: FileCheck, badge: pending },
-    currentId && { to: `/portal/p/${currentId}/photos`, label: 'Ảnh công trình', icon: Camera },
     currentId && { to: '/portal/p/' + currentId + '/payments', label: 'Thanh toán', icon: Wallet },
-    { to: '/portal/account', label: 'Tài khoản', icon: UserRound },
+    currentId && { to: '/portal/p/' + currentId + '/warranty', label: 'Bảo hành', icon: ShieldCheck },
   ].filter(Boolean);
 
   return (
@@ -59,6 +56,16 @@ export default function PortalShell() {
               </NavLink>
             ))}
           </nav>
+          <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-0">
+            {currentId && <NavLink aria-label="Ảnh công trình" title="Ảnh công trình" to={'/portal/p/' + currentId + '/photos'}
+              className="flex size-11 items-center justify-center rounded-md text-text-secondary hover:bg-subtle md:size-9">
+              <Camera size={20} aria-hidden="true" />
+            </NavLink>}
+            <NavLink aria-label="Tài khoản" title="Tài khoản" to="/portal/account"
+              className="flex size-11 items-center justify-center rounded-md text-text-secondary hover:bg-subtle md:size-9">
+              <UserRound size={20} aria-hidden="true" />
+            </NavLink>
+          </div>
         </div>
       </header>
 
@@ -68,11 +75,11 @@ export default function PortalShell() {
         </Suspense>
       </main>
 
-      <nav
+      {nav.length > 0 && <nav
         aria-label="Điều hướng chính"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <ul className={`grid h-14 ${NAV_COLUMNS[nav.length]}`}>
+        <ul className="grid h-14 grid-cols-4">
           {nav.map((item) => (
             <li key={item.to}>
               <NavLink
@@ -91,7 +98,7 @@ export default function PortalShell() {
             </li>
           ))}
         </ul>
-      </nav>
+      </nav>}
     </div>
   );
 }

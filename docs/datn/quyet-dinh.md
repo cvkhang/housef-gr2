@@ -93,3 +93,8 @@ Tất cả là **quyết định của sinh viên**, chi tiết kỹ thuật ở
 
 - **Phạm vi đề xuất:** dùng hạng mục thi công có khối lượng dương của hợp đồng đã ký, gồm dòng phát sinh tăng đã duyệt. Thợ và giám sát theo dõi phiếu mình gửi. Trưởng hoặc Phó dự án xử lý phiếu của dự án.
 - **Nguồn chi phí:** chi phí vật tư thực tế lấy từ tổng các phiếu đã duyệt. Số đã nhập tay từ GR2 không đưa vào tổng mới. Báo cáo dự án đối chiếu phần chi phí này với ngân sách nội bộ.
+
+## Quyết định ngày 15/12/2026 (bảo hành, phân hệ 5)
+
+- **Mốc bàn giao:** Trưởng hoặc Phó chọn phiếu nghiệm thu của dự án đã được khách xác nhận để mở bảo hành. Khi tiếp nhận, quản lý kiểm tra thời hạn theo hợp đồng và ghi lý do nếu từ chối. Ngày đến hạn giữ lại nằm trong lịch thanh toán.
+- **Đóng yêu cầu:** khi quản lý duyệt công việc sửa chữa, khách thấy yêu cầu đã xử lý. Nếu công việc bị hủy, phiếu quay về chờ tiếp nhận để giao lại. Nếu lỗi tái diễn sau khi xử lý xong, khách gửi phiếu mới để giữ lịch sử từng lần.

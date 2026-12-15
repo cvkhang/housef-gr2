@@ -6,6 +6,16 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Bảo hành sau bàn giao
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** thêm tab Bảo hành trong dự án và cổng khách. Trưởng hoặc Phó dự án mở bảo hành từ phiếu nghiệm thu đã xác nhận. Khách gửi yêu cầu kèm ảnh. Quản lý giao việc sửa chữa cho thợ hoặc từ chối có lý do. Hủy việc đưa yêu cầu về chờ tiếp nhận, duyệt việc đưa yêu cầu sang đã xử lý.
+- **Vì sao:** theo dõi sự cố sau bàn giao qua một hồ sơ có ảnh, người xử lý và lịch sử. Thợ dùng lại chức năng nhận việc, nộp minh chứng và duyệt.
+- **File chính:** `database/migrations/015_warranty.sql`, `server/src/services/warranty.service.js`, `server/src/services/task.service.js`, `client/src/features/warranty/`, `client/src/features/portal/pages/portal-warranty.jsx`.
+- **Nên hiểu:** chỉ mục duy nhất và khóa dòng giới hạn mỗi yêu cầu có một công việc chưa hủy. Trạng thái phiếu phản ánh công việc đang liên kết. API kiểm tra quyền sở hữu dự án trước khi ký URL ảnh khách gửi.
+- **Kiểm tra cục bộ:** client lint và build đạt, server lint đạt và 86/86 bài kiểm thử đạt. Chạy 15 migration và 10 seed trên PostgreSQL cục bộ. Playwright kiểm tra khách gửi ảnh, thợ nộp minh chứng và quản lý duyệt trên bộ dữ liệu cục bộ với Storage mô phỏng.
+- **Supabase dev/demo:** đã sao lưu 22 bảng trước khi chạy migration 015. Đã xác minh RLS và chỉ mục giới hạn một công việc bảo hành chưa hủy.
+
 ## 15/12/2026 · Đề xuất vật tư và chi phí theo hạng mục
 
 - **Agent thực hiện:** Codex.

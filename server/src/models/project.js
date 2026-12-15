@@ -27,6 +27,8 @@ Project.init(
       field: 'customer_id',
     },
 
+    warrantyAcceptanceId: { type: DataTypes.INTEGER },
+
     // Thông tin Thi công
     address: {
       type: DataTypes.TEXT,

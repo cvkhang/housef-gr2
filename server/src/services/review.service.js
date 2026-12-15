@@ -1,16 +1,18 @@
-import { TaskReview, Task, Project } from '../models/index.js'
+import { TaskReview, Task, sequelize } from '../models/index.js'
 import AppError from '../utils/app-error.js'
-import { updateTaskStatus } from './task.service.js'
-import { canManageProject } from '../utils/project-auth.js'
+import { applyTaskStatus } from './task.service.js'
+import { canManageProject, getWarrantyProject } from '../utils/project-auth.js'
 import { logActivity } from './activity.service.js'
 
-export const createReview = async (taskId, reviewData, user) => {
-  const task = await Task.findByPk(taskId, { include: [{ model: Project, as: 'project' }] })
+export const createReview = async (taskId, reviewData, user) => sequelize.transaction(async (transaction) => {
+  const task = await Task.findByPk(taskId, { transaction, lock: transaction.LOCK.UPDATE })
   if (!task) throw new AppError(404, 'Không tìm thấy công việc', 'TASK_NOT_FOUND')
 
   // Kiểm tra quyền: LEAD hoặc DEPUTY mới được review
-  if (user.role !== 'ADMIN') {
-    const canManage = await canManageProject(task.projectId, user.userId)
+  if (task.warrantyRequestId) {
+    await getWarrantyProject(task.projectId, user, { manage: true, transaction })
+  } else if (user.role !== 'ADMIN') {
+    const canManage = await canManageProject(task.projectId, user.userId, transaction)
     if (!canManage) {
       throw new AppError(403, 'Chỉ Trưởng/Phó dự án mới có quyền đánh giá công việc', 'FORBIDDEN')
     }
@@ -32,17 +34,17 @@ export const createReview = async (taskId, reviewData, user) => {
     ...reviewData,
     taskId,
     reviewerId: user.userId
-  })
+  }, { transaction })
 
   // Tự động cập nhật trạng thái task dựa trên kết quả đánh giá
   if (reviewData.verdict === 'APPROVED') {
-    await updateTaskStatus(taskId, 'DONE', user)
+    await applyTaskStatus(task, 'DONE', user, transaction, { review: true })
   } else if (reviewData.verdict === 'REJECTED') {
-    await task.increment('rejectionCount')
-    await updateTaskStatus(taskId, 'IN_PROGRESS', user)
+    await task.increment('rejectionCount', { transaction })
+    await applyTaskStatus(task, 'IN_PROGRESS', user, transaction, { review: true })
   }
 
-  await logActivity(user.userId, 'REVIEW', 'TASK', taskId, { title: task.title, verdict: reviewData.verdict })
+  await logActivity(user.userId, 'REVIEW', 'TASK', taskId, { title: task.title, verdict: reviewData.verdict }, transaction)
 
   return review
-}
+})

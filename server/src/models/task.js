@@ -11,6 +11,7 @@ Task.init(
       allowNull: false,
       field: 'project_id',
     },
+    warrantyRequestId: { type: DataTypes.INTEGER },
     title: {
       type: DataTypes.STRING(300),
       allowNull: false,

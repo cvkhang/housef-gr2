@@ -2,7 +2,7 @@
 import { Router } from 'express'
 import { body, param, query } from 'express-validator'
 import { validate } from '../middleware/validate.js'
-import { uploadMaterialPhoto } from '../middleware/upload.js'
+import { uploadProjectPhoto } from '../middleware/upload.js'
 import asyncHandler from '../middleware/async-handler.js'
 import { MATERIAL_REQUEST_STATUS } from '../utils/constants.js'
 import * as controller from '../controllers/material-request.controller.js'
@@ -24,7 +24,7 @@ const note = body('note').isString().bail().trim().isLength({ min: 1, max: 2000 
 router.get('/', [projectId, ...paging, query('status').optional().isIn(Object.values(MATERIAL_REQUEST_STATUS)), validate], asyncHandler(controller.list))
 router.get('/items', [projectId, ...paging, validate], asyncHandler(controller.items))
 router.get('/:id', [projectId, id, ...paging, validate], asyncHandler(controller.get))
-router.post('/', uploadMaterialPhoto.single('photo'), [
+router.post('/', uploadProjectPhoto.single('photo'), [
   projectId,
   scalarInteger('boqItemId', 1, 2147483647),
   body('name').isString().bail().trim().isLength({ min: 1, max: 200 }),

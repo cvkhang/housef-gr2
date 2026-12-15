@@ -81,7 +81,10 @@ function ReviewBody({ task, approving, onDone }) {
     );
   };
 
-  const evidences = fullTask?.evidences ?? [];
+  const allEvidence = fullTask?.evidences ?? [];
+  const evidences = task.warrantyRequestId
+    ? allEvidence.filter(({ submissionRound }) => submissionRound === task.rejectionCount + 1)
+    : allEvidence;
 
   return (
     <div className="flex flex-col gap-6">

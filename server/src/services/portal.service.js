@@ -18,7 +18,7 @@ const countTasks = async (projectIds) => {
   const rows = await sequelize.query(
     `SELECT project_id AS "projectId", status, COUNT(*)::int AS count
      FROM tasks
-     WHERE project_id IN (:projectIds) AND deleted_at IS NULL AND status <> 'CANCELLED'
+     WHERE project_id IN (:projectIds) AND deleted_at IS NULL AND status <> 'CANCELLED' AND warranty_request_id IS NULL
      GROUP BY project_id, status`,
     { replacements: { projectIds }, type: sequelize.QueryTypes.SELECT },
   )
@@ -76,7 +76,7 @@ export const getProject = async (projectId, user) => {
 export const listTasks = async (projectId, user, { page = 1, limit = 50 }) => {
   await assertCustomerOwnsProject(projectId, user)
   const { count, rows } = await Task.findAndCountAll({
-    where: { projectId, status: { [Op.ne]: 'CANCELLED' } },
+    where: { projectId, status: { [Op.ne]: 'CANCELLED' }, warrantyRequestId: null },
     attributes: ['id', 'title', 'status', 'dueDate', 'completedAt'],
     order: [[sequelize.literal('due_date IS NULL'), 'ASC'], ['dueDate', 'ASC'], ['id', 'ASC']],
     limit,
@@ -104,7 +104,7 @@ export const listPhotos = async (projectId, user, { page = 1, limit = 24 }) => {
       model: Task,
       as: 'task',
       attributes: ['id', 'title', 'completedAt'],
-      where: { projectId, status: 'DONE' },
+      where: { projectId, status: 'DONE', warrantyRequestId: null },
     }],
     order: [[{ model: Task, as: 'task' }, 'completedAt', 'DESC'], ['id', 'ASC']],
     limit,

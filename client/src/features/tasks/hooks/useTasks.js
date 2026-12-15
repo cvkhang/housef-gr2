@@ -32,9 +32,10 @@ export function useUpdateTaskStatus() {
   
   return useMutation({
     mutationFn: ({ taskId, status }) => taskApi.updateTaskStatus(taskId, status),
-    onSuccess: () => {
+    onSuccess: (task) => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       queryClient.invalidateQueries({ queryKey: ['projects'] });
+      if (task.warrantyRequestId) queryClient.invalidateQueries({ queryKey: ['warranty', String(task.projectId)] });
     },
   });
 }
@@ -91,6 +92,7 @@ export function useCreateReview() {
     onSuccess: (_, { taskId }) => {
       queryClient.invalidateQueries({ queryKey: ['tasks', taskId] });
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['warranty'] });
     },
   });
 }

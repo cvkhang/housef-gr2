@@ -40,11 +40,11 @@ export const uploadDrawing = multer({
   },
 })
 
-export const uploadMaterialPhoto = multer({
+export const uploadProjectPhoto = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) cb(null, true)
-    else cb(new AppError(400, 'Ảnh vật tư chỉ nhận JPG, PNG hoặc WEBP.', 'INVALID_FILE_TYPE'), false)
+    else cb(new AppError(400, 'Chỉ nhận ảnh JPG, PNG hoặc WEBP.', 'INVALID_FILE_TYPE'), false)
   },
 })

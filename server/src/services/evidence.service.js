@@ -1,13 +1,39 @@
-import { Task, TaskEvidence } from '../models/index.js'
+import { Task, TaskEvidence, sequelize } from '../models/index.js'
 import { uploadFile, removeFile, withSignedUrls } from './storage.service.js'
 import AppError from '../utils/app-error.js'
 import { logActivity } from './activity.service.js'
 import { assertCanViewProject, canManageProject } from '../utils/project-auth.js'
 
+const assertWarrantyEvidenceEditable = (task, user) => {
+  if (task.assigneeId !== user.userId) {
+    throw new AppError(403, 'Chỉ thợ được giao mới cập nhật minh chứng bảo hành', 'FORBIDDEN')
+  }
+  if (task.status !== 'IN_PROGRESS') {
+    throw new AppError(409, 'Minh chứng bảo hành chỉ sửa trong lúc đang thực hiện', 'WARRANTY_TASK_STATE')
+  }
+}
+
+const createWarrantyEvidence = async (task, payload, user) => {
+  try {
+    return await sequelize.transaction(async (transaction) => {
+      const current = await Task.findByPk(task.id, { transaction, lock: transaction.LOCK.UPDATE })
+      assertWarrantyEvidenceEditable(current, user)
+      if (payload.submissionRound !== current.rejectionCount + 1) {
+        throw new AppError(409, 'Vòng nộp đã thay đổi. Tải lại công việc', 'WARRANTY_TASK_STATE')
+      }
+      return TaskEvidence.create(payload, { transaction })
+    })
+  } catch (error) {
+    await removeFile(payload.filePath).catch(() => {})
+    throw error
+  }
+}
+
 export const uploadMultipleEvidences = async (taskId, files, user) => {
   const task = await Task.findByPk(taskId)
   if (!task) throw new AppError(404, 'Task not found', 'TASK_NOT_FOUND')
   await assertCanViewProject(task.projectId, user)
+  if (task.warrantyRequestId) assertWarrantyEvidenceEditable(task, user)
 
   if (user.role === 'STAFF' && task.assigneeId !== user.userId) {
     throw new AppError(403, 'Only assigned staff can upload evidence', 'FORBIDDEN')
@@ -20,7 +46,7 @@ export const uploadMultipleEvidences = async (taskId, files, user) => {
   for (const file of files) {
     const filePath = await uploadFile(`tasks/${taskId}`, file)
 
-    const evidence = await TaskEvidence.create({
+    const payload = {
       taskId,
       filePath,
       fileType: file.mimetype,
@@ -28,7 +54,8 @@ export const uploadMultipleEvidences = async (taskId, files, user) => {
       fileSize: file.size,
       uploadedBy: user.userId,
       submissionRound: currentRound,
-    })
+    }
+    const evidence = task.warrantyRequestId ? await createWarrantyEvidence(task, payload, user) : await TaskEvidence.create(payload)
     
     uploadedEvidences.push(evidence)
   }
@@ -53,6 +80,19 @@ export const deleteEvidence = async (id, user) => {
     throw new AppError(400, 'Cannot delete evidence from a completed task', 'TASK_ALREADY_DONE')
   }
 
+  if (evidence.task.warrantyRequestId) {
+    await sequelize.transaction(async (transaction) => {
+      const task = await Task.findByPk(evidence.taskId, { transaction, lock: transaction.LOCK.UPDATE })
+      assertWarrantyEvidenceEditable(task, user)
+      if (evidence.submissionRound !== task.rejectionCount + 1) {
+        throw new AppError(409, 'Chỉ xóa được minh chứng của vòng hiện tại', 'WARRANTY_TASK_STATE')
+      }
+      await evidence.destroy({ transaction })
+    })
+    await removeFile(evidence.filePath)
+    return { message: 'Evidence deleted successfully' }
+  }
+
   await removeFile(evidence.filePath)
 
   await evidence.destroy()
@@ -61,11 +101,14 @@ export const deleteEvidence = async (id, user) => {
 
 // QĐ-18: ảnh minh chứng đã duyệt tự hiện trên cổng khách; Trưởng/Phó ẩn từng ảnh nếu cần.
 export const setCustomerVisibility = async (id, { hiddenFromCustomer }, user) => {
-  const evidence = await TaskEvidence.findByPk(id, { include: [{ model: Task, as: 'task', attributes: ['id', 'projectId'] }] })
+  const evidence = await TaskEvidence.findByPk(id, { include: [{ model: Task, as: 'task', attributes: ['id', 'projectId', 'warrantyRequestId'] }] })
   if (!evidence) throw new AppError(404, 'Evidence not found', 'EVIDENCE_NOT_FOUND')
   await assertCanViewProject(evidence.task.projectId, user)
   if (user.role !== 'ADMIN' && !(await canManageProject(evidence.task.projectId, user.userId))) {
     throw new AppError(403, 'Chỉ Trưởng/Phó dự án được ẩn hoặc hiện ảnh với khách', 'FORBIDDEN')
+  }
+  if (evidence.task.warrantyRequestId) {
+    throw new AppError(409, 'Minh chứng sửa chữa thuộc hồ sơ bảo hành nội bộ', 'WARRANTY_EVIDENCE_PRIVATE')
   }
 
   await evidence.update({ hiddenFromCustomer })

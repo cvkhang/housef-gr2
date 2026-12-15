@@ -11,6 +11,7 @@ import { projectDesignRouter } from './design.routes.js'
 import { projectAcceptanceRouter } from './acceptance.routes.js'
 import { projectPaymentRouter } from './payment.routes.js'
 import projectMaterialRouter from './material-request.routes.js'
+import { projectWarrantyRouter } from './warranty.routes.js'
 
 const router = Router()
 
@@ -21,6 +22,7 @@ router.use('/:projectId/designs', projectDesignRouter)
 router.use('/:projectId/acceptances', projectAcceptanceRouter)
 router.use('/:projectId/payments', projectPaymentRouter)
 router.use('/:projectId/materials', projectMaterialRouter)
+router.use('/:projectId/warranty', projectWarrantyRouter)
 
 router.get(
   '/',

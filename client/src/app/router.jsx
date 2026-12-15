@@ -24,6 +24,7 @@ const PortalChangeOrder = lazy(() => import('../features/portal/pages/PortalChan
 const PortalDesign = lazy(() => import('../features/portal/pages/PortalDesign'))
 const PortalAcceptance = lazy(() => import('../features/portal/pages/portal-acceptance'))
 const PortalPayments = lazy(() => import('../features/portal/pages/portal-payments'))
+const PortalWarranty = lazy(() => import('../features/portal/pages/portal-warranty'))
 const PortalAccount = lazy(() => import('../features/portal/pages/PortalAccount'))
 const PortalChangePassword = lazy(() => import('../features/portal/pages/PortalChangePassword'))
 import Login from '../features/auth/pages/Login'
@@ -69,6 +70,7 @@ function AppRouter() {
           <Route path="p/:projectId/designs/:designId" element={<PortalDesign />} />
           <Route path="p/:projectId/acceptances/:acceptanceId" element={<PortalAcceptance />} />
           <Route path="p/:projectId/payments" element={<PortalPayments />} />
+          <Route path="p/:projectId/warranty" element={<PortalWarranty />} />
           <Route path="account" element={<PortalAccount />} />
         </Route>
 

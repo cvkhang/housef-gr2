@@ -20,9 +20,10 @@ const ALL_PROJECT_ROLES = [...MANAGEMENT_ROLES, ...EXECUTION_ROLES]
  * Lấy vai trò của user trong 1 dự án cụ thể.
  * @returns {string|null} role_in_project hoặc null nếu không phải thành viên
  */
-export const getProjectRole = async (projectId, userId) => {
+export const getProjectRole = async (projectId, userId, transaction) => {
   const membership = await ProjectMember.findOne({
     where: { projectId, userId },
+    transaction,
   })
   return membership ? membership.roleInProject : null
 }
@@ -39,8 +40,8 @@ export const isProjectMember = async (projectId, userId) => {
  * Kiểm tra user có quyền quản lý dự án không (LEAD hoặc DEPUTY).
  * Dùng để kiểm tra quyền: tạo task, review task, approve/reject, thêm/xóa member.
  */
-export const canManageProject = async (projectId, userId) => {
-  const role = await getProjectRole(projectId, userId)
+export const canManageProject = async (projectId, userId, transaction) => {
+  const role = await getProjectRole(projectId, userId, transaction)
   return MANAGEMENT_ROLES.includes(role)
 }
 
@@ -179,4 +180,30 @@ export const getMaterialPermissions = async (projectId, user) => {
     throw new AppError(403, 'Bạn không có quyền truy cập vật tư dự án này', 'FORBIDDEN')
   }
   return { canRequest, canReview, canViewFinance: showFinance }
+}
+
+export const getWarrantyProject = async (projectId, user, { manage = false, transaction } = {}) => {
+  const attributes = ['id', 'warrantyAcceptanceId']
+  if (user.role === 'CUSTOMER' && !manage) {
+    return { project: await assertCustomerOwnsProject(projectId, user, attributes), canManage: false }
+  }
+
+  const role = await getProjectRole(projectId, user.userId, transaction)
+  const canManage = MANAGEMENT_ROLES.includes(role) && !['BOD', 'CUSTOMER'].includes(user.role)
+  if (!canManage && (manage || !VIEW_ALL_SYSTEM_ROLES.includes(user.role))) {
+    throw new AppError(403, 'Chỉ Trưởng/Phó dự án được xử lý bảo hành', 'FORBIDDEN')
+  }
+  const project = await Project.findByPk(projectId, { attributes, transaction })
+  if (!project) throw new AppError(404, 'Không tìm thấy dự án', 'PROJECT_NOT_FOUND')
+  return { project, canManage }
+}
+
+export const assertWarrantyWorker = async (projectId, userId, transaction) => {
+  const worker = await ProjectMember.findOne({
+    where: { projectId, userId, roleInProject: 'WORKER' },
+    attributes: ['id'],
+    include: [{ association: 'user', attributes: [], where: { status: 'ACTIVE', role: ['STAFF', 'MANAGER'] } }],
+    transaction,
+  })
+  if (!worker) throw new AppError(422, 'Chọn thợ đang hoạt động trong dự án', 'INVALID_WARRANTY_ASSIGNEE')
 }
