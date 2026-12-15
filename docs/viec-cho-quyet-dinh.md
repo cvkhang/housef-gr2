@@ -17,7 +17,7 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 
 | Mã | Việc cần quyết | Nhóm | Ngày phát sinh | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
 | QĐ-01 | Thêm tên công ty, địa chỉ, mã số thuế vào đầu phiếu PDF phát sinh | Phân hệ 1 | 14/12/2026 | Trước demo | Chờ quyết |
-| QĐ-02 | Có đưa hợp đồng mẫu (file 080) lên Supabase cho bản demo không | Phân hệ 1 | 14/12/2026 | Trước demo | Chờ quyết |
+| QĐ-02 | Có đưa hợp đồng mẫu (file 080) lên Supabase cho bản demo không | Phân hệ 1 | 14/12/2026 | Trước demo | Đã quyết |
 | QĐ-03 | Chạy `db:migrate` trên Supabase cho các bảng của phân hệ 1 | Phân hệ 1 | 14/12/2026 | Trước demo | Chờ quyết |
 | QĐ-04 | Nâng Node 22 lên 24 cho CI và Render | Triển khai | 13/12/2026 | Trước demo | Chờ quyết |
 | QĐ-05 | Viết `render.yaml`, thêm `engines.node`, mục "Triển khai" trong README | Triển khai | 13/12/2026 | Trước demo | Chờ quyết |
@@ -48,7 +48,7 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 
 - **Lựa chọn:** (a) chạy riêng file 080 bằng SQL editor của Supabase; (b) nhập tay 1–2 hợp đồng qua giao diện; (c) không cần hợp đồng mẫu trên demo.
 - **Đề xuất:** (a) nếu Supabase có đủ 4 dự án mẫu (tìm theo tên, như "Biệt thự Thảo Điền") và tài khoản `manager1@housef.vn`, `manager2@housef.vn`, vì file 080 tìm theo tên và email, không theo id; nếu thiếu thì (b). Chạy trên Supabase là việc không hoàn tác dễ, sinh viên tự chạy.
 - **Nguồn:** thread "Xây phân hệ hợp đồng, dự toán, phát sinh"; nhật ký mục 14/12/2026 "Trang Hợp đồng và dữ liệu mẫu".
-- **Đã chốt:**
+- **Đã chốt:** 15/12/2026, sinh viên đồng ý nạp dữ liệu mẫu lên Supabase. Supabase thiếu `designer1@housef.vn`, `manager2@housef.vn` nên không chạy nguyên file 080/090: nạp cho dự án "Biệt thự Thảo Điền" (hợp đồng đã ký, phiếu phát sinh, hai bản thiết kế, tài khoản khách) bằng nhân viên đang có. Mật khẩu khách sinh ngẫu nhiên, không dùng mật khẩu mẫu trên GitHub.
 
 ### QĐ-03 · Chạy migration phân hệ 1 trên Supabase
 
@@ -160,6 +160,7 @@ Mới nhất ở trên.
 
 | Ngày chốt | Việc | Quyết định | Nguồn |
 |---|---|---|---|
+| 15/12/2026 | QĐ-02 · Dữ liệu mẫu trên Supabase cho bản demo | Nạp hợp đồng, phiếu phát sinh, bản thiết kế và tài khoản khách mẫu cho dự án "Biệt thự Thảo Điền" bằng nhân viên đang có trên Supabase; mật khẩu khách ngẫu nhiên. Sinh viên chốt | Thread phân hệ 2, 15/12/2026 |
 | 15/12/2026 | QĐ-06 · Ảnh bằng chứng và mọi tệp tải lên: URL công khai hay bucket riêng | Bucket riêng, trả URL ký có hạn (khoảng 1 giờ) thay cho URL công khai, áp dụng cho mọi tệp (minh chứng, đính kèm, bằng chứng phát sinh, bản thiết kế). CSDL lưu đường dẫn tệp thay cho URL; `storage.service.js` tạo URL ký bằng `createSignedUrls` (ký nhiều tệp một lần); migration đổi URL cũ thành đường dẫn. Làm trước khi dựng cổng khách hàng; nếu quá căng thì sau demo 24/12 nhưng phải xong trước khi nộp quyển. Sinh viên chốt (khác đề xuất ban đầu) | Chat với Claude trên claude.ai, 15/12/2026; `docs/datn/quyet-dinh.md` mục 15/12 |
 | 15/12/2026 | QĐ-07, QĐ-23 · Realtime Socket.IO và cách báo cho khách | Bỏ Socket.IO khỏi server. Thông báo dùng bảng hiện có, không realtime; số thông báo chưa đọc tự cập nhật mỗi 60 giây bằng `refetchInterval` của React Query (cả nội bộ và cổng). Thêm nút "Sao chép link" trên phiếu phát sinh và bản thiết kế để quản lý gửi khách qua Zalo (không có dịch vụ email). Sinh viên chốt | Chat với Claude trên claude.ai, 15/12/2026; `docs/datn/quyet-dinh.md` mục 15/12 |
 | 15/12/2026 | QĐ-18 · Ảnh nào khách được xem trên cổng | Tự động: chỉ ảnh (jpg, png), không PDF, của minh chứng thuộc công việc đã duyệt, chỉ vòng nộp được duyệt. Mỗi ảnh có nút "Ẩn khỏi khách", mặc định hiện. Sinh viên chốt | Chat với Claude trên claude.ai, 15/12/2026; `docs/datn/quyet-dinh.md` mục 15/12 |
