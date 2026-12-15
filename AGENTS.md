@@ -10,6 +10,7 @@ Luôn trả lời và viết tài liệu bằng tiếng Việt. Code, tên biế
 2. `DESIGN.md` (nếu có ở gốc repo): mọi thay đổi giao diện phải theo file này.
 3. Nếu có thư mục `docs/datn/` (chỉ có trên máy sinh viên, không có trên GitHub), đọc theo thứ tự: `phieu-giao-nhiem-vu.md` (phạm vi chính thức, chấm điểm theo phiếu này), `ke-hoach.md`, `quyet-dinh.md` (các quyết định đã chốt và lý do), `ui-guidelines.md` (nguyên tắc UI và các mẫu "AI slop" cần tránh).
 4. 3 mục mới nhất của `docs/nhat-ky-ai.md`: việc agent trước vừa làm, việc còn dở.
+5. `docs/viec-cho-quyet-dinh.md`: các việc đang chờ sinh viên quyết. Không tự làm việc nào còn `Chờ quyết`; việc liên quan tới phần mình làm thì nhắc sinh viên.
 
 Các file khác trong `docs/` là đặc tả của học phần GR2, một phần đã cũ.
 
@@ -143,7 +144,7 @@ Sau mỗi thay đổi code, thêm một mục **ở đầu** `docs/nhat-ky-ai.md
 - **Vì sao:** vấn đề trước đó, hoặc yêu cầu của sinh viên.
 - **File chính:** đường dẫn.
 - **Nên hiểu:** 1–3 khái niệm sinh viên cần nắm để trả lời hội đồng.
-- **Chưa làm, cần sinh viên quyết:** (nếu có)
+- **Chưa làm, cần sinh viên quyết:** (nếu có; mỗi việc cũng thêm vào `docs/viec-cho-quyet-dinh.md` với mã QĐ-xx)
 - **Kiểm tra:** lệnh đã chạy và kết quả.
 ```
 

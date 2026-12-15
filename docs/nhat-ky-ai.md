@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Sổ việc chờ sinh viên quyết định
+
+- **Làm gì:** thêm `docs/viec-cho-quyet-dinh.md`, gom 17 việc đang chờ sinh viên quyết (từ các mục "Chưa làm, cần sinh viên quyết" trong nhật ký này và các trao đổi khi làm GR2, phân hệ 1, triển khai), mỗi việc có bối cảnh, lựa chọn, đề xuất, nguồn, ngày, ưu tiên, trạng thái; kèm bảng các việc đã quyết. `AGENTS.md` mục 1 thêm file này vào danh sách phải đọc, mẫu nhật ký nhắc ghi việc chờ quyết vào đó.
+- **Vì sao:** sinh viên muốn có một chỗ chung để xem lại việc chưa quyết; trước đây các việc này rải rác trong nhật ký và các phiên trò chuyện, người hay agent khác không thấy.
+- **File chính:** `docs/viec-cho-quyet-dinh.md`, `AGENTS.md`.
+- **Nên hiểu:** tách "việc agent được tự làm" với "việc chỉ chủ dự án được quyết" (đổi hành vi, dữ liệu thật, hạ tầng) và ghi lại lý do quyết định là một phần của quản lý dự án.
+- **Chưa làm, cần sinh viên quyết:** xem 5 việc "Trước demo" trong file mới (QĐ-01 đến QĐ-05).
+- **Kiểm tra:** chỉ sửa tài liệu, không đổi code nên không chạy lint/test.
+
 ## 14/12/2026 · Trang Hợp đồng và dữ liệu mẫu hợp đồng, phát sinh
 
 - **Làm gì:**
