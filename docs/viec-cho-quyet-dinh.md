@@ -2,7 +2,7 @@
 
 Sổ chung cho mọi người và mọi agent làm trong repo: những việc chỉ sinh viên được quyết (đổi hành vi, đổi phạm vi, đụng tới dữ liệu thật hay hạ tầng) nhưng chưa quyết. Agent **không tự làm** các việc ở đây; chỉ làm khi sinh viên đã chốt và mục đã chuyển sang "Đã quyết".
 
-Cập nhật lần cuối: 15/12/2026. Hiện có 17 việc chờ, trong đó 5 việc nên chốt trước buổi demo 24/12/2026.
+Cập nhật lần cuối: 15/12/2026. Hiện có 23 việc chờ, trong đó 11 việc nên chốt trước buổi demo 24/12/2026.
 
 ## Cách dùng
 
@@ -33,6 +33,12 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 17 việc chờ, trong đó 5 
 | QĐ-15 | Tách tệp đính kèm công việc khỏi mục minh chứng | Giao diện | 13/12/2026 | Thấp | Chờ quyết |
 | QĐ-16 | Sắp xếp danh sách dự án, người dùng phía server | Giao diện | 13/12/2026 | Thấp | Chờ quyết |
 | QĐ-17 | Biểu đồ Gantt tự cuộn tới hôm nay | Giao diện | 13/12/2026 | Thấp | Chờ quyết |
+| QĐ-18 | Ảnh nào khách được xem trên cổng | Phân hệ 2 | 15/12/2026 | Trước demo | Chờ quyết |
+| QĐ-19 | Sửa nơi lưu tệp đính kèm khi tạo công việc (gắn với QĐ-15) | Phân hệ 2 | 15/12/2026 | Trước demo | Chờ quyết |
+| QĐ-20 | Tổ chức bản thiết kế: bản vẽ và phiên bản | Phân hệ 2 | 15/12/2026 | Trước demo | Chờ quyết |
+| QĐ-21 | Quản lý ghi nhận thay khách khi duyệt thiết kế | Phân hệ 2 | 15/12/2026 | Trước demo | Chờ quyết |
+| QĐ-22 | Mỗi khách hàng có mấy tài khoản cổng | Phân hệ 2 | 15/12/2026 | Trước demo | Chờ quyết |
+| QĐ-23 | Báo cho khách khi có phiếu, bản vẽ mới | Phân hệ 2 | 15/12/2026 | Trước demo | Chờ quyết |
 
 ## Chi tiết các việc đang chờ
 
@@ -170,6 +176,53 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 17 việc chờ, trong đó 5 
 - **Lựa chọn:** (a) sửa; (b) giữ.
 - **Đề xuất:** (b), chỉ thấy rõ với dữ liệu mẫu cũ.
 - **Nguồn:** nhật ký mục 13/12/2026 "Chuyển toàn bộ màn hình sang nền giao diện mới".
+- **Đã chốt:**
+
+### QĐ-18 · Ảnh nào khách được xem trên cổng
+
+- **Bối cảnh:** cổng khách hàng hiện "ảnh minh chứng đã duyệt". Minh chứng gắn với công việc, có nhiều vòng nộp; vòng bị trả lại cũng còn ảnh.
+- **Lựa chọn:** (a) tự động mọi ảnh của công việc đã duyệt, chỉ vòng nộp được duyệt; (b) quản lý chọn từng ảnh gửi khách.
+- **Đề xuất:** (a), không thêm thao tác cho quản lý.
+- **Nguồn:** thread "Lập kế hoạch phân hệ 2"; kế hoạch phân hệ 2 (Claude Doc), mục "Cần bạn chốt trước khi code".
+- **Đã chốt:**
+
+### QĐ-19 · Tệp đính kèm khi tạo công việc
+
+- **Bối cảnh:** form tạo công việc tải tệp vào mục minh chứng (QĐ-15). Nếu giữ, bản vẽ, báo giá nội bộ đính kèm công việc sẽ hiện trên cổng như ảnh công trình.
+- **Lựa chọn:** (a) sửa: tệp lúc tạo công việc lưu vào bảng `task_attachments` đã có; (b) giữ, cổng lọc theo người tải.
+- **Đề xuất:** (a). Chốt mục này thì QĐ-15 cũng chốt theo.
+- **Nguồn:** thread "Lập kế hoạch phân hệ 2"; kế hoạch phân hệ 2 (Claude Doc), mục "Cần bạn chốt trước khi code".
+- **Đã chốt:**
+
+### QĐ-20 · Tổ chức bản thiết kế theo phiên bản
+
+- **Bối cảnh:** cổng khách hàng cần duyệt bản thiết kế theo phiên bản.
+- **Lựa chọn:** (a) hai bảng `designs` (một bản vẽ, ví dụ "Phòng khách") và `design_versions` (v1, v2…); (b) một bảng, đánh số phiên bản chung cho cả dự án.
+- **Đề xuất:** (a), khách duyệt từng khu vực riêng.
+- **Nguồn:** thread "Lập kế hoạch phân hệ 2"; kế hoạch phân hệ 2 (Claude Doc), mục "Cần bạn chốt trước khi code".
+- **Đã chốt:**
+
+### QĐ-21 · Ghi nhận thay khách khi duyệt thiết kế
+
+- **Bối cảnh:** quyết định 14/12 cho Trưởng/Phó ghi nhận thay khách với phiếu phát sinh.
+- **Lựa chọn:** (a) làm giống phát sinh: bắt buộc ghi khách đồng ý bằng cách nào; (b) chỉ khách tự duyệt trên cổng.
+- **Đề xuất:** (a), cho khách không dùng cổng.
+- **Nguồn:** thread "Lập kế hoạch phân hệ 2"; kế hoạch phân hệ 2 (Claude Doc), mục "Cần bạn chốt trước khi code".
+- **Đã chốt:**
+
+### QĐ-22 · Số tài khoản cổng mỗi khách
+
+- **Lựa chọn:** (a) một tài khoản mỗi khách hàng; (b) nhiều tài khoản (ví dụ vợ và chồng).
+- **Đề xuất:** (a), đủ cho đồ án.
+- **Nguồn:** thread "Lập kế hoạch phân hệ 2"; kế hoạch phân hệ 2 (Claude Doc), mục "Cần bạn chốt trước khi code".
+- **Đã chốt:**
+
+### QĐ-23 · Thông báo cho khách
+
+- **Bối cảnh:** khi có phiếu phát sinh hay bản vẽ chờ duyệt, khách cần biết. Gắn với QĐ-07 (Socket.IO).
+- **Lựa chọn:** (a) dùng bảng `notifications` hiện có, khách xem khi mở trang, không realtime; (b) realtime qua Socket.IO; (c) email.
+- **Đề xuất:** (a). Khi đó QĐ-07 nên chọn bỏ Socket.IO.
+- **Nguồn:** thread "Lập kế hoạch phân hệ 2"; kế hoạch phân hệ 2 (Claude Doc), mục "Cần bạn chốt trước khi code".
 - **Đã chốt:**
 
 ## Đã quyết
