@@ -7,7 +7,7 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 
 ## Cách dùng
 
 - **Thêm việc:** khi gặp việc cần sinh viên quyết, agent thêm một dòng vào bảng và một mục chi tiết, mã tiếp theo (đã dùng tới `QĐ-24`, việc mới bắt đầu từ `QĐ-25`). Mục "Chưa làm, cần sinh viên quyết" trong `docs/nhat-ky-ai.md` vẫn ghi như cũ, nhưng phải có mặt ở đây.
-- **Khi đã quyết:** điền dòng "Đã chốt" (ngày, lựa chọn, ai chốt), đổi trạng thái thành `Đã quyết`, rồi chuyển mục xuống phần "Đã quyết". Quyết định ảnh hưởng tới quy tắc nghiệp vụ thì sinh viên ghi thêm vào `docs/datn/quyet-dinh.md` (chỉ có trên máy).
+- **Khi đã quyết:** điền dòng "Đã chốt" (ngày, lựa chọn, ai chốt), đổi trạng thái thành `Đã quyết`, rồi chuyển mục xuống phần "Đã quyết". Quyết định ảnh hưởng tới quy tắc nghiệp vụ thì sinh viên ghi thêm vào `docs/datn/quyet-dinh.md`.
 - **Trạng thái:** `Chờ quyết` · `Đã quyết` · `Để sau` (đã cân nhắc, cố ý chưa làm trong ĐATN).
 - **Ưu tiên:** `Trước demo` (cần trước 24/12/2026) · `Nên làm` · `Thấp`.
 - Không ghi thông tin cá nhân, URL có khoá hay mật khẩu vào file này (file lên GitHub).

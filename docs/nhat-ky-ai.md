@@ -6,6 +6,13 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Đưa docs/datn lên GitHub, bỏ thông tin cá nhân
+
+- **Làm gì:** 4 file trong `docs/datn/` nằm trong repo. Trước khi đưa lên đã bỏ họ tên, MSSV, lớp, email và tên giảng viên hướng dẫn; các thông tin này chuyển sang `CLAUDE.local.md` (chỉ có trên máy). Sửa các chỗ ghi `docs/datn` chỉ có trên máy.
+- **Vì sao:** sinh viên muốn agent trên cloud đọc được bản mới nhất. Repo đang công khai nên phải bỏ thông tin cá nhân trước.
+- **File chính:** `docs/datn/`, `.gitignore`, `AGENTS.md`, `docs/README.md`, `docs/viec-cho-quyet-dinh.md`.
+- **Kiểm tra:** tìm tên, MSSV, email, mật khẩu và khoá trong các file sắp commit, không còn. Chỉ sửa tài liệu, không chạy lint/test.
+
 ## 15/12/2026 · Ghi chú bàn giao, rút gọn trạng thái trong AGENTS.md
 
 - **Làm gì:** thêm `docs/ban-giao.md` (trạng thái phân hệ 1–2, việc còn lại, môi trường Supabase/Storage, dữ liệu demo, lưu ý migration). Mục 3 của `AGENTS.md` rút còn vài dòng, trỏ sang file này. Ghi QĐ-02, QĐ-03, QĐ-24 vào phần "Đã quyết". Bucket `evidences` giữ đến sau demo.

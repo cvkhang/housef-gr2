@@ -17,9 +17,16 @@ Tài liệu nằm ngoài `docs/`:
 - `AGENTS.md`: quy tắc cho mọi agent và người viết code. `CLAUDE.md` nạp lại file này.
 - `database/`: migration và seed SQL; đây là nguồn đúng về schema hiện tại.
 
-## Tài liệu chỉ có trên máy sinh viên
+## Tài liệu đồ án: `datn/`
 
-`docs/datn/` (phiếu giao nhiệm vụ, kế hoạch, `quyet-dinh.md`, `ui-guidelines.md`) bị `.gitignore` chặn, không lên GitHub. Agent đọc được khi làm trên máy sinh viên; trên cloud thì không có.
+Nằm trong repo, agent trên máy hay trên cloud đều đọc thẳng từ đây. Không ghi thông tin cá nhân vào các file này; thông tin đó để ở `CLAUDE.local.md` (chỉ có trên máy sinh viên).
+
+| File | Nội dung |
+|---|---|
+| [datn/phieu-giao-nhiem-vu.md](datn/phieu-giao-nhiem-vu.md) | Phạm vi chính thức của đồ án |
+| [datn/ke-hoach.md](datn/ke-hoach.md) | Đánh giá hiện trạng và kế hoạch theo tuần |
+| [datn/quyet-dinh.md](datn/quyet-dinh.md) | Các quyết định đã chốt và lý do |
+| [datn/ui-guidelines.md](datn/ui-guidelines.md) | Nguyên tắc UI, các mẫu "AI slop" cần tránh |
 
 ## Lưu trữ GR2: `gr2/`
 

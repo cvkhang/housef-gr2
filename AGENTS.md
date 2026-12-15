@@ -8,7 +8,7 @@ Luôn trả lời và viết tài liệu bằng tiếng Việt. Code, tên biế
 
 1. `PRODUCT.md`: sản phẩm, người dùng, phạm vi.
 2. `DESIGN.md` (nếu có ở gốc repo): mọi thay đổi giao diện phải theo file này.
-3. Nếu có thư mục `docs/datn/` (chỉ có trên máy sinh viên, không có trên GitHub), đọc theo thứ tự: `phieu-giao-nhiem-vu.md` (phạm vi chính thức, chấm điểm theo phiếu này), `ke-hoach.md`, `quyet-dinh.md` (các quyết định đã chốt và lý do), `ui-guidelines.md` (nguyên tắc UI và các mẫu "AI slop" cần tránh).
+3. Thư mục `docs/datn/` (nằm trong repo, đọc thẳng từ repo), đọc theo thứ tự: `phieu-giao-nhiem-vu.md` (phạm vi chính thức, chấm điểm theo phiếu này), `ke-hoach.md`, `quyet-dinh.md` (các quyết định đã chốt và lý do), `ui-guidelines.md` (nguyên tắc UI và các mẫu "AI slop" cần tránh).
 4. `docs/ban-giao.md`: trạng thái hiện tại và môi trường. Sau đó chỉ đọc 3 mục mới nhất của `docs/nhat-ky-ai.md` (phần đầu file), không đọc cả file.
 5. `docs/viec-cho-quyet-dinh.md`: các việc đang chờ sinh viên quyết. Không tự làm việc nào còn `Chờ quyết`; việc liên quan tới phần mình làm thì nhắc sinh viên.
 
@@ -82,7 +82,7 @@ Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 1
 - [ ] Mọi input qua express-validator; model chỉ nhận `validatedBody(req)`.
 - [ ] SQL thô chỉ dùng `replacements`/bind, không nối chuỗi từ input.
 - [ ] Response không lộ `password`, token, khoá Supabase, stack trace (chỉ hiện khi `development`).
-- [ ] Không commit `.env`, `CLAUDE.local.md`, `docs/datn/`. Không ghi khoá bí mật vào code hay log. Client chỉ dùng biến `VITE_*` công khai.
+- [ ] Không commit `.env`, `CLAUDE.local.md`. Không ghi thông tin cá nhân (họ tên, MSSV, email, tên giảng viên) vào `docs/`, kể cả `docs/datn/`. Không ghi khoá bí mật vào code hay log. Client chỉ dùng biến `VITE_*` công khai.
 - [ ] File tải lên: kiểm loại và dung lượng ở `upload.js`; tên file lưu do server sinh.
 - [ ] Thêm thư viện: chạy `yarn audit` sau khi cài; ưu tiên không thêm nếu vài dòng code tự viết được.
 
