@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Quyền duyệt công việc bảo hành theo vai trò dự án
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** cho phép Trưởng hoặc Phó dự án chỉnh sửa và duyệt công việc bảo hành khi tài khoản mang vai trò hệ thống `STAFF`.
+- **Vì sao:** quyền giao và duyệt việc bảo hành cần khớp với vai trò thực tế trong dự án. Các công việc thông thường vẫn dùng quy tắc quyền hiện có.
+- **File chính:** `server/src/routes/task.routes.js`, `server/src/routes/review.routes.js`, `server/src/services/task.service.js`, `server/src/services/review.service.js`, `server/tests/api/warranty.test.js`.
+- **Nên hiểu:** API kiểm tra vai trò hệ thống ở route và quyền xử lý theo dự án, loại công việc ở service.
+- **Kiểm tra:** client lint và build đạt. Server lint và 87/87 bài kiểm thử đạt, gồm kiểm thử Phó dự án dùng tài khoản `STAFF`.
+
 ## 15/12/2026 · Bảo hành sau bàn giao
 
 - **Agent thực hiện:** Codex.

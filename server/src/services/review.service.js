@@ -11,11 +11,8 @@ export const createReview = async (taskId, reviewData, user) => sequelize.transa
   // Kiểm tra quyền: LEAD hoặc DEPUTY mới được review
   if (task.warrantyRequestId) {
     await getWarrantyProject(task.projectId, user, { manage: true, transaction })
-  } else if (user.role !== 'ADMIN') {
-    const canManage = await canManageProject(task.projectId, user.userId, transaction)
-    if (!canManage) {
-      throw new AppError(403, 'Chỉ Trưởng/Phó dự án mới có quyền đánh giá công việc', 'FORBIDDEN')
-    }
+  } else if (user.role !== 'ADMIN' && (user.role !== 'MANAGER' || !(await canManageProject(task.projectId, user.userId, transaction)))) {
+    throw new AppError(403, 'Chỉ Trưởng/Phó dự án mới có quyền đánh giá công việc', 'FORBIDDEN')
   }
 
   if (task.status !== 'PENDING_REVIEW') {

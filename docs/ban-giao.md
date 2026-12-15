@@ -25,7 +25,7 @@ Cập nhật ngày 15/12/2026, sau phân hệ 5.
   - Trưởng hoặc Phó dự án mở bảo hành bằng một phiếu nghiệm thu đã được khách xác nhận. Khách gửi yêu cầu kèm một ảnh trên cổng và theo dõi trạng thái. Quản lý đối chiếu thời hạn trong hợp đồng khi tiếp nhận.
   - Quản lý giao một công việc sửa chữa cho thợ của dự án hoặc từ chối kèm lý do. Công việc dùng luồng nộp minh chứng và duyệt hiện có. Khi hủy việc, phiếu quay về chờ tiếp nhận để giao lại. Khi duyệt hoàn thành, phiếu hiện **Đã xử lý** trên cổng.
   - Ảnh khách gửi có URL ký. Minh chứng sửa chữa và công việc bảo hành được theo dõi trong hồ sơ nội bộ. Ngày đến hạn khoản giữ lại lấy từ lịch thanh toán theo quy tắc phân hệ 3.
-- Kiểm thử server đạt 86 bài, gồm các tình huống phân quyền khách hàng, giao bảo hành đồng thời, hủy để giao lại và duyệt minh chứng.
+- Kiểm thử server đạt 87 bài, gồm phân quyền khách hàng, giao bảo hành đồng thời, hủy để giao lại và duyệt theo vai trò trong dự án.
 
 ## Còn lại trong phạm vi
 

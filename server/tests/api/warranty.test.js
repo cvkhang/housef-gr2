@@ -156,4 +156,23 @@ describe('Bảo hành sau bàn giao', () => {
     expect(result.history[0].note).toBe('Đã hết thời hạn theo hợp đồng')
     expect((await api('get', path(), worker)).status).toBe(403)
   })
+
+  it('cho Phó dự án mang vai trò STAFF sửa và duyệt việc bảo hành theo quyền dự án', async () => {
+    const deputy = await createUser({ email: 'deputy@housef.test' })
+    await addMember(project, deputy, 'DEPUTY')
+    expect((await open(accepted.id, deputy)).status).toBe(200)
+    const { id } = (await send()).body.data
+    const { taskId } = (await assign(id, worker.id, deputy)).body.data
+    const regular = await createTask(project, { status: 'PENDING_REVIEW' })
+    const fields = { verdict: 'APPROVED', qualityScore: 5, evidenceScore: 5 }
+    expect((await api('patch', '/tasks/' + regular.id, deputy).send({ title: 'Đổi tên' })).status).toBe(403)
+    expect((await api('post', '/tasks/' + regular.id + '/reviews', deputy).send(fields)).status).toBe(403)
+    expect((await api('patch', '/tasks/' + taskId, deputy).send({ dueDate: '2026-12-22' })).status).toBe(200)
+    expect((await api('patch', '/tasks/' + taskId, worker).send({ title: 'Đổi tên' })).status).toBe(403)
+    expect((await move(taskId, 'IN_PROGRESS', worker)).status).toBe(200)
+    expect((await upload(taskId)).status).toBe(201)
+    expect((await move(taskId, 'PENDING_REVIEW', worker)).status).toBe(200)
+    expect((await api('post', '/tasks/' + taskId + '/reviews', deputy).send(fields)).status).toBe(201)
+    expect((await detail(id)).body.data.request.status).toBe('RESOLVED')
+  })
 })

@@ -164,15 +164,13 @@ export const updateTask = async (id, updateData, user) =>
   sequelize.transaction(async (transaction) => {
     const task = await Task.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE })
     if (!task) throw new AppError(404, 'Không tìm thấy công việc', 'TASK_NOT_FOUND')
-    if (user.role !== 'ADMIN' && !(await canManageProject(task.projectId, user.userId, transaction))) {
-      throw new AppError(403, 'Chỉ Trưởng/Phó dự án mới có quyền chỉnh sửa công việc', 'FORBIDDEN')
-    }
-
     if (task.warrantyRequestId) {
       await getWarrantyProject(task.projectId, user, { manage: true, transaction })
       if (['DONE', 'CANCELLED'].includes(task.status)) throw new AppError(409, 'Công việc bảo hành đã kết thúc', 'WARRANTY_TASK_STATE')
       if ('assigneeId' in updateData) await assertWarrantyWorker(task.projectId, updateData.assigneeId, transaction)
       if ('dueDate' in updateData && !updateData.dueDate) throw new AppError(422, 'Công việc bảo hành cần hạn xử lý', 'WARRANTY_DUE_DATE')
+    } else if (user.role !== 'ADMIN' && (user.role !== 'MANAGER' || !(await canManageProject(task.projectId, user.userId, transaction)))) {
+      throw new AppError(403, 'Chỉ Trưởng/Phó dự án mới có quyền chỉnh sửa công việc', 'FORBIDDEN')
     }
 
     // Trạng thái và thời điểm xử lý chỉ đổi qua luồng chuyển trạng thái.

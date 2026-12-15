@@ -12,7 +12,7 @@ router.use(authMiddleware)
 
 router.post(
   '/',
-  roleMiddleware('ADMIN', 'MANAGER'),
+  roleMiddleware('ADMIN', 'MANAGER', 'STAFF'),
   [
     body('verdict').isIn(['APPROVED', 'REJECTED']),
     body('qualityScore').optional({ nullable: true }).isInt({ min: 1, max: 5 }).toInt(),

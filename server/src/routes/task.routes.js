@@ -49,7 +49,7 @@ router.get(
 
 router.patch(
   '/:id',
-  roleMiddleware('ADMIN', 'MANAGER'),
+  roleMiddleware('ADMIN', 'MANAGER', 'STAFF'),
   [
     body('title').optional().notEmpty(),
     body('description').optional().isString(),
