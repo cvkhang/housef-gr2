@@ -15,9 +15,9 @@ export const getActivities = async ({ page = 1, limit = 20, entityType, entityId
     ])
     const projectId = sequelize.literal('"ActivityLog"."details"->>\'projectId\'')
     where[Op.or] = [
-      { entityType: { [Op.notIn]: ['ACCEPTANCE', 'PAYMENT_PLAN', 'PAYMENT'] } },
+      { entityType: { [Op.notIn]: ['ACCEPTANCE', 'PAYMENT_PLAN', 'PAYMENT', 'MATERIAL_REQUEST'] } },
       { entityType: 'ACCEPTANCE', [Op.and]: sequelize.where(projectId, { [Op.in]: projectIds.map(String) }) },
-      { entityType: { [Op.in]: ['PAYMENT_PLAN', 'PAYMENT'] }, [Op.and]: sequelize.where(projectId, { [Op.in]: managedIds.map(String) }) },
+      { entityType: { [Op.in]: ['PAYMENT_PLAN', 'PAYMENT', 'MATERIAL_REQUEST'] }, [Op.and]: sequelize.where(projectId, { [Op.in]: managedIds.map(String) }) },
     ]
   }
 

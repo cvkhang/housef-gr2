@@ -145,6 +145,7 @@ export const ENTITY_TYPE_LABELS = {
   CONTRACT: 'Hợp đồng',
   BOQ_ITEM: 'Hạng mục dự toán',
   CHANGE_ORDER: 'Phiếu phát sinh',
+  MATERIAL_REQUEST: 'Đề xuất vật tư',
 }
 
 // Nhóm màu của StatusBadge (DESIGN.md mục 6.4):
@@ -222,4 +223,10 @@ export const PAYMENT_DUE_TYPE = {
   DATE: 'Theo ngày',
   ACCEPTANCE: 'Sau nghiệm thu',
   WARRANTY_END: 'Hết hạn bảo hành',
+};
+
+export const MATERIAL_REQUEST_STATUS = {
+  PENDING: { label: 'Chờ duyệt', tone: 'warning' },
+  APPROVED: { label: 'Đã duyệt', tone: 'success' },
+  REJECTED: { label: 'Từ chối', tone: 'danger' },
 };

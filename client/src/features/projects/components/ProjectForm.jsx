@@ -24,7 +24,6 @@ const initialData = (project) => ({
   address: project?.address ?? '',
   projectType: project?.projectType ?? 'OTHER',
   budget: project?.budget ?? null,
-  actualCost: project?.actualCost ?? null,
   notes: project?.notes ?? '',
   startDate: project?.startDate ?? null,
   endDate: project?.endDate ?? null,
@@ -189,8 +188,7 @@ function ProjectFormBody({ project, onSubmit, pending, onDirty }) {
             />
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <MoneyInput label="Ngân sách" value={form.budget} onChange={update('budget')} />
-            {isEdit && <MoneyInput label="Chi phí thực tế" value={form.actualCost} onChange={update('actualCost')} />}
+            <MoneyInput label="Ngân sách nội bộ" value={form.budget} onChange={update('budget')} />
           </div>
           <Textarea
             label="Mô tả"

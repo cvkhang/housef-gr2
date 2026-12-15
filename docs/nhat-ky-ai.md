@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Đề xuất vật tư và chi phí theo hạng mục
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** thêm tab Vật tư. Thợ và giám sát gửi phiếu theo hạng mục, kèm ảnh riêng tư tùy chọn. Trưởng hoặc Phó dự án duyệt, từ chối và điều chỉnh tổng chi phí theo giá mua. Chi phí dự án và báo cáo lấy từ các phiếu đã duyệt.
+- **Vì sao:** công trường gửi nhu cầu trên điện thoại, quản lý theo dõi chi phí từ chứng từ có lưu vết. Số nhập tay từ GR2 được loại khỏi phép tính.
+- **File chính:** `database/migrations/014_material_requests.sql`, `server/src/services/material-request.service.js`, `server/src/services/project.service.js`, `server/src/services/report.service.js`, `client/src/features/materials/`.
+- **Nên hiểu:** PostgreSQL cộng tiền từ phiếu đã duyệt bằng DECIMAL. Khóa dòng và số lần sửa chặn cập nhật ghi đè khi xử lý cùng lúc. API kiểm quyền trước khi trả chi phí và lịch sử điều chỉnh.
+- **Kiểm tra:** client lint và build đạt, server lint đạt và 83/83 bài kiểm thử đạt. Chạy 14 migration và 10 seed trên PostgreSQL cục bộ. Playwright kiểm tra thợ gửi phiếu ở kích thước iPhone 13, quản lý duyệt và điều chỉnh giá trên máy tính. Đã sao lưu 21 bảng dev/demo trước khi chạy migration 014, rồi xác minh RLS và quyền truy cập view trên Supabase.
+
 ## 15/12/2026 · Nghiệm thu, thanh toán và công nợ
 
 - **Agent thực hiện:** Codex.

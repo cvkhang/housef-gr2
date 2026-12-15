@@ -44,12 +44,6 @@ Project.init(
       type: DataTypes.DECIMAL(15, 0),
       allowNull: true,
     },
-    actualCost: {
-      type: DataTypes.DECIMAL(15, 0),
-      allowNull: true,
-      defaultValue: 0,
-      field: 'actual_cost',
-    },
 
     // Ghi chú
     notes: {

@@ -1,7 +1,7 @@
 import { sequelize, Project, Task, ProjectMember } from '../models/index.js'
 import { Op, QueryTypes, fn, col, literal } from 'sequelize'
 import ExcelJS from 'exceljs'
-import { assertCanViewProject } from '../utils/project-auth.js'
+import { assertCanViewProject, getUserManagedProjectIds } from '../utils/project-auth.js'
 
 const DEPARTMENT_LABELS = {
   DESIGN: 'Thiết kế',
@@ -184,7 +184,7 @@ export const getKPIMetrics = async (filters = {}) => {
   return { staffMetrics, departmentMetrics };
 }
 
-export const getProjectMetrics = async (filters = {}) => {
+export const getProjectMetrics = async (filters, user) => {
   const replacements = {};
   let projectWhere = `p.deleted_at IS NULL`;
   let summaryWhere = `deleted_at IS NULL`;
@@ -202,8 +202,8 @@ export const getProjectMetrics = async (filters = {}) => {
       p.id, 
       p.name, 
       p.branch, 
-      p.budget::float as "budget", 
-      p.actual_cost::float as "actualCost", 
+      p.budget::text as "budget",
+      COALESCE(mc.actual_cost, 0)::text as "actualCost",
       p.status, 
       p.project_type as "type",
       p.start_date as "startDate",
@@ -211,11 +211,12 @@ export const getProjectMetrics = async (filters = {}) => {
       COUNT(t.id)::int as "totalTasks",
       COUNT(t.id) FILTER (WHERE t.status = 'DONE')::int as "tasksDone",
       CASE WHEN COUNT(t.id) > 0 THEN ROUND((COUNT(t.id) FILTER (WHERE t.status = 'DONE')::decimal / COUNT(t.id)) * 100, 1)::float ELSE 0 END as "progress",
-      COALESCE(p.budget, 0)::float - COALESCE(p.actual_cost, 0)::float as "variance"
+      (p.budget - COALESCE(mc.actual_cost, 0))::text as "variance"
     FROM projects p
+    LEFT JOIN project_material_costs mc ON mc.project_id = p.id
     LEFT JOIN tasks t ON p.id = t.project_id AND t.deleted_at IS NULL
     WHERE ${projectWhere}
-    GROUP BY p.id, p.name, p.branch, p.budget, p.actual_cost, p.status, p.project_type, p.start_date, p.end_date
+    GROUP BY p.id, mc.actual_cost
     ORDER BY "progress" DESC;
   `;
 
@@ -238,14 +239,32 @@ export const getProjectMetrics = async (filters = {}) => {
     GROUP BY t.priority;
   `;
 
-  const projectMetrics = await sequelize.query(projectQuery, { type: QueryTypes.SELECT, replacements });
-  const statusSummary = await sequelize.query(summaryQuery, { type: QueryTypes.SELECT, replacements });
-  const priorityDistribution = await sequelize.query(priorityQuery, { type: QueryTypes.SELECT, replacements });
+  const [rows, statusSummary, priorityDistribution, managedIds] = await Promise.all([
+    sequelize.query(projectQuery, { type: QueryTypes.SELECT, replacements }),
+    sequelize.query(summaryQuery, { type: QueryTypes.SELECT, replacements }),
+    sequelize.query(priorityQuery, { type: QueryTypes.SELECT, replacements }),
+    ['ADMIN', 'BOD'].includes(user.role) ? null : getUserManagedProjectIds(user.userId),
+  ]);
+  const managedProjects = managedIds && new Set(managedIds);
+  const projectMetrics = rows.map((row) => {
+    if (!managedProjects || managedProjects.has(row.id)) return row;
+    const data = { ...row };
+    delete data.budget;
+    delete data.actualCost;
+    delete data.variance;
+    return data;
+  });
 
   return { projectMetrics, statusSummary, priorityDistribution };
 }
 
-export const generateExcelExport = async ({ type, branch, department }) => {
+const excelMoney = (value) => {
+  if (value == null) return null;
+  const amount = Number(value);
+  return Number.isSafeInteger(amount) ? amount : value;
+}
+
+export const generateExcelExport = async ({ type, branch, department }, user) => {
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet(type === 'kpi' ? 'Báo cáo KPI' : 'Báo cáo Dự án');
 
@@ -299,7 +318,7 @@ export const generateExcelExport = async ({ type, branch, department }) => {
       });
     });
   } else if (type === 'projects') {
-    const { projectMetrics } = await getProjectMetrics({ branch });
+    const { projectMetrics } = await getProjectMetrics({ branch }, user);
     
     const headers = [
       { header: 'Tên dự án', key: 'name', width: 30 },
@@ -308,7 +327,7 @@ export const generateExcelExport = async ({ type, branch, department }) => {
       { header: 'Trạng thái', key: 'status', width: 18 },
       { header: 'Tiến độ (%)', key: 'progress', width: 15 },
       { header: 'Ngân sách (VND)', key: 'budget', width: 20 },
-      { header: 'Chi phí thực tế (VND)', key: 'actualCost', width: 20 },
+      { header: 'Chi phí vật tư đã duyệt (VND)', key: 'actualCost', width: 28 },
       { header: 'Chênh lệch (VND)', key: 'variance', width: 20 }
     ];
 
@@ -323,9 +342,9 @@ export const generateExcelExport = async ({ type, branch, department }) => {
         type: PROJECT_TYPE_LABELS[m.type] || m.type || 'Khác',
         status: PROJECT_STATUS_LABELS[m.status] || m.status || 'Chưa rõ',
         progress: m.progress || 0,
-        budget: m.budget || 0,
-        actualCost: m.actualCost || 0,
-        variance: m.variance || 0
+        budget: excelMoney(m.budget),
+        actualCost: excelMoney(m.actualCost),
+        variance: excelMoney(m.variance)
       });
     });
 

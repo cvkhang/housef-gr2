@@ -24,6 +24,7 @@ import PaymentPanel from '../../payments/components/payment-panel';
 import { useProjectContract } from '../../contracts/hooks/useContract';
 import ContractPanel from '../../contracts/components/ContractPanel';
 import DesignPanel from '../../designs/components/DesignPanel';
+import MaterialPanel from '../../materials/components/material-panel';
 import KanbanBoard from '../../tasks/components/KanbanBoard';
 import TaskForm from '../../tasks/components/TaskForm';
 import { useUpdateTaskStatus } from '../../tasks/hooks/useTasks';
@@ -55,6 +56,7 @@ export default function ProjectDetail() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const role = useAuthStore((state) => state.user?.role);
+  const userId = useAuthStore((state) => state.user?.id);
   const canManage = ['ADMIN', 'MANAGER'].includes(role);
 
   const [view, setView] = useSearchParamState('view', 'kanban');
@@ -127,6 +129,10 @@ export default function ProjectDetail() {
   ];
   const progress = project.stats?.progressPercentage ?? 0;
 
+  const projectRole = project.members?.find((member) => member.userId === userId)?.roleInProject;
+  const showMaterials = ['ADMIN', 'BOD'].includes(role) || ['LEAD', 'DEPUTY', 'WORKER', 'SUPERVISOR'].includes(projectRole);
+  const tabs = showMaterials ? [...VIEW_TABS, { value: 'materials', label: 'Vật tư' }] : VIEW_TABS;
+
   return (
     <div>
       <PageHeader
@@ -166,10 +172,10 @@ export default function ProjectDetail() {
             </span>
           </InfoItem>
           {'budget' in project && (
-            <InfoItem label="Ngân sách / đã chi">
+            <InfoItem label="Ngân sách nội bộ">
               <span className="tabular-nums">
                 {project.budget ? formatMoney(project.budget) : 'Chưa nhập'}
-                {Number(project.actualCost) > 0 && <span className="block text-text-secondary">Đã chi {formatMoney(project.actualCost)}</span>}
+                {project.actualCost != null && <span className="block text-text-secondary">Vật tư đã duyệt {formatMoney(project.actualCost)}</span>}
               </span>
             </InfoItem>
           )}
@@ -222,7 +228,7 @@ export default function ProjectDetail() {
       </section>
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <Tabs items={VIEW_TABS} value={view} onChange={setView} label="Nội dung dự án" className="flex-1" />
+        <Tabs items={tabs} value={view} onChange={setView} label="Nội dung dự án" className="flex-1" />
         {(view === 'kanban' || view === 'timeline') && (
           <Button icon={Plus} onClick={() => setIsTaskFormOpen(true)}>
             Thêm công việc
@@ -236,6 +242,8 @@ export default function ProjectDetail() {
         <DesignPanel projectId={projectId} />
       ) : view === 'acceptance' ? (
         <ProjectAcceptanceAndPayments projectId={projectId} />
+      ) : view === 'materials' && showMaterials ? (
+        <MaterialPanel key={projectId} projectId={projectId} />
       ) : view === 'timeline' ? (
         <div className="flex flex-col gap-6">
           <GanttChart tasks={tasks} projectStart={project.startDate} projectEnd={project.endDate} />

@@ -1,5 +1,5 @@
-import { Op } from 'sequelize'
-import { Project, ProjectMember, Task, User, ActivityLog, Customer } from '../models/index.js'
+import { Op, QueryTypes } from 'sequelize'
+import { sequelize, Project, ProjectMember, Task, User, ActivityLog, Customer } from '../models/index.js'
 import AppError from '../utils/app-error.js'
 import { BRANCH_VALUES } from '../utils/constants.js'
 import {
@@ -26,6 +26,15 @@ const customerInclude = {
 const FINANCE_FIELDS = ['budget', 'actualCost']
 const withoutFinance = (project) =>
   Object.fromEntries(Object.entries(project).filter(([key]) => !FINANCE_FIELDS.includes(key)))
+
+const getMaterialCosts = async (projectIds) => {
+  if (!projectIds.length) return new Map()
+  const rows = await sequelize.query(
+    'SELECT project_id AS "projectId", actual_cost::text AS "actualCost" FROM project_material_costs WHERE project_id IN (:projectIds)',
+    { type: QueryTypes.SELECT, replacements: { projectIds } },
+  )
+  return new Map(rows.map(({ projectId, actualCost }) => [projectId, actualCost]))
+}
 
 const membersInclude = {
   model: ProjectMember,
@@ -90,7 +99,11 @@ export const getProjects = async (user, { page = 1, limit = 10, status, search, 
 
   // ADMIN, BOD thấy hết; vai trò khác chỉ thấy tiền của dự án mình là Trưởng/Phó.
   const managedIds = ['ADMIN', 'BOD'].includes(user.role) ? null : new Set(await getUserManagedProjectIds(user.userId))
-  const projects = rows.map((row) => (managedIds && !managedIds.has(row.id) ? withoutFinance(row.toJSON()) : row))
+  const canSee = (row) => !managedIds || managedIds.has(row.id)
+  const costs = await getMaterialCosts(rows.filter(canSee).map(({ id }) => id))
+  const projects = rows.map((row) => canSee(row)
+    ? { ...row.toJSON(), actualCost: costs.get(row.id) ?? '0' }
+    : withoutFinance(row.toJSON()))
 
   return {
     projects,
@@ -161,7 +174,9 @@ export const getProjectById = async (id, user) => {
     .filter(m => m.roleInProject === 'DEPUTY')
     .map(m => m.user)
 
-  const data = (await canViewFinance(id, user)) ? project.toJSON() : withoutFinance(project.toJSON())
+  const showFinance = await canViewFinance(id, user)
+  const data = showFinance ? project.toJSON() : withoutFinance(project.toJSON())
+  if (showFinance) data.actualCost = (await getMaterialCosts([project.id])).get(project.id) ?? '0'
 
   return {
     ...data,

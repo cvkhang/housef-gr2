@@ -14,7 +14,7 @@ export const getKPIMetrics = async (req, res) => {
 
 export const getProjectMetrics = async (req, res) => {
   const { branch } = req.query
-  const data = await reportService.getProjectMetrics({ branch })
+  const data = await reportService.getProjectMetrics({ branch }, req.user)
   res.status(200).json({ success: true, data })
 }
 
@@ -24,7 +24,7 @@ export const exportReport = async (req, res) => {
     throw new AppError(400, 'Invalid report type for export.', 'INVALID_REPORT_TYPE')
   }
 
-  const excelBuffer = await reportService.generateExcelExport({ type, branch, department })
+  const excelBuffer = await reportService.generateExcelExport({ type, branch, department }, req.user)
 
   res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
   res.setHeader('Content-Disposition', `attachment; filename=report_${type}_${Date.now()}.xlsx`)

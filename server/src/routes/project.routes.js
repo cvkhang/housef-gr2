@@ -10,6 +10,7 @@ import { projectContractRouter } from './contract.routes.js'
 import { projectDesignRouter } from './design.routes.js'
 import { projectAcceptanceRouter } from './acceptance.routes.js'
 import { projectPaymentRouter } from './payment.routes.js'
+import projectMaterialRouter from './material-request.routes.js'
 
 const router = Router()
 
@@ -19,6 +20,7 @@ router.use('/:projectId/contract', projectContractRouter)
 router.use('/:projectId/designs', projectDesignRouter)
 router.use('/:projectId/acceptances', projectAcceptanceRouter)
 router.use('/:projectId/payments', projectPaymentRouter)
+router.use('/:projectId/materials', projectMaterialRouter)
 
 router.get(
   '/',
@@ -43,7 +45,6 @@ router.post(
     body('address').optional().isString(),
     body('projectType').optional().isIn(['RESIDENTIAL', 'COMMERCIAL', 'OFFICE', 'OTHER']),
     body('budget').optional().isDecimal().withMessage('Ngân sách phải là số'),
-    body('actualCost').optional().isDecimal(),
     body('notes').optional().isString(),
     body('startDate').optional().isISO8601(),
     body('endDate').optional().isISO8601(),
@@ -65,7 +66,6 @@ router.patch(
     body('address').optional().isString(),
     body('projectType').optional().isIn(['RESIDENTIAL', 'COMMERCIAL', 'OFFICE', 'OTHER']),
     body('budget').optional().isDecimal(),
-    body('actualCost').optional().isDecimal(),
     body('notes').optional().isString(),
     body('startDate').optional().isISO8601(),
     body('endDate').optional().isISO8601(),

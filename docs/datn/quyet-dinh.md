@@ -88,3 +88,8 @@ Tất cả là **quyết định của sinh viên**, chi tiết kỹ thuật ở
 
 - **Gửi lại phiếu nghiệm thu:** khi khách yêu cầu xử lý lại, quản lý có thể sửa và gửi lại cùng phiếu. Hệ thống lưu phạm vi và phản hồi theo từng lần gửi. Khách xác nhận phiên bản hiện đang chờ.
 - **Khoản giữ lại bảo hành:** quản lý nhập ngày hết hạn bảo hành trong lịch thanh toán để hệ thống xác định ngày đến hạn của khoản giữ lại.
+
+## Quyết định ngày 15/12/2026 (vật tư, phân hệ 4)
+
+- **Phạm vi đề xuất:** dùng hạng mục thi công có khối lượng dương của hợp đồng đã ký, gồm dòng phát sinh tăng đã duyệt. Thợ và giám sát theo dõi phiếu mình gửi. Trưởng hoặc Phó dự án xử lý phiếu của dự án.
+- **Nguồn chi phí:** chi phí vật tư thực tế lấy từ tổng các phiếu đã duyệt. Số đã nhập tay từ GR2 không đưa vào tổng mới. Báo cáo dự án đối chiếu phần chi phí này với ngân sách nội bộ.

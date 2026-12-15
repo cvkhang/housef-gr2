@@ -15,9 +15,9 @@ import {
 } from 'recharts'
 
 const BUDGET_LEGEND_PAYLOAD = [
-  { value: 'Ngân sách ban đầu', type: 'square', color: CHART_THEME.neutral },
-  { value: 'Chi phí trong ngân sách', type: 'square', color: CHART_THEME.primary },
-  { value: 'Chi phí vượt ngân sách', type: 'square', color: CHART_THEME.danger },
+  { value: 'Ngân sách nội bộ', type: 'square', color: CHART_THEME.neutral },
+  { value: 'Vật tư trong ngân sách', type: 'square', color: CHART_THEME.primary },
+  { value: 'Vật tư vượt ngân sách', type: 'square', color: CHART_THEME.danger },
 ]
 
 export const BudgetWaterfallChart = ({ data = [] }) => {
@@ -61,10 +61,10 @@ export const BudgetWaterfallChart = ({ data = [] }) => {
       <div className="flex items-end justify-between">
         <div>
           <h3 className="text-lg font-semibold text-text">
-            Ngân sách: kế hoạch và thực tế
+            Ngân sách và vật tư
           </h3>
           <p className="text-xs text-text-secondary">
-            So sánh ngân sách ban đầu và chi phí sau thi công — {projectsWithBudget.length} dự án
+            Đối chiếu ngân sách nội bộ với vật tư đã duyệt của {projectsWithBudget.length} dự án
           </p>
         </div>
         <div className="text-right">
@@ -72,7 +72,7 @@ export const BudgetWaterfallChart = ({ data = [] }) => {
             {netVariance >= 0 ? '+' : '-'}{formatCompactVND(Math.abs(netVariance))}
           </span>
           <p className="text-xs font-semibold text-text-secondary mt-1">
-            {netVarianceMeta.label} ròng
+            {netVarianceMeta.label} sau chi phí vật tư
           </p>
         </div>
       </div>
@@ -95,8 +95,8 @@ export const BudgetWaterfallChart = ({ data = [] }) => {
                   <ChartTooltipContent
                     labelFormatter={(label) => chartData.find(item => item.name === label)?.fullName || label}
                     nameFormatter={(name) => {
-                      if (name === 'budget') return 'Ngân sách ban đầu'
-                      if (name === 'actualCost') return 'Chi phí sau thi công'
+                      if (name === 'budget') return 'Ngân sách nội bộ'
+                      if (name === 'actualCost') return 'Vật tư đã duyệt'
                       return name
                     }}
                     summary={({ payload }) => {
@@ -112,8 +112,8 @@ export const BudgetWaterfallChart = ({ data = [] }) => {
               })}
             />
             <Legend {...getChartLegendProps({ payload: BUDGET_LEGEND_PAYLOAD })} />
-            <Bar dataKey="budget" name="Ngân sách ban đầu" fill={CHART_THEME.neutral} />
-            <Bar dataKey="actualCost" name="Chi phí sau thi công" fill={CHART_THEME.primary}>
+            <Bar dataKey="budget" name="Ngân sách nội bộ" fill={CHART_THEME.neutral} />
+            <Bar dataKey="actualCost" name="Vật tư đã duyệt" fill={CHART_THEME.primary}>
               {chartData.map((entry) => (
                 <Cell
                   key={entry.fullName}

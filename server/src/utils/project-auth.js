@@ -108,8 +108,9 @@ export const assertCanViewProject = async (projectId, user) => {
  * Quyết định 14/12: chỉ người chịu trách nhiệm về tiền mới thấy tiền: ADMIN, BOD và LEAD, DEPUTY
  * của dự án. SUPERVISOR, DESIGNER, WORKER vẫn xem hạng mục, khối lượng nhưng API bỏ các trường tiền.
  */
-export const canViewFinance = async (projectId, user) => {
+export const canViewFinance = async (projectId, user, { projectRole } = {}) => {
   if (VIEW_ALL_SYSTEM_ROLES.includes(user.role)) return true
+  if (projectRole !== undefined) return MANAGEMENT_ROLES.includes(projectRole)
   return canManageProject(projectId, user.userId)
 }
 
@@ -163,4 +164,19 @@ export {
   MANAGEMENT_ROLES,
   EXECUTION_ROLES,
   ALL_PROJECT_ROLES,
+}
+
+export const getMaterialPermissions = async (projectId, user) => {
+  const [project, projectRole] = await Promise.all([
+    Project.findByPk(projectId, { attributes: ['id'] }),
+    getProjectRole(projectId, user.userId),
+  ])
+  if (!project) throw new AppError(404, 'Không tìm thấy dự án', 'PROJECT_NOT_FOUND')
+  const canReview = MANAGEMENT_ROLES.includes(projectRole) && user.role !== 'BOD'
+  const canRequest = ['SUPERVISOR', 'WORKER'].includes(projectRole) && !VIEW_ALL_SYSTEM_ROLES.includes(user.role)
+  const showFinance = await canViewFinance(projectId, user, { projectRole })
+  if (user.role === 'CUSTOMER' || (!canRequest && !showFinance)) {
+    throw new AppError(403, 'Bạn không có quyền truy cập vật tư dự án này', 'FORBIDDEN')
+  }
+  return { canRequest, canReview, canViewFinance: showFinance }
 }

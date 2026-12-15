@@ -42,7 +42,7 @@ export const getKpiScoreMeta = (score = 0) => {
 
 export const getVarianceMeta = (variance = 0) => {
   if (variance >= 0) {
-    return { label: 'Tiết kiệm', textClass: 'text-success', color: 'var(--color-success)' }
+    return { label: 'Ngân sách còn lại', textClass: 'text-success', color: 'var(--color-success)' }
   }
 
   return { label: 'Vượt ngân sách', textClass: 'text-danger', color: 'var(--color-danger)' }

@@ -103,11 +103,11 @@ export const ProjectFinancialsTable = ({ data = [] }) => {
     },
     {
       key: 'actualCost',
-      header: 'Đã chi',
+      header: 'Vật tư đã duyệt',
       width: 'w-40',
       numeric: true,
       sortable: true,
-      render: (row) => (budgetOf(row) > 0 ? formatMoney(costOf(row)) : '—'),
+      render: (row) => (row.actualCost != null ? formatMoney(row.actualCost) : '—'),
     },
     { key: 'variance', header: 'Chênh lệch', width: 'w-52', numeric: true, sortable: true, render: (row) => <Variance row={row} /> },
   ]
@@ -117,7 +117,7 @@ export const ProjectFinancialsTable = ({ data = [] }) => {
       <div className="mb-3 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <h3 className="text-lg font-semibold text-text">Tài chính dự án</h3>
-          <p className="text-sm text-text-secondary">Tiến độ, ngân sách dự kiến và chi phí thực tế của từng dự án.</p>
+          <p className="text-sm text-text-secondary">Tiến độ, ngân sách nội bộ và chi phí vật tư đã duyệt của từng dự án.</p>
         </div>
         <Input
           className="pdf-exclude md:w-72"
@@ -147,6 +147,8 @@ export const ProjectFinancialsTable = ({ data = [] }) => {
             <dl className="grid grid-cols-2 gap-x-3 text-sm">
               <dt className="text-text-secondary">Ngân sách</dt>
               <dd className="text-right tabular-nums">{budgetOf(row) > 0 ? formatMoney(budgetOf(row)) : 'Chưa có'}</dd>
+              <dt className="text-text-secondary">Vật tư đã duyệt</dt>
+              <dd className="text-right tabular-nums">{row.actualCost != null ? formatMoney(row.actualCost) : '—'}</dd>
               <dt className="text-text-secondary">Chênh lệch</dt>
               <dd className="text-right tabular-nums">
                 <Variance row={row} />

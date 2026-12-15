@@ -2,7 +2,7 @@
 
 Agent mới đọc file này thay vì đọc lại lịch sử chat. Cập nhật khi xong một phân hệ hoặc khi trạng thái môi trường đổi. Chi tiết từng thay đổi ở `nhat-ky-ai.md`.
 
-Cập nhật ngày 15/12/2026, sau phân hệ 3.
+Cập nhật ngày 15/12/2026, sau phân hệ 4.
 
 ## Đã xong
 
@@ -17,16 +17,20 @@ Cập nhật ngày 15/12/2026, sau phân hệ 3.
   - Trong chi tiết dự án, tab **Nghiệm thu** có phiếu, lịch thanh toán và ghi thu. Phiếu chọn từ công việc đã hoàn thành. Khách xác nhận hoặc yêu cầu xử lý lại tại **Cần duyệt**, sau đó có thể tải biên bản PDF.
   - Cổng có trang **Thanh toán** và tổng hợp **Còn phải thu**, **Đến hạn chưa thu**. Hợp đồng dùng tổng tỷ lệ 100%, phần phát sinh và sai số làm tròn vào đợt quyết toán. Khoản giữ lại đến hạn theo ngày hết hạn bảo hành nhập trong lịch.
   - Lịch có thể thay thế trước lần ghi thu đầu tiên. Mỗi lần ghi thu có mã yêu cầu để xử lý gửi lại và được lưu riêng với người ghi nhận. Nhật ký tài chính áp dụng quyền theo dự án.
-- Kiểm thử server đạt 80 bài, gồm kiểm thử phân quyền và ghi thu đồng thời.
+- **Phân hệ 4** (vật tư):
+  - Tab **Vật tư** trong chi tiết dự án. Thợ hoặc giám sát gửi đề xuất cho hạng mục dương của hợp đồng đã ký, có thể tải một ảnh riêng tư. Trưởng hoặc Phó dự án duyệt, từ chối và điều chỉnh giá sau khi mua.
+  - Mỗi lần điều chỉnh lưu giá trước, giá sau và lý do. API của thợ và giám sát giới hạn theo người đề xuất, ẩn số tiền và ghi chú điều chỉnh. Khách hàng bị chặn truy cập phân hệ.
+  - Chi phí dự án lấy từ các phiếu đã duyệt qua `project_material_costs`. Cột `projects.actual_cost` cũ chỉ còn để tương thích với seed GR2. Chi tiết hạng mục, báo cáo và Excel lấy chi phí từ phiếu vật tư.
+- Kiểm thử server đạt 83 bài, gồm kiểm thử phân quyền, ghi thu đồng thời và cập nhật chi phí vật tư đồng thời.
 
 ## Còn lại trong phạm vi
 
-- Phân hệ 4 (vật tư), 5 (bảo hành; "khách gửi yêu cầu bảo hành" trên cổng làm cùng), 6 (CI, triển khai).
+- Phân hệ 5 (bảo hành, gồm yêu cầu từ cổng khách hàng) và 6 (CI, triển khai).
 - Việc chờ quyết: xem `viec-cho-quyet-dinh.md` (QĐ-01, 04, 05, 08–14, 16, 17, 25).
 
 ## Môi trường
 
-- **Supabase** (dùng chung dev và demo): đã sao lưu dữ liệu và chạy migration 001–013. Không chạy `db:seed`/`db:reset`. Migration 010 đổi các ENUM cũ sang VARCHAR, 012 đặt lại CHECK, 013 tạo các bảng nghiệm thu và thanh toán có RLS.
+- **Supabase** (dùng chung dev và demo): đã sao lưu dữ liệu và chạy migration 001–014. Không chạy `db:seed`/`db:reset`. Migration 013 tạo các bảng nghiệm thu và thanh toán có RLS. Migration 014 tạo bảng vật tư có RLS và view tổng hợp chi phí theo dự án.
 - **Dữ liệu demo trên Supabase** (QĐ-02): dự án "Biệt thự Thảo Điền" có hợp đồng HĐ-2026/012, 3 phiếu phát sinh (PS-02 chờ khách), 2 bản thiết kế (phối cảnh phòng khách chờ khách), tài khoản khách `hoang.nguyen@gmail.com`; mật khẩu chỉ lưu trên máy sinh viên. Bản thiết kế mẫu chưa có tệp thật. Supabase không có `designer1@`, `manager2@` như seed; `manager1@` trên Supabase là BOD.
 - **Storage:** 25/53 tệp cũ đã chép sang `housef-private`; 28 tệp còn lại vốn không tồn tại (URL seed). Bucket cũ `evidences` giữ đến sau demo 24/12 (sinh viên chốt 15/12), sau đó hỏi lại rồi mới xoá.
 - **Máy sinh viên:** repo ở `D:\STUDY\HUST\Subject\DATN\housef`. Việc cần Supabase thật (migrate, storage) chạy ở đó; sao lưu trước mỗi lần vào `D:\STUDY\HUST\Subject\DATN\backup-supabase\`.
