@@ -14,6 +14,8 @@ import Contract from './contract.js'
 import BoqItem from './boq-item.js'
 import ChangeOrder from './change-order.js'
 import ChangeOrderItem from './change-order-item.js'
+import Design from './design.js'
+import DesignVersion from './design-version.js'
 
 // ============================================================================
 // ASSOCIATIONS (Quan hệ giữa các bảng)
@@ -132,6 +134,15 @@ ActivityLog.belongsTo(Task, {
   as: 'task' 
 })
 
+// --------------------------------------------------------------------------
+// Project <-> Design <-> DesignVersion
+// --------------------------------------------------------------------------
+Project.hasMany(Design, { foreignKey: 'project_id', as: 'designs' })
+Design.belongsTo(Project, { foreignKey: 'project_id', as: 'project' })
+Design.hasMany(DesignVersion, { foreignKey: 'design_id', as: 'versions' })
+DesignVersion.belongsTo(Design, { foreignKey: 'design_id', as: 'design' })
+DesignVersion.belongsTo(User, { foreignKey: 'uploaded_by', as: 'uploader' })
+
 export {
   sequelize,
   User,
@@ -149,4 +160,6 @@ export {
   BoqItem,
   ChangeOrder,
   ChangeOrderItem,
+  Design,
+  DesignVersion,
 }

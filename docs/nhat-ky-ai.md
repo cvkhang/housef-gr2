@@ -6,6 +6,22 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Bản thiết kế theo phiên bản, khách duyệt trên cổng
+
+- **Làm gì:**
+  - Hai bảng mới (migration 011): `designs` (một bản vẽ, ví dụ "Mặt bằng tầng 1") và `design_versions` (v1, v2… đánh số riêng cho từng bản vẽ, mỗi phiên bản một tệp). Trạng thái phiên bản: chờ khách duyệt, đã duyệt, khách yêu cầu sửa, đã thay thế.
+  - Nội bộ: tab "Thiết kế" trong chi tiết dự án. Trưởng/Phó/Thiết kế (và ADMIN) tạo bản vẽ, tải phiên bản mới; phiên bản đang chờ bị thay bằng bản mới thì chuyển "đã thay thế". Trưởng/Phó ghi nhận khách duyệt hoặc yêu cầu sửa thay khách (bắt buộc ghi khách đồng ý bằng cách nào, bằng chứng tuỳ chọn), có lịch sử duyệt và nút "Sao chép link cho khách".
+  - Cổng khách: mục "Bản thiết kế" trong trang Cần duyệt, trang chi tiết bản vẽ với nút "Duyệt phiên bản N" và "Cần sửa" (bắt buộc ghi ý kiến). Khách duyệt thì quản lý dự án nhận thông báo. Số trên biểu tượng Cần duyệt cộng cả phiếu phát sinh và bản vẽ đang chờ.
+  - Tách ô chọn ảnh bằng chứng thành component chung `EvidenceInput` (phiếu phát sinh và bản thiết kế dùng chung).
+- **Vì sao:** bước 5 của phân hệ 2, theo QĐ-20 và QĐ-21.
+- **File chính:** `database/migrations/011_designs.sql`, `server/src/services/design.service.js`, `server/src/routes/design.routes.js`, `server/src/routes/portal.routes.js`, `client/src/features/designs/`, `client/src/features/portal/pages/PortalDesign.jsx`, `client/src/components/ui/EvidenceInput.jsx`.
+- **Nên hiểu:**
+  - Chỉ phiên bản mới nhất được duyệt; tải phiên bản mới dùng `SELECT ... FOR UPDATE` trên phiên bản cuối để hai người tải cùng lúc không trùng số phiên bản (thêm ràng buộc UNIQUE `(design_id, version_no)` làm chốt chặn cuối).
+  - Tệp được tải lên Storage trước khi mở transaction, để transaction không giữ khoá trong lúc chờ mạng.
+  - Khách mở bản vẽ của dự án khác nhận 404 (`assertCustomerOwnsProject`), không lộ việc bản vẽ có tồn tại.
+- **Chưa làm, cần sinh viên quyết:** QĐ-24, giới hạn 10 MB cho tệp bản vẽ. Loại thông báo `DESIGN_SUBMITTED` đã có trong CHECK nhưng chưa gửi khi tải phiên bản mới (khách không có trang thông báo riêng; quản lý gửi link qua Zalo theo QĐ-23).
+- **Kiểm tra:** server `yarn lint` đạt, `yarn test` 77/77 đạt (thêm `tests/api/designs.test.js`, có test khách xem bản vẽ dự án khác bị 404, thợ không tải được phiên bản); client `yarn lint` 0 lỗi 0 cảnh báo, `yarn build` đạt; Playwright: tab Thiết kế nội bộ, trang Cần duyệt và chi tiết bản vẽ trên iPhone 13 không tràn ngang. Trên Supabase cần chạy migration 011.
+
 ## 15/12/2026 · Khách duyệt phiếu phát sinh trên cổng khách hàng
 
 - **Làm gì:**

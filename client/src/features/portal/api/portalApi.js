@@ -39,3 +39,18 @@ export const downloadPortalChangeOrderPdf = async (id) => {
   const response = await apiClient.get(`/portal/change-orders/${id}/pdf`, { responseType: 'blob' });
   return response.data;
 };
+
+export const fetchPortalDesigns = async (projectId, params) => {
+  const response = await apiClient.get(`/portal/projects/${projectId}/designs`, { params });
+  return response.data.data;
+};
+
+export const fetchPortalDesign = async (id) => {
+  const response = await apiClient.get(`/portal/designs/${id}`);
+  return response.data.data;
+};
+
+export const decidePortalDesignVersion = async (versionId, approved, note) => {
+  const response = await apiClient.post(`/portal/design-versions/${versionId}/${approved ? 'approve' : 'request-changes'}`, { note });
+  return response.data.data;
+};

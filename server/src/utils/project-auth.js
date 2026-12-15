@@ -125,6 +125,28 @@ export const assertCanManageFinance = async (projectId, user) => {
 }
 
 /**
+ * Chặn người không phải quản lý dự án: ADMIN hoặc LEAD, DEPUTY của dự án.
+ * Dùng cho việc ghi nhận thay khách (duyệt bản thiết kế).
+ */
+export const assertCanManageProject = async (projectId, user, message = 'Chỉ Trưởng/Phó dự án được làm việc này') => {
+  if (user.role === 'ADMIN') return
+  if (!(await canManageProject(projectId, user.userId))) {
+    throw new AppError(403, message, 'FORBIDDEN')
+  }
+}
+
+/**
+ * Tải bản thiết kế lên: ADMIN, Trưởng/Phó và người thiết kế (DESIGNER) của dự án.
+ */
+export const assertCanUploadDesign = async (projectId, user) => {
+  if (user.role === 'ADMIN') return
+  const role = await getProjectRole(projectId, user.userId)
+  if (![...MANAGEMENT_ROLES, 'DESIGNER'].includes(role)) {
+    throw new AppError(403, 'Chỉ Trưởng/Phó dự án và người thiết kế được tải bản thiết kế', 'FORBIDDEN')
+  }
+}
+
+/**
  * Cổng khách hàng: khách chỉ xem dự án của chính mình (projects.customer_id).
  * Dự án của khách khác trả 404 chứ không 403, để khách không dò được id dự án nào tồn tại.
  * Trả về dự án (chỉ các cột `attributes`) để service dùng luôn, khỏi truy vấn lại.

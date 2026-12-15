@@ -6,7 +6,7 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 
 
 ## Cách dùng
 
-- **Thêm việc:** khi gặp việc cần sinh viên quyết, agent thêm một dòng vào bảng và một mục chi tiết, mã tiếp theo (đã dùng tới `QĐ-23`, việc mới bắt đầu từ `QĐ-24`). Mục "Chưa làm, cần sinh viên quyết" trong `docs/nhat-ky-ai.md` vẫn ghi như cũ, nhưng phải có mặt ở đây.
+- **Thêm việc:** khi gặp việc cần sinh viên quyết, agent thêm một dòng vào bảng và một mục chi tiết, mã tiếp theo (đã dùng tới `QĐ-24`, việc mới bắt đầu từ `QĐ-25`). Mục "Chưa làm, cần sinh viên quyết" trong `docs/nhat-ky-ai.md` vẫn ghi như cũ, nhưng phải có mặt ở đây.
 - **Khi đã quyết:** điền dòng "Đã chốt" (ngày, lựa chọn, ai chốt), đổi trạng thái thành `Đã quyết`, rồi chuyển mục xuống phần "Đã quyết". Quyết định ảnh hưởng tới quy tắc nghiệp vụ thì sinh viên ghi thêm vào `docs/datn/quyet-dinh.md` (chỉ có trên máy).
 - **Trạng thái:** `Chờ quyết` · `Đã quyết` · `Để sau` (đã cân nhắc, cố ý chưa làm trong ĐATN).
 - **Ưu tiên:** `Trước demo` (cần trước 24/12/2026) · `Nên làm` · `Thấp`.
@@ -28,6 +28,7 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 
 | QĐ-12 | Xử lý `SIGTERM` để Render deploy không cắt ngang request | Triển khai | 13/12/2026 | Nên làm | Chờ quyết |
 | QĐ-13 | Dự toán của một hợp đồng trả về đủ, không phân trang | Phân hệ 1 | 14/12/2026 | Thấp | Chờ quyết |
 | QĐ-14 | Ô chọn khách trong form dự án chỉ tải 100 khách đầu | Phân hệ 1 | 14/12/2026 | Thấp | Chờ quyết |
+| QĐ-24 | Giới hạn dung lượng tệp bản thiết kế (đang 10 MB) | Phân hệ 2 | 15/12/2026 | Nên làm | Chờ quyết |
 | QĐ-16 | Sắp xếp danh sách dự án, người dùng phía server | Giao diện | 13/12/2026 | Thấp | Chờ quyết |
 | QĐ-17 | Biểu đồ Gantt tự cuộn tới hôm nay | Giao diện | 13/12/2026 | Thấp | Chờ quyết |
 
@@ -143,6 +144,14 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 
 - **Lựa chọn:** (a) sửa; (b) giữ.
 - **Đề xuất:** (b), chỉ thấy rõ với dữ liệu mẫu cũ.
 - **Nguồn:** nhật ký mục 13/12/2026 "Chuyển toàn bộ màn hình sang nền giao diện mới".
+- **Đã chốt:**
+
+### QĐ-24 · Giới hạn dung lượng tệp bản thiết kế
+
+- **Bối cảnh:** QĐ-20 ghi "xem lại giới hạn 10 MB". Hiện tệp bản vẽ (JPG, PNG, WEBP, PDF) tối đa 10 MB (`uploadDrawing` trong `server/src/middleware/upload.js`). Bản PDF xuất từ phần mềm thiết kế nhiều trang có thể vượt 10 MB. Gói Supabase miễn phí giới hạn 50 MB mỗi tệp và 1 GB tổng.
+- **Lựa chọn:** (a) giữ 10 MB, nhân viên nén PDF trước khi tải; (b) nâng lên 25 MB; (c) nâng lên 50 MB.
+- **Đề xuất:** (a) cho bản demo, đủ với ảnh phối cảnh và PDF vài trang; đổi chỉ là sửa một con số.
+- **Nguồn:** nhật ký mục 15/12/2026 "Bản thiết kế theo phiên bản".
 - **Đã chốt:**
 
 ## Đã quyết

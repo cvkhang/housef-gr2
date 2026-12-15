@@ -18,3 +18,10 @@ export const PORTAL_CHANGE_ORDER_STATUS = {
   APPROVED: { label: 'Đã duyệt', tone: 'success' },
   REJECTED: { label: 'Đã từ chối', tone: 'danger' },
 };
+
+export const PORTAL_DESIGN_STATUS = {
+  PENDING_CUSTOMER: { label: 'Chờ bạn duyệt', tone: 'warning' },
+  APPROVED: { label: 'Đã duyệt', tone: 'success' },
+  CHANGES_REQUESTED: { label: 'Đã yêu cầu sửa', tone: 'danger' },
+  SUPERSEDED: { label: 'Đã có bản mới', tone: 'neutral' },
+};

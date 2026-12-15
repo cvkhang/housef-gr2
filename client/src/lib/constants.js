@@ -189,3 +189,17 @@ export const CHANGE_ORDER_STATUS_TONES = {
   REJECTED: 'danger',
   CANCELLED: 'neutral',
 }
+
+export const DESIGN_VERSION_STATUS_LABELS = {
+  PENDING_CUSTOMER: 'Chờ khách duyệt',
+  APPROVED: 'Khách đã duyệt',
+  CHANGES_REQUESTED: 'Khách yêu cầu sửa',
+  SUPERSEDED: 'Đã có bản mới',
+}
+
+export const DESIGN_VERSION_STATUS_TONES = {
+  PENDING_CUSTOMER: 'warning',
+  APPROVED: 'success',
+  CHANGES_REQUESTED: 'danger',
+  SUPERSEDED: 'neutral',
+}

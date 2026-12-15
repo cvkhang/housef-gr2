@@ -15,7 +15,7 @@ export default function PortalShell() {
   const currentId = projectId ?? (projects[0] ? String(projects[0].id) : null);
   const current = projects.find((p) => String(p.id) === currentId);
   const { data: overview } = usePortalProject(currentId);
-  const pending = overview?.pendingChangeOrders ?? 0;
+  const pending = (overview?.pendingChangeOrders ?? 0) + (overview?.pendingDesigns ?? 0);
 
   const nav = [
     currentId && { to: `/portal/p/${currentId}`, label: 'Tiến độ', icon: ClipboardList, end: true },
@@ -99,7 +99,7 @@ function CountBadge({ count, className = '' }) {
   return (
     <span className={`min-w-4 rounded-sm bg-danger px-1 text-center text-xs leading-4 font-medium text-on-brand tabular-nums ${className}`}>
       {count > 9 ? '9+' : count}
-      <span className="sr-only"> phiếu chờ duyệt</span>
+      <span className="sr-only"> mục chờ duyệt</span>
     </span>
   );
 }

@@ -2,9 +2,12 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { saveBlob } from '../../../lib/utils';
 import {
   decidePortalChangeOrder,
+  decidePortalDesignVersion,
   downloadPortalChangeOrderPdf,
   fetchPortalChangeOrder,
   fetchPortalChangeOrders,
+  fetchPortalDesign,
+  fetchPortalDesigns,
   fetchPortalPhotos,
   fetchPortalProject,
   fetchPortalProjects,
@@ -61,3 +64,29 @@ export const useDownloadPortalChangeOrderPdf = () =>
     mutationFn: ({ id }) => downloadPortalChangeOrderPdf(id),
     onSuccess: (blob, { fileName }) => saveBlob(blob, fileName),
   });
+
+// URL bản vẽ ký có hạn 1 giờ: giữ cache ngắn hơn hạn.
+export const usePortalDesigns = (projectId, params) =>
+  useQuery({
+    queryKey: ['portal', 'projects', projectId, 'designs', params],
+    queryFn: () => fetchPortalDesigns(projectId, params),
+    enabled: Boolean(projectId),
+    placeholderData: keepPreviousData,
+  });
+
+export const usePortalDesign = (id) =>
+  useQuery({
+    queryKey: ['portal', 'designs', id],
+    queryFn: () => fetchPortalDesign(id),
+    enabled: Boolean(id),
+    staleTime: 30 * 60 * 1000,
+    gcTime: 45 * 60 * 1000,
+  });
+
+export const useDecidePortalDesign = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ versionId, approved, note }) => decidePortalDesignVersion(versionId, approved, note),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['portal'] }),
+  });
+};

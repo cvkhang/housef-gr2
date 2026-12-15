@@ -20,6 +20,7 @@ import useAuthStore from '../../../stores/useAuthStore';
 import { BurndownChart } from '../../reports/components/BurndownChart';
 import { fetchBurndown } from '../../reports/api/reportApi';
 import ContractPanel from '../../contracts/components/ContractPanel';
+import DesignPanel from '../../designs/components/DesignPanel';
 import KanbanBoard from '../../tasks/components/KanbanBoard';
 import TaskForm from '../../tasks/components/TaskForm';
 import { useUpdateTaskStatus } from '../../tasks/hooks/useTasks';
@@ -33,6 +34,7 @@ const VIEW_TABS = [
   { value: 'kanban', label: 'Công việc' },
   { value: 'timeline', label: 'Tiến độ' },
   { value: 'contract', label: 'Hợp đồng' },
+  { value: 'designs', label: 'Thiết kế' },
 ];
 
 function InfoItem({ label, children }) {
@@ -217,7 +219,7 @@ export default function ProjectDetail() {
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <Tabs items={VIEW_TABS} value={view} onChange={setView} label="Nội dung dự án" className="flex-1" />
-        {view !== 'contract' && (
+        {(view === 'kanban' || view === 'timeline') && (
           <Button icon={Plus} onClick={() => setIsTaskFormOpen(true)}>
             Thêm công việc
           </Button>
@@ -226,6 +228,8 @@ export default function ProjectDetail() {
 
       {view === 'contract' ? (
         <ContractPanel projectId={projectId} />
+      ) : view === 'designs' ? (
+        <DesignPanel projectId={projectId} />
       ) : view === 'timeline' ? (
         <div className="flex flex-col gap-6">
           <GanttChart tasks={tasks} projectStart={project.startDate} projectEnd={project.endDate} />

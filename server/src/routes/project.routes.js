@@ -7,12 +7,14 @@ import asyncHandler from '../middleware/async-handler.js'
 import * as projectController from '../controllers/project.controller.js'
 import projectTasksRoutes from './project-tasks.routes.js'
 import { projectContractRouter } from './contract.routes.js'
+import { projectDesignRouter } from './design.routes.js'
 
 const router = Router()
 
 router.use(authMiddleware)
 router.use('/:projectId/tasks', projectTasksRoutes)
 router.use('/:projectId/contract', projectContractRouter)
+router.use('/:projectId/designs', projectDesignRouter)
 
 router.get(
   '/',

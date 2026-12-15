@@ -27,3 +27,15 @@ export const upload = multer({
   },
   fileFilter
 })
+
+// Bản thiết kế khách xem trên điện thoại: chỉ ảnh và PDF, không nhận Word.
+const DRAWING_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+
+export const uploadDrawing = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (DRAWING_TYPES.includes(file.mimetype)) cb(null, true)
+    else cb(new AppError(400, 'Bản thiết kế chỉ nhận JPG, PNG, WEBP hoặc PDF.', 'INVALID_FILE_TYPE'), false)
+  },
+})

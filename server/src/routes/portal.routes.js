@@ -39,4 +39,21 @@ router.post(
   asyncHandler(portalController.rejectChangeOrder),
 )
 
+router.get('/projects/:id/designs', [idParam, ...paging, validate], asyncHandler(portalController.listDesigns))
+router.get('/designs/:id', [idParam, validate], asyncHandler(portalController.getDesign))
+router.post(
+  '/design-versions/:id/approve',
+  [idParam, body('note').optional({ values: 'falsy' }).isString().trim().isLength({ max: 1000 }), validate],
+  asyncHandler(portalController.approveDesignVersion),
+)
+router.post(
+  '/design-versions/:id/request-changes',
+  [
+    idParam,
+    body('note').isString().trim().notEmpty().withMessage('Ghi rõ bạn muốn sửa gì để HouseF chỉnh bản vẽ').isLength({ max: 2000 }),
+    validate,
+  ],
+  asyncHandler(portalController.requestDesignChanges),
+)
+
 export default router
