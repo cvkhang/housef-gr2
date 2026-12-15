@@ -6,6 +6,17 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Dữ liệu mẫu cổng khách hàng, khôi phục ràng buộc CHECK
+
+- **Làm gì:**
+  - Seed mới `database/seeds/090_portal.sql`: tài khoản khách cho "Anh Nguyễn Hoàng" (dự án Biệt thự Thảo Điền, mật khẩu như các tài khoản mẫu, không bắt đổi mật khẩu để demo đăng nhập ngay) và hai bản thiết kế: "Mặt bằng tầng 1" có v1 khách yêu cầu sửa trên cổng, v2 Trưởng dự án ghi nhận thay khách duyệt; "Phối cảnh phòng khách" v1 đang chờ khách duyệt. Có nhật ký hoạt động tương ứng.
+  - Migration 012 đặt lại các CHECK của 001 cho 11 cột (phòng ban, trạng thái người dùng; loại và trạng thái dự án; vai trò trong dự án; phòng ban, độ ưu tiên, trạng thái công việc; kết luận và điểm chấm). Trên Supabase các cột này từng là ENUM nên không có CHECK; sau khi 010 đổi sang VARCHAR thì CSDL nhận mọi chuỗi.
+- **Vì sao:** bước 6 của phân hệ 2 (dữ liệu demo cho cổng), và lỗ hổng ràng buộc do 010 để lại trên Supabase.
+- **File chính:** `database/seeds/090_portal.sql`, `database/migrations/012_restore_checks.sql`.
+- **Nên hiểu:** ràng buộc CHECK ở CSDL là lớp chặn cuối, kể cả khi code có lỗi hay ai đó sửa tay trong Supabase; migration 012 dùng đúng tên mặc định PostgreSQL đặt cho CHECK trong 001 nên chạy được trên cả CSDL mới lẫn Supabase.
+- **Chưa làm, cần sinh viên quyết:** seed 090 không chạy trên Supabase (không được `db:seed` khi đã có dữ liệu); đưa dữ liệu mẫu lên bản demo thì quyết cùng QĐ-02. Tệp bản vẽ trong seed không có trong Storage nên giao diện hiện "Chưa mở được tệp".
+- **Kiểm tra:** `db:migrate` và `db:seed` trên CSDL trống đạt (12 migration, 10 seed); đăng nhập khách mẫu, API cổng trả đúng 2 bản thiết kế; server `yarn lint` đạt, `yarn test` 77/77 đạt. Playwright trên iPhone 13 với dữ liệu mẫu: Tiến độ, Cần duyệt, Ảnh công trình, Tài khoản, chi tiết bản vẽ, chi tiết phiếu phát sinh đều không tràn ngang, không lỗi trang.
+
 ## 15/12/2026 · Bản thiết kế theo phiên bản, khách duyệt trên cổng
 
 - **Làm gì:**

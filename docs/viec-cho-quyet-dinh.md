@@ -150,7 +150,7 @@ Cập nhật lần cuối: 15/12/2026. Hiện có 14 việc chờ, trong đó 5 
 
 - **Bối cảnh:** QĐ-20 ghi "xem lại giới hạn 10 MB". Hiện tệp bản vẽ (JPG, PNG, WEBP, PDF) tối đa 10 MB (`uploadDrawing` trong `server/src/middleware/upload.js`). Bản PDF xuất từ phần mềm thiết kế nhiều trang có thể vượt 10 MB. Gói Supabase miễn phí giới hạn 50 MB mỗi tệp và 1 GB tổng.
 - **Lựa chọn:** (a) giữ 10 MB, nhân viên nén PDF trước khi tải; (b) nâng lên 25 MB; (c) nâng lên 50 MB.
-- **Đề xuất:** (a) cho bản demo, đủ với ảnh phối cảnh và PDF vài trang; đổi chỉ là sửa một con số.
+- **Đề xuất:** (a) cho bản demo, đủ với ảnh phối cảnh và PDF vài trang. Nếu đổi phải sửa hai chỗ: `uploadDrawing` trong code và giới hạn tệp của bucket `housef-private` trên Supabase (bucket cũng đang đặt 10 MB).
 - **Nguồn:** nhật ký mục 15/12/2026 "Bản thiết kế theo phiên bản".
 - **Đã chốt:**
 
