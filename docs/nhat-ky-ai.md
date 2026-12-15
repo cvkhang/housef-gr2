@@ -6,6 +6,14 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 15/12/2026 · Sửa migration 008 cho Supabase (cột role kiểu ENUM)
+
+- **Làm gì:** migration `008_customer_accounts.sql` đổi `users.role` sang `VARCHAR(20)` trước khi thêm vai trò `CUSTOMER`.
+- **Vì sao:** chạy 008 trên Supabase báo lỗi `invalid input value for enum enum_users_role: "CUSTOMER"`. Trên Supabase, cột này là ENUM do Sequelize `sync` tạo từ thời GR2, khác `001_init_schema.sql` (VARCHAR). CSDL thử tạo từ migration nên không gặp. Migration lỗi đã tự hoàn tác, không để lại thay đổi dở.
+- **File chính:** `database/migrations/008_customer_accounts.sql`.
+- **Nên hiểu:** schema trên Supabase có thể khác file migration ở các bảng cũ: 13 cột khác vẫn là ENUM (ví dụ `notifications.type`, `notifications.reference_type`). Migration sau này thêm giá trị mới cho các cột đó cũng phải đổi kiểu cột trước.
+- **Kiểm tra:** chạy 008 trên một CSDL thử dựng cột `role` kiểu ENUM như Supabase: đạt, thêm được tài khoản `CUSTOMER`. Chạy trên CSDL tạo từ migration (cột VARCHAR): không đổi gì.
+
 ## 15/12/2026 · Tài khoản khách hàng, đổi mật khẩu, chặn khách khỏi API nội bộ, bỏ Socket.IO
 
 - **Làm gì:**

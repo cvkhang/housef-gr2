@@ -7,6 +7,11 @@
 -- ============================================================================
 BEGIN;
 
+-- Supabase (tạo từ thời GR2 bằng Sequelize sync) có users.role kiểu ENUM enum_users_role,
+-- khác 001_init_schema.sql (VARCHAR). Đưa về VARCHAR để thêm được 'CUSTOMER'; với CSDL
+-- tạo từ migration thì cột đã là VARCHAR(20) nên lệnh này không đổi gì.
+ALTER TABLE users ALTER COLUMN role TYPE VARCHAR(20) USING role::text;
+
 ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
 ALTER TABLE users ADD CONSTRAINT users_role_check
   CHECK (role IN ('ADMIN', 'MANAGER', 'STAFF', 'BOD', 'CUSTOMER'));
