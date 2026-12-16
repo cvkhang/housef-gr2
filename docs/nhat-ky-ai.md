@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 16/12/2026 · QĐ-11 · Lớp phủ và nút nguy hiểm
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** Ghi độ đục 70% và màu chữ on-brand cho nút danger.
+- **Vì sao:** Đồng bộ tài liệu với giao diện đã duyệt.
+- **File chính:** `DESIGN.md`.
+- **Nên hiểu:** Màu chữ thay đổi theo chế độ sáng và tối.
+- **Kiểm tra:** Đối chiếu Drawer, ConfirmDialog, Button và index.css.
+
 ## 16/12/2026 · QĐ-05 và QĐ-12 · Triển khai
 
 - **Agent thực hiện:** Codex.

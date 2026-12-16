@@ -33,7 +33,7 @@ Màu khai báo bằng biến CSS, dùng qua token Tailwind (mục 9). Trong JSX 
 | `brand-hover` | `#435a27` | `#9fbb6e` | Hover nút chính |
 | `brand-soft` | `#eef2e4` | `#25301a` | Nền mục đang chọn trong menu, nền nhấn nhẹ |
 | `brand-text` | `#3f5624` | `#a9c47a` | Link, chữ màu thương hiệu |
-| `on-brand` | `#ffffff` | `#131312` | Chữ trên nền `brand` |
+| `on-brand` | `#ffffff` | `#131312` | Chữ trên nền `brand` và nút `danger` |
 | `success` / `success-soft` | `#0e7a62` / `#e3f3ee` | `#4cc3a1` / `#14302a` | Đã duyệt, đã thu đủ, hoàn thành |
 | `warning` / `warning-soft` | `#9a5b00` / `#fbf0dc` | `#e0a44a` / `#33271a` | Chờ duyệt, sắp đến hạn |
 | `danger` / `danger-soft` | `#b4281f` / `#fbe9e7` | `#f0776b` / `#3a1d1a` | Từ chối, quá hạn, lỗi, xóa |
@@ -121,7 +121,7 @@ Mọi màn hình chỉ dùng component trong `client/src/components/ui`. Thiếu
 | `primary` | Nền `brand`, chữ `on-brand` | Hành động chính, tối đa 1 nút mỗi màn hình hoặc panel |
 | `secondary` | Nền `surface`, viền `border-strong`, chữ `text` | Hành động phụ |
 | `ghost` | Không nền, chữ `text-secondary`, hover nền `subtle` | Hành động trong bảng, thanh công cụ |
-| `danger` | Nền `danger`, chữ trắng | Chỉ dùng trong hộp xác nhận xóa hoặc từ chối |
+| `danger` | Nền `danger`, chữ `on-brand` (sáng `#ffffff`, tối `#131312`) | Chỉ dùng trong hộp xác nhận xóa hoặc từ chối |
 
 - Cao 36 px trên máy tính, 44 px trên điện thoại. Chữ `text-sm`, đậm 500. Icon (nếu có) 16 px, nằm bên trái chữ.
 - Khi đang xử lý: giữ nguyên chữ, thêm vòng xoay, khóa nút.
@@ -167,6 +167,8 @@ Badge cao 22 px, bo 4 px, chữ `text-xs` đậm 500, có chấm tròn 6 px bên
 Tên trạng thái hiển thị bằng tiếng Việt, định nghĩa một lần trong `client/src/lib/constants.js`.
 
 ### 6.5. Panel trượt (Drawer)
+
+Drawer và ConfirmDialog dùng lớp phủ màu nền `bg` với độ đục 70% (`bg-bg/70`) ở cả hai chế độ.
 
 - Dùng để xem và chỉnh sửa chi tiết một mục (hạng mục, phiếu phát sinh, nhiệm vụ, đợt thanh toán). Trượt vào từ bên phải, rộng 480 px (form đơn giản) hoặc 640 px (phiếu có bảng con). Trên điện thoại chiếm toàn màn hình.
 - Cấu trúc gồm 3 phần:
