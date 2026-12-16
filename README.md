@@ -56,6 +56,15 @@ yarn dev
 
 Mặc định client chạy tại `http://localhost:5173`, server tại `http://localhost:3000`.
 
+## Triển khai
+
+Dùng Node.js 22.x và Yarn 1 cho cả hai thư mục. Cấu hình dịch vụ hiện có theo [render.yaml](render.yaml). Khi tạo mới bằng Blueprint, điền các biến đánh dấu `sync: false` trên Render.
+
+1. Supabase dùng PostgreSQL qua `DATABASE_URL` và bucket riêng tư `housef-private`. Đặt `PROTECTED_DB_REFS` theo mã dự án demo. Trước khi đổi schema, sao lưu, kiểm tra đúng môi trường trong `server/.env` rồi chạy thủ công trong `server/` lần lượt `yarn db:status`, `yarn db:migrate`, `yarn db:status`. Chỉ chạy migration sau khi đã xem các file còn thiếu.
+2. Render dùng nhánh `master`, thư mục `server`. Đặt `CLIENT_URL` bằng origin của Vercel, `JWT_SECRET` bằng chuỗi ngẫu nhiên riêng, điền kết nối cơ sở dữ liệu, `SUPABASE_URL` và `SUPABASE_SERVICE_ROLE_KEY` theo [mẫu môi trường](server/.env.example). Kiểm tra `GET /api/v1/health` trả 200.
+3. Vercel dùng thư mục `client`, preset Vite, lệnh `yarn build`, đầu ra `dist`. Đặt `VITE_API_URL=https://housef.onrender.com/api/v1` cho bản demo. Kiểm tra đăng nhập và tải lại đường dẫn dự án sau deploy.
+4. Chủ dự án cấu hình chờ CI thành công trên dashboard của hai dịch vụ theo QĐ-08.
+
 ## Quy tắc code và nhật ký AI
 
 - `AGENTS.md`: quy tắc chung cho mọi AI agent (Claude Code, Codex, Cursor...) và người viết code: kiến trúc, bảo mật, hiệu năng, lỗi cần tránh, định nghĩa xong việc. `CLAUDE.md` nạp lại file này.

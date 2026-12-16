@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 16/12/2026 · QĐ-05 và QĐ-12 · Triển khai
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** Khai báo Node 22.x, cấu hình Render, hướng dẫn migration tay và đóng server khi nhận SIGTERM.
+- **Vì sao:** Giữ nhất quán môi trường và giảm gián đoạn khi triển khai.
+- **File chính:** `render.yaml`, `server/src/server.js`, `README.md`.
+- **Nên hiểu:** Dừng nhận kết nối, chờ HTTP hoàn tất rồi đóng pool. Giới hạn chờ 25 giây.
+- **Kiểm tra:** Mô phỏng SIGTERM với HTTP cục bộ và pool giả đạt. Client lint, build và server lint đạt trên Node 22.16.0.
+
 ## 16/12/2026 · QĐ-10 · Tổng số dự án
 
 - **Agent thực hiện:** Codex.

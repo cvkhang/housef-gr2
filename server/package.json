@@ -1,4 +1,5 @@
 {
+  "engines": { "node": "22.x" },
   "name": "housef-server",
   "version": "1.0.0",
   "description": "Housef - Interior Design Project Management API",

@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: housef
+    runtime: node
+    plan: free
+    branch: master
+    rootDir: server
+    buildCommand: yarn install --frozen-lockfile --production=false
+    startCommand: node src/server.js
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: CLIENT_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: PROTECTED_DB_REFS
+        sync: false
