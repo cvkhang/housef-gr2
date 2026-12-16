@@ -27,7 +27,9 @@ export const uploadFile = async (folder, file) => {
 
 /** Xoá tệp trên Storage theo đường dẫn đã lưu trong CSDL. */
 export const removeFile = async (filePath) => {
-  if (filePath) await supabase.storage.from(PRIVATE_BUCKET).remove([filePath])
+  if (!filePath) return
+  const { error } = await supabase.storage.from(PRIVATE_BUCKET).remove([filePath])
+  if (error) console.error('[Storage] File removal failed', error.statusCode)
 }
 
 /**

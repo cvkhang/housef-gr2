@@ -4,7 +4,7 @@ import {
   assertCanViewProject, assertCanManageFinance, assertCustomerOwnsProject, canViewFinance, getProjectManagerIds,
 } from '../utils/project-auth.js'
 import { logActivity } from './activity.service.js'
-import { signPaths, uploadFile } from './storage.service.js'
+import { removeFile, signPaths, uploadFile } from './storage.service.js'
 
 const ITEM_MONEY_FIELDS = ['unitPrice', 'amount']
 // Ảnh bằng chứng thường là ảnh tin nhắn có giá tiền, tên, số điện thoại của khách: chỉ người xem được tiền mới thấy.
@@ -228,47 +228,50 @@ const applyApproval = async (pending, contract, decision, transaction) => {
      RETURNING (current_value - :total)::text AS "from", current_value::text AS "to"`,
     { replacements: { total: pending.totalAmount, contractId: contract.id }, transaction },
   )
-  return { order: pending, ...rows[0] }
+  return rows[0]
 }
 
-const logApproval = (userId, order, { via, note, evidencePath = null, from, to }) =>
-  Promise.all([
-    logActivity(userId, 'APPROVE', 'CHANGE_ORDER', order.id, {
-      code: order.code, via, note, evidencePath, totalAmount: order.totalAmount,
-    }),
-    logActivity(userId, 'VALUE_CHANGE', 'CONTRACT', order.contractId, {
+const recordDecision = async (order, contract, approved, decision, transaction) => {
+  const { decidedBy, decisionVia: via, decisionNote: note, decisionEvidencePath: evidencePath } = decision
+  const details = { code: order.code, via, note, evidencePath }
+  if (approved) {
+    const { from, to } = await applyApproval(order, contract, decision, transaction)
+    await logActivity(decidedBy, 'APPROVE', 'CHANGE_ORDER', order.id, {
+      ...details, totalAmount: order.totalAmount,
+    }, transaction)
+    await logActivity(decidedBy, 'VALUE_CHANGE', 'CONTRACT', contract.id, {
       changeOrderId: order.id, code: order.code, from, to,
-    }),
-  ])
+    }, transaction)
+  } else {
+    await order.update({ status: 'REJECTED', decidedAt: new Date(), ...decision }, { transaction })
+    await logActivity(decidedBy, 'REJECT', 'CHANGE_ORDER', order.id, details, transaction)
+  }
+  return { order, projectId: contract.projectId }
+}
 
-export const approveChangeOrder = async (id, { note }, file, user) => {
-  // Kiểm tra quyền trước khi tải file, để người không có quyền không đẩy được file lên Storage.
+const decideOnBehalf = async (id, approved, { note }, file, user) => {
   const existing = await findOrder(id)
   await assertCanManageFinance(existing.contract.projectId, user)
   const evidencePath = await uploadEvidence(id, file)
-
-  const { order, from, to } = await withOrder(id, user, ['PENDING_CUSTOMER'], 'Chỉ duyệt được phiếu đang chờ khách duyệt', (pending, contract, transaction) =>
-    applyApproval(pending, contract, { decidedBy: user.userId, decisionVia: 'ON_BEHALF', decisionNote: note, decisionEvidencePath: evidencePath }, transaction),
-  )
-  await logApproval(user.userId, order, { via: 'ON_BEHALF', note, evidencePath, from, to })
-  return loadOrderView(order.id, user)
+  const decision = {
+    decidedBy: user.userId, decisionVia: 'ON_BEHALF', decisionNote: note, decisionEvidencePath: evidencePath,
+  }
+  const message = approved ? 'Chỉ duyệt được phiếu đang chờ khách duyệt' : 'Chỉ từ chối được phiếu đang chờ khách duyệt'
+  try {
+    await withOrder(id, user, ['PENDING_CUSTOMER'], message, (order, contract, transaction) =>
+      recordDecision(order, contract, approved, decision, transaction),
+    )
+  } catch (error) {
+    if (evidencePath) await removeFile(evidencePath).catch(() => {
+      console.error('[ChangeOrder] Failed to remove unused evidence for order', id)
+    })
+    throw error
+  }
+  return loadOrderView(existing.id, user)
 }
 
-export const rejectChangeOrder = async (id, { note }, file, user) => {
-  // Kiểm tra quyền trước khi tải file, để người không có quyền không đẩy được file lên Storage.
-  const existing = await findOrder(id)
-  await assertCanManageFinance(existing.contract.projectId, user)
-  const evidencePath = await uploadEvidence(id, file)
-
-  const order = await withOrder(id, user, ['PENDING_CUSTOMER'], 'Chỉ từ chối được phiếu đang chờ khách duyệt', (pending, _, transaction) =>
-    pending.update(
-      { status: 'REJECTED', decidedAt: new Date(), decidedBy: user.userId, decisionVia: 'ON_BEHALF', decisionNote: note, decisionEvidencePath: evidencePath },
-      { transaction },
-    ),
-  )
-  await logActivity(user.userId, 'REJECT', 'CHANGE_ORDER', order.id, { code: order.code, via: 'ON_BEHALF', note, evidencePath })
-  return loadOrderView(order.id, user)
-}
+export const approveChangeOrder = (id, data, file, user) => decideOnBehalf(id, true, data, file, user)
+export const rejectChangeOrder = (id, data, file, user) => decideOnBehalf(id, false, data, file, user)
 
 // ---------------------------------------------------------------------------
 // Khách tự duyệt hoặc từ chối trên cổng khách hàng (decision_via = CUSTOMER)
@@ -297,18 +300,10 @@ export const decideAsCustomer = async (id, approved, { note }, user) => {
   }
   const decision = { decidedBy: user.userId, decisionVia: 'CUSTOMER', decisionNote: note ?? null }
 
-  const result = await withOrder(id, user, ['PENDING_CUSTOMER'], 'Phiếu này đã có quyết định trước đó', async (pending, contract, transaction) => {
-    if (approved) return { ...(await applyApproval(pending, contract, decision, transaction)), projectId: contract.projectId }
-    await pending.update({ status: 'REJECTED', decidedAt: new Date(), ...decision }, { transaction })
-    return { order: pending, projectId: contract.projectId }
-  }, authorize)
-
-  const { order, projectId } = result
-  await Promise.all([
-    approved
-      ? logApproval(user.userId, order, { via: 'CUSTOMER', note: note ?? null, from: result.from, to: result.to })
-      : logActivity(user.userId, 'REJECT', 'CHANGE_ORDER', order.id, { code: order.code, via: 'CUSTOMER', note }),
-    notifyManagers(projectId, order, approved),
-  ])
+  const { order, projectId } = await withOrder(id, user, ['PENDING_CUSTOMER'], 'Phiếu này đã có quyết định trước đó',
+    (pending, contract, transaction) => recordDecision(pending, contract, approved, decision, transaction),
+    authorize,
+  )
+  await notifyManagers(projectId, order, approved)
   return order
 }

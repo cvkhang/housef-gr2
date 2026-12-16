@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 16/12/2026 · Review mục 4 · Quyết định phát sinh
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** Ghi nhật ký cùng giao dịch cho cả khách và quản lý. Dọn ảnh vừa tải khi giao dịch thất bại.
+- **Vì sao:** Tránh thiếu lịch sử và ảnh thừa khi ghi lỗi.
+- **File chính:** `server/src/services/change-order.service.js`, `server/src/services/storage.service.js`, `server/tests/api/change-orders.test.js`.
+- **Nên hiểu:** Storage nằm ngoài giao dịch PostgreSQL nên cần dọn tệp riêng khi hoàn tác.
+- **Kiểm tra:** Hai ca ép lỗi ghi nhật ký duyệt và từ chối đạt, kiểm tra trạng thái phiếu, giá trị hợp đồng, dự toán, lịch sử và đường dẫn ảnh.
+
 ## 16/12/2026 · QĐ-11 · Lớp phủ và nút nguy hiểm
 
 - **Agent thực hiện:** Codex.

@@ -1,5 +1,11 @@
 import request from 'supertest'
-import app from '../../src/app.js'
+import { jest } from '@jest/globals'
+const upload = jest.fn(async () => ({ error: null }))
+const remove = jest.fn(async () => ({ error: null }))
+jest.unstable_mockModule('../../src/config/supabase.js', () => ({
+  supabase: { storage: { from: () => ({ upload, remove }) } },
+}))
+const { default: app } = await import('../../src/app.js')
 import { ActivityLog, BoqItem, Contract } from '../../src/models/index.js'
 import {
   truncateAll, createUser, closeDb, tokenFor, createProject, addMember, createTask,
@@ -49,6 +55,28 @@ describe('Phiếu phát sinh', () => {
   })
 
   afterAll(closeDb)
+
+  it.each(['approve', 'reject'])('hoàn tác %s và dọn đúng ảnh nếu ghi nhật ký thất bại', async action => {
+    const order = await pendingOrder()
+    const failAction = action === 'approve' ? 'VALUE_CHANGE' : 'REJECT'
+    ActivityLog.addHook('beforeCreate', 'failDecision', log => {
+      if (log.action === failAction) throw new Error('Simulated log failure')
+    })
+    try {
+      const response = await api('post', '/change-orders/' + order.id + '/' + action, lead)
+        .field('note', 'Xác nhận qua tin nhắn')
+        .attach('evidence', Buffer.from([255, 216, 255]), 'message.jpg')
+      expect(response.status).toBe(500)
+      expect(remove).toHaveBeenCalledWith([upload.mock.calls.at(-1)[0]])
+      expect((await Contract.findByPk(contract.id)).currentValue).toBe('15625000')
+      expect(await BoqItem.count({ where: { changeOrderId: order.id } })).toBe(0)
+      const view = (await api('get', '/change-orders/' + order.id, lead)).body.data
+      expect(view.status).toBe('PENDING_CUSTOMER')
+      expect(view.history.map(entry => entry.action)).toEqual(['SUBMIT', 'CREATE'])
+    } finally {
+      ActivityLog.removeHook('beforeCreate', 'failDecision')
+    }
+  })
 
   it('lọc cả nhật ký cũ theo dự án và mặc định ẩn loại chưa khai báo', async () => {
     const order = await pendingOrder()
