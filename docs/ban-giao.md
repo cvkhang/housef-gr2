@@ -30,7 +30,7 @@ Cập nhật ngày 16/12/2026, sau khi chạy diễn tập phần 6.
 
 ## Còn lại trong phạm vi
 
-- Việc chờ quyết: xem `viec-cho-quyet-dinh.md` (QĐ-01, 04, 05, 08–14, 16, 17, 25).
+- Đã chốt toàn bộ [quyết định ngày 16/12](viec-cho-quyet-dinh.md). Sinh viên tự bật điều kiện chờ CI trên hai dashboard theo QĐ-08. Migration chạy tay theo README.
 
 ## Môi trường
 

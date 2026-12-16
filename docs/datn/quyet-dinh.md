@@ -98,3 +98,11 @@ Tất cả là **quyết định của sinh viên**, chi tiết kỹ thuật ở
 
 - **Mốc bàn giao:** Trưởng hoặc Phó chọn phiếu nghiệm thu của dự án đã được khách xác nhận để mở bảo hành. Khi tiếp nhận, quản lý kiểm tra thời hạn theo hợp đồng và ghi lý do nếu từ chối. Ngày đến hạn giữ lại nằm trong lịch thanh toán.
 - **Đóng yêu cầu:** khi quản lý duyệt công việc sửa chữa, khách thấy yêu cầu đã xử lý. Nếu công việc bị hủy, phiếu quay về chờ tiếp nhận để giao lại. Nếu lỗi tái diễn sau khi xử lý xong, khách gửi phiếu mới để giữ lịch sử từng lần.
+
+## Quyết định ngày 16/12/2026 (sau rà soát code)
+
+Tất cả là **quyết định của sinh viên**, chi tiết ở `docs/viec-cho-quyet-dinh.md` và `docs/datn/review-16-12.md`.
+
+- **Nhật ký hoạt động chặn mặc định (QĐ-25):** mỗi loại bản ghi phải khai báo rõ ai được xem; bản ghi có số tiền chỉ người có `canViewFinance` của đúng dự án thấy; người ngoài dự án không thấy bản ghi của dự án đó. Sửa trước demo 24/12.
+- **PDF có thông tin bên thi công (QĐ-01):** lấy từ một cấu hình dùng chung, dữ liệu công ty giả định và ghi rõ là giả định.
+- **Không đổi môi trường sát demo (QĐ-04):** giữ Node 22 đến sau buổi bảo vệ.

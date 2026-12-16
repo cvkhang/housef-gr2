@@ -2,7 +2,7 @@
 
 Sổ chung cho mọi người và mọi agent làm trong repo: những việc chỉ sinh viên được quyết (đổi hành vi, đổi phạm vi, đụng tới dữ liệu thật hay hạ tầng) nhưng chưa quyết. Agent **không tự làm** các việc ở đây; chỉ làm khi sinh viên đã chốt và mục đã chuyển sang "Đã quyết".
 
-Cập nhật lần cuối ngày 15/12/2026. Hiện có 13 việc chờ, trong đó 3 việc cần chốt trước buổi demo 24/12/2026.
+Cập nhật lần cuối ngày 16/12/2026. Hiện không có việc chờ.
 
 ## Cách dùng
 
@@ -16,123 +16,11 @@ Cập nhật lần cuối ngày 15/12/2026. Hiện có 13 việc chờ, trong đ
 
 | Mã | Việc cần quyết | Nhóm | Ngày phát sinh | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
-| QĐ-01 | Thêm tên công ty, địa chỉ, mã số thuế vào đầu phiếu PDF phát sinh | Phân hệ 1 | 14/12/2026 | Trước demo | Chờ quyết |
-| QĐ-04 | Nâng Node 22 lên 24 cho CI và Render | Triển khai | 13/12/2026 | Trước demo | Chờ quyết |
-| QĐ-05 | Viết `render.yaml`, thêm `engines.node`, mục "Triển khai" trong README | Triển khai | 13/12/2026 | Trước demo | Chờ quyết |
-| QĐ-08 | Chặn deploy khi CI đỏ | Triển khai | 13/12/2026 | Nên làm | Chờ quyết |
-| QĐ-09 | Tự chạy migration mỗi lần deploy | Triển khai | 13/12/2026 | Nên làm | Chờ quyết |
-| QĐ-10 | Sửa lỗi đếm tổng sai ở danh sách dự án (có từ GR2) | Phân hệ 1 | 14/12/2026 | Nên làm | Chờ quyết |
-| QĐ-11 | Xác nhận màu lớp phủ và chữ nút `danger` (DESIGN.md chưa quy định) | Giao diện | 11/12/2026 | Nên làm | Chờ quyết |
-| QĐ-12 | Xử lý `SIGTERM` để Render deploy không cắt ngang request | Triển khai | 13/12/2026 | Nên làm | Chờ quyết |
-| QĐ-13 | Dự toán của một hợp đồng trả về đủ, không phân trang | Phân hệ 1 | 14/12/2026 | Thấp | Chờ quyết |
-| QĐ-14 | Ô chọn khách trong form dự án chỉ tải 100 khách đầu | Phân hệ 1 | 14/12/2026 | Thấp | Chờ quyết |
-| QĐ-16 | Sắp xếp danh sách dự án, người dùng phía server | Giao diện | 13/12/2026 | Thấp | Chờ quyết |
-| QĐ-17 | Biểu đồ Gantt tự cuộn tới hôm nay | Giao diện | 13/12/2026 | Thấp | Chờ quyết |
-| QĐ-25 | Lọc nhật ký hợp đồng và phát sinh cũ theo quyền tài chính dự án | Hợp đồng và tài chính | 15/12/2026 | Nên làm | Chờ quyết |
+| — | Không có việc chờ | — | — | — | — |
 
 ## Chi tiết các việc đang chờ
 
-### QĐ-01 · Thông tin công ty trên phiếu PDF phát sinh
-
-- **Bối cảnh:** PDF phiếu phát sinh (pdfmake, phía server) chỉ ghi "HouseF" ở đầu phiếu, chưa có địa chỉ, mã số thuế của bên thi công. Biên bản nghiệm thu ở phân hệ 3 cũng sẽ cần phần đầu này.
-- **Lựa chọn:** (a) giữ "HouseF"; (b) thêm cấu hình thông tin công ty (biến môi trường hoặc một file cấu hình) dùng chung cho mọi PDF; (c) ghi cứng vào code.
-- **Đề xuất:** (b), với thông tin công ty giả định cho demo. Làm một lần, phân hệ 3 dùng lại.
-- **Nguồn:** thread "Xây phân hệ hợp đồng, dự toán, phát sinh"; `docs/nhat-ky-ai.md` mục 14/12/2026 "In phiếu phát sinh ra PDF phía server".
-- **Đã chốt:**
-
-### QĐ-04 · Nâng Node lên 24
-
-- **Bối cảnh:** `html2canvas-pro` (xuất PDF ở trang Báo cáo) khai báo cần Node ≥ 24; máy dev và CI đang dùng Node 22 nên phải cài với `--ignore-engines`. Hiện vẫn chạy được.
-- **Lựa chọn:** (a) nâng Node 24 cho CI, Render, máy dev; (b) khoá `html2canvas-pro` ở bản cũ hơn chạy được với Node 22; (c) giữ nguyên.
-- **Đề xuất:** (a), làm cùng QĐ-05 (`engines.node`) để CI và Render cùng một bản Node.
-- **Nguồn:** thread "Làm lại nền frontend"; nhật ký mục 13/12/2026 "Chuyển toàn bộ màn hình sang nền giao diện mới".
-- **Đã chốt:**
-
-### QĐ-05 · Ghi cấu hình triển khai vào repo
-
-- **Bối cảnh:** cấu hình Render, Vercel chỉ nằm trên dashboard; README chưa ghi biến môi trường cần đặt; `package.json` chưa có `engines.node`, nên Render có thể chọn bản Node khác CI. Dựng lại để demo dễ sót.
-- **Lựa chọn:** (a) viết `render.yaml`, thêm `engines.node`, thêm mục "Triển khai" vào README; (b) chỉ thêm mục README; (c) giữ nguyên.
-- **Đề xuất:** (a). Phần này cũng dùng được cho chương triển khai trong quyển.
-- **Nguồn:** thread "Kiểm tra công việc deployment" (mục 1, 2).
-- **Đã chốt:**
-
-### QĐ-08 · Chặn deploy khi CI đỏ
-
-- **Bối cảnh:** Vercel và Render deploy `master` kể cả khi CI (GitHub Actions) báo lỗi.
-- **Lựa chọn:** (a) bật chờ CI đạt rồi mới deploy (cài trên dashboard Render/Vercel); (b) giữ nguyên.
-- **Đề xuất:** (a), vì mọi commit đều push thẳng `master`.
-- **Nguồn:** thread "Kiểm tra công việc deployment" (mục 6).
-- **Đã chốt:**
-
-### QĐ-09 · Tự chạy migration khi deploy
-
-- **Bối cảnh:** không có bước tự chạy migration khi deploy; phải nhớ tự chạy `db:migrate --allow-protected`.
-- **Lựa chọn:** (a) thêm vào lệnh build/start của Render; (b) chạy tay, ghi rõ lệnh trong README.
-- **Đề xuất:** (b). Supabase đang chứa dữ liệu thật, chạy tay để kiểm `db:status` trước an toàn hơn.
-- **Nguồn:** thread "Kiểm tra công việc deployment" (mục 3).
-- **Đã chốt:**
-
-### QĐ-10 · Đếm tổng sai ở danh sách dự án
-
-- **Bối cảnh:** `GET /projects` dùng `findAndCountAll` kèm `include` quan hệ nhiều (trưởng/phó) mà không có `distinct`, nên tổng có thể sai khi dự án có nhiều trưởng/phó. Lỗi có từ GR2, chưa kiểm chứng.
-- **Lựa chọn:** (a) viết test tái hiện rồi sửa (`distinct: true`); (b) để nguyên.
-- **Đề xuất:** (a), việc nhỏ, ảnh hưởng tới phân trang.
-- **Nguồn:** nhật ký mục 14/12/2026 "Khách hàng: bảng customers...".
-- **Đã chốt:**
-
-### QĐ-11 · Màu lớp phủ và nút `danger`
-
-- **Bối cảnh:** DESIGN.md chưa quy định hai điểm, agent tạm chọn: lớp phủ sau panel và hộp xác nhận là `bg` mờ 70 %; nút `danger` dùng chữ `on-brand` (trắng ở chế độ sáng, tối ở chế độ tối).
-- **Lựa chọn:** (a) giữ và ghi vào DESIGN.md; (b) đổi theo ý sinh viên.
-- **Đề xuất:** (a), để DESIGN.md đủ và các agent sau không chọn khác.
-- **Nguồn:** thread "Làm lại token và component UI".
-- **Đã chốt:**
-
-### QĐ-12 · Xử lý `SIGTERM`
-
-- **Bối cảnh:** server không xử lý `SIGTERM`, mỗi lần Render deploy lại có thể cắt ngang request đang chạy. Rủi ro thấp.
-- **Lựa chọn:** (a) thêm vài dòng đóng server và kết nối CSDL khi nhận `SIGTERM`; (b) để nguyên.
-- **Đề xuất:** (a), làm cùng QĐ-05.
-- **Nguồn:** thread "Kiểm tra công việc deployment" (mục 4).
-- **Đã chốt:**
-
-### QĐ-13 · Dự toán không phân trang
-
-- **Bối cảnh:** danh sách hạng mục của một hợp đồng trả về đủ, không phân trang (khác quy tắc chung ở AGENTS.md mục 7), vì dự toán là một văn bản, thường dưới vài trăm dòng.
-- **Lựa chọn:** (a) giữ, ghi lý do trong quyển; (b) phân trang.
-- **Đề xuất:** (a).
-- **Nguồn:** nhật ký mục 14/12/2026 "Hợp đồng và dự toán: CSDL, API, test".
-- **Đã chốt:**
-
-### QĐ-14 · Ô chọn khách chỉ tải 100 khách
-
-- **Bối cảnh:** ô chọn khách trong form dự án tải 100 khách đầu theo tên, đủ cho công ty nhỏ.
-- **Lựa chọn:** (a) giữ; (b) đổi sang ô tìm kiếm có gợi ý.
-- **Đề xuất:** (a) trong ĐATN.
-- **Nguồn:** nhật ký mục 14/12/2026 "Khách hàng: bảng customers...".
-- **Đã chốt:**
-
-### QĐ-16 · Sắp xếp phía server
-
-- **Bối cảnh:** danh sách dự án, người dùng chỉ sắp xếp trong trang hiện tại vì API chưa hỗ trợ sắp xếp.
-- **Lựa chọn:** (a) thêm tham số sắp xếp vào API; (b) giữ.
-- **Đề xuất:** (b), không thuộc phạm vi ĐATN.
-- **Nguồn:** nhật ký mục 13/12/2026 "Chuyển toàn bộ màn hình sang nền giao diện mới".
-- **Đã chốt:**
-
-### QĐ-17 · Gantt cuộn tới hôm nay
-
-- **Bối cảnh:** biểu đồ Gantt không tự cuộn tới ngày hiện tại khi dữ liệu nằm xa hôm nay.
-- **Lựa chọn:** (a) sửa; (b) giữ.
-- **Đề xuất:** (b), chỉ thấy rõ với dữ liệu mẫu cũ.
-- **Nguồn:** nhật ký mục 13/12/2026 "Chuyển toàn bộ màn hình sang nền giao diện mới".
-- **Đã chốt:**
-
-### QĐ-25 · Quyền xem nhật ký tài chính cũ
-
-- **Bối cảnh:** nhật ký nghiệm thu và thanh toán mới được lọc theo quyền dự án. Nhật ký hợp đồng và phát sinh cũ vẫn dùng quyền theo vai trò hệ thống ở API nhật ký chung. Quản lý ngoài dự án có thể nhận chi tiết như tổng phiếu hoặc giá trị hợp đồng trước và sau phát sinh.
-- **Đề xuất:** kiểm tra quyền tài chính theo dự án cho các mục cũ và thêm kiểm thử truy cập chéo dự án.
-- **Đã chốt:**
+Hiện không có việc nào đang chờ.
 
 ## Đã quyết
 
@@ -140,6 +28,15 @@ Mới nhất ở trên.
 
 | Ngày chốt | Việc | Quyết định | Nguồn |
 |---|---|---|---|
+| 16/12/2026 | QĐ-25 · Quyền xem nhật ký tài chính và công việc chéo dự án | **Sửa trước demo.** Đổi bộ lọc nhật ký hoạt động sang danh sách cho phép, mặc định chặn: mỗi loại bản ghi khai báo rõ ai được xem (thành viên dự án, hay người có `canViewFinance`); loại mới mặc định chỉ ADMIN/BOD thấy. Thêm test: MANAGER ngoài dự án không thấy bản ghi hợp đồng, phát sinh, công việc của dự án đó; SUPERVISOR trong dự án không thấy bản ghi có số tiền. Sinh viên chốt | Rà soát code 16/12/2026 (`docs/datn/review-16-12.md`); sinh viên chốt trong chat với Claude trên claude.ai |
+| 16/12/2026 | QĐ-01 · Thông tin công ty trên PDF | (b) cấu hình thông tin công ty dùng chung cho mọi PDF (phiếu phát sinh, biên bản nghiệm thu), dữ liệu công ty giả định và ghi rõ là giả định. Làm trước demo. Sinh viên chốt | Rà soát code 16/12/2026 (`docs/datn/review-16-12.md`); sinh viên chốt trong chat với Claude trên claude.ai |
+| 16/12/2026 | QĐ-04 · Nâng Node lên 24 | (c) giữ Node 22 đến sau buổi bảo vệ, không đổi môi trường sát ngày demo. Sinh viên chốt | Rà soát code 16/12/2026 (`docs/datn/review-16-12.md`); sinh viên chốt trong chat với Claude trên claude.ai |
+| 16/12/2026 | QĐ-05, QĐ-12 · Cấu hình triển khai trong repo, xử lý `SIGTERM` | (a) viết `render.yaml`, `engines.node` khoá ở Node 22, mục "Triển khai" trong README; thêm xử lý `SIGTERM` cùng lúc. Sinh viên chốt | Rà soát code 16/12/2026 (`docs/datn/review-16-12.md`); sinh viên chốt trong chat với Claude trên claude.ai |
+| 16/12/2026 | QĐ-08 · Chặn deploy khi CI đỏ | (a) bật chờ CI đạt rồi mới deploy trên Render và Vercel (sinh viên tự bật trên dashboard). Sinh viên chốt | Rà soát code 16/12/2026 (`docs/datn/review-16-12.md`); sinh viên chốt trong chat với Claude trên claude.ai |
+| 16/12/2026 | QĐ-09 · Tự chạy migration khi deploy | (b) chạy tay sau khi kiểm `db:status`, ghi lệnh trong README. Sinh viên chốt | Rà soát code 16/12/2026 (`docs/datn/review-16-12.md`); sinh viên chốt trong chat với Claude trên claude.ai |
+| 16/12/2026 | QĐ-10 · Đếm tổng sai ở danh sách dự án | (a) viết test tái hiện rồi sửa (`distinct: true`). Sinh viên chốt | Rà soát code 16/12/2026 (`docs/datn/review-16-12.md`); sinh viên chốt trong chat với Claude trên claude.ai |
+| 16/12/2026 | QĐ-11 · Màu lớp phủ và nút `danger` | (a) giữ lựa chọn hiện tại và ghi vào DESIGN.md. Sinh viên chốt | Rà soát code 16/12/2026 (`docs/datn/review-16-12.md`); sinh viên chốt trong chat với Claude trên claude.ai |
+| 16/12/2026 | QĐ-13, QĐ-14, QĐ-16, QĐ-17 · Dự toán không phân trang, ô chọn 100 khách, sắp xếp phía server, Gantt cuộn tới hôm nay | Giữ nguyên như đề xuất (QĐ-13 ghi lý do trong quyển). Sinh viên chốt | Rà soát code 16/12/2026 (`docs/datn/review-16-12.md`); sinh viên chốt trong chat với Claude trên claude.ai |
 | 15/12/2026 | QĐ-03 · Chạy migration trên Supabase | Sinh viên giao agent tự chạy mọi việc Supabase (sao lưu trước mỗi lần). Đã chạy migration 001–012 | Thread phân hệ 2, 15/12/2026 |
 | 15/12/2026 | QĐ-24 · Giới hạn dung lượng tệp bản thiết kế | Giữ 10 MB (`uploadDrawing` và giới hạn bucket `housef-private`). Đổi thì sửa cả hai chỗ. Sinh viên chốt | Thread phân hệ 2, 15/12/2026 |
 | 15/12/2026 | QĐ-02 · Dữ liệu mẫu trên Supabase cho bản demo | Nạp hợp đồng, phiếu phát sinh, bản thiết kế và tài khoản khách mẫu cho dự án "Biệt thự Thảo Điền" bằng nhân viên đang có trên Supabase; mật khẩu khách ngẫu nhiên. Sinh viên chốt | Thread phân hệ 2, 15/12/2026 |
