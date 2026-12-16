@@ -2,7 +2,7 @@ import request from 'supertest'
 import app from '../../src/app.js'
 import { ActivityLog, BoqItem, Contract } from '../../src/models/index.js'
 import {
-  truncateAll, createUser, closeDb, tokenFor, createProject, addMember,
+  truncateAll, createUser, closeDb, tokenFor, createProject, addMember, createTask,
 } from '../helpers/db.js'
 
 const api = (method, url, user) =>
@@ -49,6 +49,23 @@ describe('Phiếu phát sinh', () => {
   })
 
   afterAll(closeDb)
+
+  it('lọc cả nhật ký cũ theo dự án và mặc định ẩn loại chưa khai báo', async () => {
+    const order = await pendingOrder()
+    await approve(order.id)
+    const task = await createTask(project)
+    await ActivityLog.bulkCreate(['TASK', 'UNKNOWN'].map(entityType => ({
+      userId: lead.id, action: 'CREATE', entityType, entityId: task.id, details: {},
+    })))
+    const logs = async user => (await api('get', '/activity-logs', user)).body.data.activities
+    expect(await logs(otherLead)).toEqual([])
+    await addMember(project, otherLead, 'SUPERVISOR')
+    expect(await logs(otherLead)).toMatchObject([{ entityType: 'TASK', entityId: task.id }])
+    const types = new Set((await logs(lead)).map(log => log.entityType))
+    expect(types).toEqual(new Set(['CONTRACT', 'CHANGE_ORDER', 'BOQ_ITEM', 'TASK']))
+    const bod = await createUser({ email: 'board@housef.test', role: 'BOD' })
+    expect((await logs(bod)).some(log => log.entityType === 'UNKNOWN')).toBe(true)
+  })
 
   it('duyệt phiếu thì giá trị hợp đồng tự cập nhật, dòng phát sinh vào dự toán, có lưu vết', async () => {
     const created = await draftOrder()

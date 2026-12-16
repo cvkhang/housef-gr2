@@ -14,15 +14,18 @@ export const getActivities = async ({ page = 1, limit = 20, entityType, entityId
       getUserManagedProjectIds(user.userId),
     ])
     const projectId = sequelize.literal('"ActivityLog"."details"->>\'projectId\'')
-    const warrantyTaskProject = sequelize.literal(
-      '(SELECT project_id FROM tasks WHERE id = "ActivityLog"."entity_id" AND warranty_request_id IS NOT NULL)',
-    )
+    // Nhật ký cũ thiếu projectId. Tra cả bản ghi đã xoá mềm để giữ lịch sử.
+    const scoped = (entityType, sql, ids) => ({
+      entityType,
+      [Op.and]: sequelize.where(sequelize.literal(sql), { [Op.in]: ids }),
+    })
     where[Op.or] = [
-      { entityType: { [Op.notIn]: ['TASK', 'ACCEPTANCE', 'PAYMENT_PLAN', 'PAYMENT', 'MATERIAL_REQUEST', 'WARRANTY_REQUEST', 'WARRANTY_HANDOVER'] } },
-      { entityType: 'TASK', [Op.or]: [
-        sequelize.where(warrantyTaskProject, { [Op.is]: null }),
-        sequelize.where(warrantyTaskProject, { [Op.in]: projectIds }),
-      ] },
+      { entityType: 'PROJECT', entityId: { [Op.in]: projectIds } },
+      scoped('TASK', '(SELECT project_id FROM tasks WHERE id = "ActivityLog"."entity_id")', projectIds),
+      scoped('DESIGN', '(SELECT project_id FROM designs WHERE id = "ActivityLog"."entity_id")', projectIds),
+      scoped('CONTRACT', '(SELECT project_id FROM contracts WHERE id = "ActivityLog"."entity_id")', managedIds),
+      scoped('CHANGE_ORDER', '(SELECT c.project_id FROM change_orders o JOIN contracts c ON c.id = o.contract_id WHERE o.id = "ActivityLog"."entity_id")', managedIds),
+      scoped('BOQ_ITEM', '(SELECT c.project_id FROM boq_items b JOIN contracts c ON c.id = b.contract_id WHERE b.id = "ActivityLog"."entity_id")', managedIds),
       { entityType: 'ACCEPTANCE', [Op.and]: sequelize.where(projectId, { [Op.in]: projectIds.map(String) }) },
       { entityType: { [Op.in]: ['PAYMENT_PLAN', 'PAYMENT', 'MATERIAL_REQUEST', 'WARRANTY_REQUEST', 'WARRANTY_HANDOVER'] },
         [Op.and]: sequelize.where(projectId, { [Op.in]: managedIds.map(String) }) },

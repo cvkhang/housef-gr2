@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 16/12/2026 · QĐ-25 · Quyền đọc nhật ký
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** Lọc nhật ký theo dự án, giới hạn dữ liệu tài chính cho người quản lý dự án và cho phép ADMIN, BOD xem toàn bộ.
+- **Vì sao:** Nhật ký cũ có thể lộ số tiền và công việc chéo dự án.
+- **File chính:** `server/src/services/activity.service.js`.
+- **Nên hiểu:** Tra quan hệ gốc cho bản ghi thiếu projectId. Loại mới mặc định bị ẩn với MANAGER.
+- **Kiểm tra:** Test API kiểm tra quản lý ngoài dự án, giám sát, trưởng dự án và BOD đạt.
+
 ## 16/12/2026 · Kiểm tra CI và diễn tập trên bản triển khai
 
 - **Agent thực hiện:** Codex.
