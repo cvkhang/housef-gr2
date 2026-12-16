@@ -121,7 +121,7 @@ export const canViewFinance = async (projectId, user, { projectRole } = {}) => {
  */
 export const assertCanManageFinance = async (projectId, user) => {
   if (user.role === 'ADMIN') return
-  if (!(await canManageProject(projectId, user.userId))) {
+  if (user.role === 'BOD' || !(await canManageProject(projectId, user.userId))) {
     throw new AppError(403, 'Chỉ Trưởng/Phó dự án mới được sửa hợp đồng và dự toán', 'FORBIDDEN')
   }
 }
@@ -132,7 +132,7 @@ export const assertCanManageFinance = async (projectId, user) => {
  */
 export const assertCanManageProject = async (projectId, user, message = 'Chỉ Trưởng/Phó dự án được làm việc này') => {
   if (user.role === 'ADMIN') return
-  if (!(await canManageProject(projectId, user.userId))) {
+  if (user.role === 'BOD' || !(await canManageProject(projectId, user.userId))) {
     throw new AppError(403, message, 'FORBIDDEN')
   }
 }

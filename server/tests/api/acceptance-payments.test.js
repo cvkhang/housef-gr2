@@ -44,6 +44,51 @@ describe('Nghiệm thu và thanh toán', () => {
 
   afterAll(closeDb)
 
+  const setupPlan = async () => {
+    const { id } = (await create()).body.data
+    const path = base() + '/payments'
+    const schedule = { milestones: plan(id) }
+    const saved = await api('put', path, lead).send(schedule)
+    expect(saved.status).toBe(200)
+    const receipts = path + '/' + saved.body.data.milestones[0].id + '/receipts'
+    const receipt = { amount: '100000', receivedOn: '2026-01-01', requestId: '1668847d-a494-4c12-88e6-4d70382760e5' }
+    return { id, path, schedule, receipts, receipt }
+  }
+
+  it('BOD chỉ xem, không lập lịch, ghi thu hoặc gửi nghiệm thu kể cả khi là phó dự án', async () => {
+    const bod = await createUser({ email: 'bod@housef.test', role: 'BOD' })
+    await addMember(project, bod, 'DEPUTY')
+    const { id, path, schedule, receipts, receipt } = await setupPlan()
+    const acceptance = base() + '/acceptances/' + id
+    expect((await api('get', path, bod)).status).toBe(200)
+    expect((await api('get', acceptance, bod)).status).toBe(200)
+    expect((await api('put', path, bod).send(schedule)).status).toBe(403)
+    expect((await api('post', receipts, bod).send(receipt)).status).toBe(403)
+    expect((await api('post', acceptance + '/submit', bod)).status).toBe(403)
+  })
+
+  it.each(['SUPERVISOR', 'DESIGNER'])('%s xem nghiệm thu nhưng không thấy tiền', async role => {
+    const member = await createUser({ email: 'member@housef.test' })
+    await addMember(project, member, role)
+    const { id, path, receipts } = await setupPlan()
+    await send(id)
+    const detail = await api('get', base() + '/acceptances/' + id, member)
+    expect(detail.status).toBe(200)
+    expect(JSON.stringify(detail.body.data)).not.toMatch(/"(?:amount|currentValue|originalValue|unitPrice|totalAmount)"|1000000/)
+    expect((await api('get', path, member)).status).toBe(403)
+    expect((await api('get', receipts, member)).status).toBe(403)
+  })
+
+  it('khóa lịch ngay sau lần ghi thu đầu tiên', async () => {
+    const { path, schedule, receipts, receipt } = await setupPlan()
+    expect((await api('post', receipts, lead).send(receipt)).status).toBe(201)
+    schedule.milestones[0].title = 'Thay đợt đặt cọc'
+    expect((await api('put', path, lead).send(schedule)).status).toBe(409)
+    const saved = await api('get', path, lead)
+    expect(saved.body.data.milestones[0].title).toBe('Đặt cọc')
+    expect(saved.body.data.summary.totalPaid).toBe('100000')
+  })
+
   it('giữ lịch sử khi gửi lại và chỉ phiên bản hiện tại được xác nhận', async () => {
     const created = await create()
     expect(created.status).toBe(201)
@@ -66,6 +111,7 @@ describe('Nghiệm thu và thanh toán', () => {
     expect((await decide(id, 'confirm', { round: 2 })).status).toBe(409)
     const pdf = await api('get', path + '/pdf', customer)
     expect(pdf.status).toBe(200)
+    expect(pdf.body.toString()).toContain('HouseF (giả định)')
     expect(pdf.headers['content-type']).toMatch(/application\/pdf/)
   })
 

@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 16/12/2026 · Review mục 3 · Phân quyền và khóa lịch
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** Chặn BOD ghi dữ liệu kể cả khi là Phó dự án. Kiểm tra quyền giám sát, thiết kế và khóa lịch ngay lần thu đầu.
+- **Vì sao:** Trước khi sửa, BOD kiêm Phó dự án sửa lịch thành công với HTTP 200.
+- **File chính:** `server/src/utils/project-auth.js`, `server/tests/api/acceptance-payments.test.js`.
+- **Nên hiểu:** Vai trò chỉ xem của hệ thống được kiểm trước quyền quản lý dự án.
+- **Kiểm tra:** Node 22.16.0, server lint và 95/95 test trong 17 bộ đạt. Client lint và build đạt.
+
 ## 16/12/2026 · Review mục 4 · Quyết định phát sinh
 
 - **Agent thực hiện:** Codex.
