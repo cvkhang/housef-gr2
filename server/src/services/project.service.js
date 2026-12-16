@@ -80,6 +80,7 @@ export const getProjects = async (user, { page = 1, limit = 10, status, search, 
   // ADMIN và BOD: thấy tất cả (không thêm điều kiện)
 
   const { count, rows } = await Project.findAndCountAll({
+    distinct: true,
     where,
     limit,
     offset,

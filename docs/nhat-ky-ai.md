@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 16/12/2026 · QĐ-10 · Tổng số dự án
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** Đếm dự án theo khóa chính khi phân trang.
+- **Vì sao:** Test tái hiện một dự án có trưởng và phó bị đếm hai lần.
+- **File chính:** `server/src/services/project.service.js`, `server/tests/api/project-access.test.js`.
+- **Nên hiểu:** JOIN có thể tạo nhiều dòng cho cùng dự án.
+- **Kiểm tra:** Ca limit=1 đã trả đúng một dự án, một trang.
+
 ## 16/12/2026 · QĐ-01 · Thông tin bên thi công
 
 - **Agent thực hiện:** Codex.

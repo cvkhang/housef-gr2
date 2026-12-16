@@ -24,6 +24,12 @@ describe('Quyền truy cập theo dự án', () => {
 
   afterAll(closeDb)
 
+  it('chỉ đếm một dự án khi có cả trưởng và phó', async () => {
+    await addMember(project, outsider, 'DEPUTY')
+    const result = await api('get', '/projects?limit=1', manager)
+    expect(result.body.data).toMatchObject({ total: 1, totalPages: 1 })
+  })
+
   it('thành viên dự án xem được chi tiết công việc', async () => {
     const res = await api('get', `/tasks/${task.id}`, worker)
     expect(res.status).toBe(200)
