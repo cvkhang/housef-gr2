@@ -6,6 +6,14 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 16/12/2026 · Chuẩn bị dữ liệu demo Căn hộ A8
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** Sao lưu 23 bảng Supabase rồi tạo dự án mô phỏng A8 qua API Render. Chuẩn bị hợp đồng, bản vẽ, phát sinh chờ duyệt và công việc thi công.
+- **Vì sao:** Danh sách của trưởng dự án demo chỉ cần hiện A8 để thao tác và B2 để mở lại kết quả trọn luồng.
+- **File chính:** `docs/datn/kich-ban-dien-tap.md`.
+- **Kiểm tra:** Trưởng dự án thấy hai dự án. Khách demo mở được A8 và tải bản vẽ qua URL ký. Khách ngoài dự án nhận 404. Đường dẫn A8 trên Vercel trả 200.
+
 ## 16/12/2026 · Review mục 3 · Phân quyền và khóa lịch
 
 - **Agent thực hiện:** Codex.

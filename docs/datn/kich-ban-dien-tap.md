@@ -10,6 +10,12 @@ Chạy ngày 16/12/2026 trên bản web Vercel, API Render và Supabase demo. M�
 - Render hiển thị `1313ba8` là commit triển khai thành công gần nhất. API health trả HTTP 200 và Phó dự án mang vai trò hệ thống `STAFF` duyệt được bảo hành trên bản chạy. [Deployment Render](https://dashboard.render.com/web/srv-d7ghvi0sfn5c738ouepg/deploys/dep-dcgm3abtqb8s73b39njg) · [API health](https://housef.onrender.com/api/v1/health)
 - Supabase demo có migration đến `015_warranty.sql`. Đã sao lưu 23 bảng trước khi tạo dữ liệu diễn tập. Kiểm tra tải ảnh qua URL ký và hai PDF sinh trên Render.
 
+## Dữ liệu cho demo 24/12
+
+- [Căn hộ A8](https://housef.vercel.app/projects/21) đang thi công. Hợp đồng `HD-DEMO-A8-2412` đã ký với bốn hạng mục, tổng 100 triệu đồng. Bản vẽ mặt đứng bếp và phiếu phát sinh đèn LED 10 triệu đồng chờ khách duyệt. Thợ đã bắt đầu việc lắp tủ bếp và còn một việc kiểm tra điện chưa bắt đầu.
+- Dùng bộ tài khoản diễn tập đã lưu cục bộ. Trưởng dự án thấy Căn hộ A8 và Căn hộ B2. Khách demo mở A8 để duyệt. Khách ngoài dự án nhận 404. Đã kiểm tra tải tệp bản vẽ bằng URL ký và mở đường dẫn A8 trên Vercel.
+- Thao tác trực tiếp trên A8. Mở B2 để xem sẵn kết quả thanh toán, hai PDF và bảo hành đã xử lý. Các dự án cũ vẫn nằm trong Supabase dùng chung. Đã sao lưu 23 bảng với 836 bản ghi trước khi tạo A8.
+
 ## Diễn lại từ đầu
 
 Tạo một dự án diễn tập mới nếu muốn thao tác từ đầu. Dự án đã chạy xong dùng để kiểm tra từng màn và đối chiếu kết quả.
