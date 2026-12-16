@@ -1,3 +1,4 @@
+import { companyHeader } from '../config/company.js'
 import { ActivityLog, ChangeOrder, ChangeOrderItem, Contract, Customer, Project, User } from '../models/index.js'
 import AppError from '../utils/app-error.js'
 import { moneyToWords } from '../utils/money-words.js'
@@ -147,12 +148,8 @@ const buildDocument = ({ order, items, decider, valueChange }) => {
       margin: [40, 16, 40, 0],
     }),
     content: [
-      {
-        columns: [
-          { text: 'HouseF', bold: true },
-          { text: `Số: ${order.code} · Hợp đồng ${contract.code}`, alignment: 'right' },
-        ],
-      },
+      companyHeader(),
+      { text: `Số: ${order.code} · Hợp đồng ${contract.code}`, alignment: 'right' },
       { text: 'PHIẾU PHÁT SINH', style: 'title', margin: [0, 16, 0, 2] },
       { text: order.title, alignment: 'center', bold: true },
       { text: `(${STATUS_TEXT[order.status]})`, alignment: 'center', italics: true, color: '#555555', margin: [0, 2, 0, 12] },

@@ -56,6 +56,8 @@ describe('In PDF phiếu phát sinh', () => {
     expect(res.headers['content-disposition']).toContain('PS-01_HD-2026-012.pdf')
 
     const text = textOf(renderPdf.mock.calls[0][0].content)
+    expect(text).toContain('HouseF (giả định)')
+    expect(text).toContain('MST 0000000000')
     expect(text).toContain('PHIẾU PHÁT SINH')
     expect(text).toContain('Tủ giày âm tường')
     expect(text).toContain('7.000.000')

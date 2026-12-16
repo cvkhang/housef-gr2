@@ -1,4 +1,4 @@
-
+import { companyHeader } from '../config/company.js'
 import { Op } from 'sequelize'
 import { Acceptance, Contract, Customer, Project, Task, User, sequelize } from '../models/index.js'
 import { logActivity } from './activity.service.js'
@@ -150,7 +150,7 @@ export const getAcceptancePdf = async (projectId, id, user) => {
   return renderPdf({
     defaultStyle: { font: 'Roboto', fontSize: 11 },
     content: [
-      { text: 'HouseF', bold: true, margin: [0, 0, 0, 12] },
+      companyHeader(),
       { text: 'Biên bản nghiệm thu', fontSize: 19, bold: true, margin: [0, 0, 0, 14] },
       { text: 'Phiếu NT-' + id + ' · Hợp đồng ' + contract.code },
       { text: 'Dự án: ' + project.name },

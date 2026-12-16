@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 16/12/2026 · QĐ-01 · Thông tin bên thi công
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** Dùng chung tên, địa chỉ, mã số thuế giả định cho hai PDF.
+- **Vì sao:** Cần thể hiện rõ dữ liệu mô phỏng trên chứng từ.
+- **File chính:** `server/src/config/company.js`, `server/src/services/change-order-pdf.service.js`, `server/src/services/acceptance.service.js`.
+- **Nên hiểu:** Hai mẫu dùng cùng hàm tạo phần đầu PDF.
+- **Kiểm tra:** Kiểm tra nội dung qua Jest và dựng thử phần đầu bằng pdfmake trên Node 22 đạt.
+
 ## 16/12/2026 · QĐ-25 · Quyền đọc nhật ký
 
 - **Agent thực hiện:** Codex.
