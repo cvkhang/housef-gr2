@@ -1,0 +1,29 @@
+# Kịch bản diễn tập HouseF
+
+Chạy ngày 16/12/2026 trên bản web Vercel, API Render và Supabase demo. Mọi dữ liệu trong kịch bản đều là dữ liệu mô phỏng.
+
+## Bản chạy và dữ liệu
+
+- [Dự án diễn tập Căn hộ B2](https://housef.vercel.app/projects/20), hợp đồng `HĐ-DT-1512-d4612f`, [phiếu bảo hành cuối luồng](https://housef.vercel.app/portal/p/20/warranty?warranty=1). Dự án này đã chạy xong và có thể dùng để mở lại từng kết quả.
+- [CI #61](https://github.com/cvkhang/housef-gr2/actions/runs/49581106924) xanh trên `1313ba8`. Job `client` cài từ lockfile, lint và build. Job `server-test` cài từ lockfile, lint và test trên PostgreSQL 17.
+- GitHub báo thành công cho [deployment Vercel của commit `1313ba8`](https://vercel.com/cvkhangs-projects/housef/G4kLEddXcVFyh8Sbx1wfPj5qnHQo). Trình duyệt tải bản public, đăng nhập và gọi đúng API Render. Kiểm tra cả desktop và kích thước iPhone 13, gồm mở trực tiếp và tải lại đường dẫn sâu.
+- [Render health](https://housef.onrender.com/api/v1/health) trả HTTP 200. Bản đang chạy xử lý được bước Phó dự án có vai trò hệ thống `STAFF` duyệt bảo hành, đúng hành vi bổ sung ở `1313ba8`. Dashboard Vercel và Render yêu cầu đăng nhập khi mở chi tiết, nên phần đối chiếu SHA của bản production trên dashboard còn mở.
+- Supabase demo có migration đến `015_warranty.sql`. Đã sao lưu 23 bảng trước khi tạo dữ liệu diễn tập. Kiểm tra tải ảnh qua URL ký và hai PDF sinh trên Render.
+
+## Diễn lại từ đầu
+
+Tạo một dự án diễn tập mới nếu muốn thao tác từ đầu. Dự án đã chạy xong dùng để kiểm tra từng màn và đối chiếu kết quả.
+
+Tài khoản và tệp ảnh mẫu lưu cục bộ trong `%LOCALAPPDATA%\HouseF\dien-tap-2026-12-15`. Tệp `tai-khoan.clixml` mã hóa theo tài khoản Windows đã tạo. Các khóa trong tệp là `lead` (Trưởng dự án), `worker` (thợ), `buyer` (khách của dự án), `deputy` (Phó dự án có vai trò hệ thống `STAFF`) và `outsider` (khách dùng kiểm tra phân quyền). Các ảnh đầu vào là `mat-dung.png`, `thi-cong.png` và `ban-le.png`.
+
+| Bước | Thao tác | Kết quả cần thấy |
+| --- | --- | --- |
+| 1. Hợp đồng | Trưởng dự án gắn khách mẫu, thêm thợ và Phó dự án, rồi lập dự toán 10 mét dài tủ bếp × 10 triệu đồng/mét trong tab **Hợp đồng** và ký. | Hợp đồng đã ký, giá trị gốc **100.000.000 ₫**. |
+| 2. Thiết kế và phát sinh | Trưởng dự án tải ảnh mặt đứng ở tab **Thiết kế**, gửi phiếu bổ sung đèn dưới tủ 10 triệu đồng. Khách mở **Cần duyệt**, xem tệp, duyệt bản thiết kế và phiếu phát sinh, tải PDF phiếu. | Bản thiết kế và phát sinh đều đã duyệt. Hợp đồng lên **110.000.000 ₫**. |
+| 3. Thi công và vật tư | Trưởng dự án giao việc lắp tủ. Thợ bắt đầu, gửi ảnh minh chứng và đề xuất bộ ray, bản lề. Trưởng dự án duyệt minh chứng, duyệt vật tư 2,7 triệu đồng rồi chốt giá mua 2,5 triệu đồng. | Khách thấy ảnh thi công đã duyệt. Quản lý thấy **2.500.000 ₫** chi phí vật tư, thợ xem được trạng thái đề xuất. |
+| 4. Nghiệm thu | Trưởng dự án lập phiếu từ công việc lắp tủ đã hoàn thành rồi gửi. Khách xác nhận trên **Cần duyệt** và tải biên bản. | Phiếu đã nghiệm thu và tải được PDF biên bản. |
+| 5. Thanh toán | Tạo ba đợt theo tỷ lệ 30%, 65%, 5%. Đợt đặt cọc có ngày đến hạn, đợt quyết toán gắn phiếu nghiệm thu, khoản giữ lại đến hạn theo ngày hết bảo hành. Ghi thu 30 triệu đồng ở đợt đặt cọc. | Đặt cọc **30.000.000 ₫**, quyết toán **75.000.000 ₫**, giữ lại **5.000.000 ₫**. Đã thu **30.000.000 ₫**, còn phải thu **80.000.000 ₫**, đến hạn chưa thu **75.000.000 ₫**. |
+| 6. Bảo hành | Trưởng dự án chọn phiếu đã xác nhận làm mốc bàn giao. Khách gửi sự cố cánh tủ kẹt kèm ảnh. Quản lý giao việc, thợ mở việc và gửi minh chứng sửa chữa. Phó dự án duyệt hoàn thành. | Phiếu hiện **Đã xử lý**. Tải lại đường dẫn thẳng đến phiếu vẫn mở đúng nội dung và ảnh. |
+| 7. Phân quyền | Đăng nhập bằng khách kiểm tra rồi mở đường dẫn đến thiết kế, thanh toán và phiếu bảo hành của dự án diễn tập. | Cả ba API trả HTTP 404. |
+
+Các kết quả trên đã được kiểm qua API Render. Trên Vercel, trình duyệt đã đăng nhập, đọc công nợ và chi phí vật tư, mở và tải lại phiếu bảo hành ở kích thước iPhone 13. Ảnh và hai PDF tải được lưu cùng kết quả cục bộ.

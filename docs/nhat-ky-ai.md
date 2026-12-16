@@ -6,6 +6,15 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 16/12/2026 · Kiểm tra CI và diễn tập trên bản triển khai
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** kiểm tra CI #61 và tạo riêng dự án diễn tập Căn hộ B2 trên Supabase demo. Chạy luồng hợp đồng, thiết kế, phát sinh, vật tư, nghiệm thu, thanh toán và bảo hành trên API Render. Kiểm tra thao tác đọc kết quả và tải lại link sâu trên Vercel.
+- **Vì sao:** xác nhận luồng phục vụ demo hoạt động với dữ liệu, ảnh riêng tư và PDF thật trên môi trường triển khai.
+- **File chính:** `docs/datn/kich-ban-dien-tap.md`, `docs/ban-giao.md`.
+- **Kiểm tra:** cả hai job CI đạt trên `1313ba8`. Đã sao lưu 23 bảng Supabase trước khi thêm dữ liệu diễn tập. Hợp đồng 110 triệu đồng, vật tư 2,5 triệu đồng, đã thu 30 triệu đồng, còn phải thu 80 triệu đồng. Phiếu bảo hành đã xử lý. Khách ngoài dự án nhận 404. Thử desktop và kích thước iPhone 13 đạt.
+- **Còn mở:** dashboard Render và Vercel yêu cầu đăng nhập để đối chiếu SHA của bản production.
+
 ## 15/12/2026 · Quyền duyệt công việc bảo hành theo vai trò dự án
 
 - **Agent thực hiện:** Codex.

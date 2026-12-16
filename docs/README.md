@@ -27,6 +27,7 @@ Nằm trong repo, agent trên máy hay trên cloud đều đọc thẳng từ đ
 | [datn/ke-hoach.md](datn/ke-hoach.md) | Đánh giá hiện trạng và kế hoạch theo tuần |
 | [datn/quyet-dinh.md](datn/quyet-dinh.md) | Các quyết định đã chốt và lý do |
 | [datn/ui-guidelines.md](datn/ui-guidelines.md) | Nguyên tắc UI, các mẫu "AI slop" cần tránh |
+| [datn/kich-ban-dien-tap.md](datn/kich-ban-dien-tap.md) | Kết quả CI, xác minh bản triển khai và các bước demo từ hợp đồng đến bảo hành |
 
 ## Lưu trữ GR2: `gr2/`
 

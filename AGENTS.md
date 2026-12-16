@@ -31,10 +31,10 @@ Không thêm tính năng ngoài danh sách (không AI, không app di động) tr
 
 Mốc: demo 24/12/2026 · thầy xác nhận 27/12/2026 · nộp quyển 17h00 12/01/2027 · bảo vệ 25–31/01/2027.
 
-## 3. Trạng thái hiện tại (cập nhật 15/12/2026)
+## 3. Trạng thái hiện tại (cập nhật 16/12/2026)
 
 - Đã xong nền tảng và các phân hệ 1–5, gồm hợp đồng, cổng khách hàng, nghiệm thu, thanh toán, vật tư và bảo hành.
-- Tiếp theo là xác minh bản triển khai và chạy thử luồng demo. Các việc hạ tầng đang chờ quyết xem trong `docs/viec-cho-quyet-dinh.md`.
+- CI đã xanh và luồng demo đã chạy trên bản triển khai public. Kịch bản ở `docs/datn/kich-ban-dien-tap.md`. Còn đối chiếu SHA trên dashboard khi có phiên đăng nhập và các việc hạ tầng đang chờ quyết.
 - Chi tiết trạng thái, môi trường Supabase/Storage, dữ liệu demo và lưu ý migration: `docs/ban-giao.md`. Xong một phân hệ thì cập nhật file đó và hai dòng trên.
 - Đã chốt giữ nguyên (13/12): tài khoản bị khoá vẫn dùng được token cũ đến khi hết hạn (mặc định 1 ngày).
 

@@ -2,7 +2,7 @@
 
 Agent mới đọc file này thay vì đọc lại lịch sử chat. Cập nhật khi xong một phân hệ hoặc khi trạng thái môi trường đổi. Chi tiết từng thay đổi ở `nhat-ky-ai.md`.
 
-Cập nhật ngày 15/12/2026, sau phân hệ 5.
+Cập nhật ngày 16/12/2026, sau khi chạy diễn tập phần 6.
 
 ## Đã xong
 
@@ -26,10 +26,11 @@ Cập nhật ngày 15/12/2026, sau phân hệ 5.
   - Quản lý giao một công việc sửa chữa cho thợ của dự án hoặc từ chối kèm lý do. Công việc dùng luồng nộp minh chứng và duyệt hiện có. Khi hủy việc, phiếu quay về chờ tiếp nhận để giao lại. Khi duyệt hoàn thành, phiếu hiện **Đã xử lý** trên cổng.
   - Ảnh khách gửi có URL ký. Minh chứng sửa chữa và công việc bảo hành được theo dõi trong hồ sơ nội bộ. Ngày đến hạn khoản giữ lại lấy từ lịch thanh toán theo quy tắc phân hệ 3.
 - Kiểm thử server đạt 87 bài, gồm phân quyền khách hàng, giao bảo hành đồng thời, hủy để giao lại và duyệt theo vai trò trong dự án.
+- **Phần 6** (CI và chạy thử bản triển khai): CI #61 xanh trên `1313ba8`. Dự án diễn tập Căn hộ B2 chạy từ hợp đồng đến yêu cầu bảo hành **Đã xử lý** trên Vercel và Render với Supabase demo. Kết quả và dữ liệu mô phỏng ghi ở [kịch bản diễn tập](datn/kich-ban-dien-tap.md).
 
 ## Còn lại trong phạm vi
 
-- Phân hệ 6 gồm xác minh bản triển khai và chạy thử luồng demo. CI lint, build và test API đã có.
+- Đối chiếu SHA bản production trên dashboard Vercel và Render khi có phiên đăng nhập. Các luồng vận hành của bản public đã kiểm.
 - Việc chờ quyết: xem `viec-cho-quyet-dinh.md` (QĐ-01, 04, 05, 08–14, 16, 17, 25).
 
 ## Môi trường
@@ -38,7 +39,7 @@ Cập nhật ngày 15/12/2026, sau phân hệ 5.
 - **Dữ liệu demo trên Supabase** (QĐ-02): dự án "Biệt thự Thảo Điền" có hợp đồng HĐ-2026/012, 3 phiếu phát sinh (PS-02 chờ khách), 2 bản thiết kế (phối cảnh phòng khách chờ khách), tài khoản khách `hoang.nguyen@gmail.com`; mật khẩu chỉ lưu trên máy sinh viên. Bản thiết kế mẫu chưa có tệp thật. Supabase không có `designer1@`, `manager2@` như seed; `manager1@` trên Supabase là BOD.
 - **Storage:** 25/53 tệp cũ đã chép sang `housef-private`; 28 tệp còn lại vốn không tồn tại (URL seed). Bucket cũ `evidences` giữ đến sau demo 24/12 (sinh viên chốt 15/12), sau đó hỏi lại rồi mới xoá.
 - **Máy sinh viên:** repo ở `D:\STUDY\HUST\Subject\DATN\housef`. Việc cần Supabase thật (migrate, storage) chạy ở đó; sao lưu trước mỗi lần vào `D:\STUDY\HUST\Subject\DATN\backup-supabase\`.
-- **Render/Vercel:** chưa kiểm bản deploy có code mới nhất (QĐ-04, 05, 08, 09 còn chờ).
+- **Render/Vercel:** đã thử luồng demo trên bản public, kiểm tra đăng nhập, ảnh riêng tư và hai PDF. GitHub báo deployment Vercel của `1313ba8` thành công. Dashboard yêu cầu đăng nhập để xem SHA đang phục vụ production.
 
 ## Lưu ý khi viết migration
 
