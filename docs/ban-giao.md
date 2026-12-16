@@ -30,7 +30,6 @@ Cập nhật ngày 16/12/2026, sau khi chạy diễn tập phần 6.
 
 ## Còn lại trong phạm vi
 
-- Đối chiếu SHA bản production trên dashboard Vercel và Render khi có phiên đăng nhập. Các luồng vận hành của bản public đã kiểm.
 - Việc chờ quyết: xem `viec-cho-quyet-dinh.md` (QĐ-01, 04, 05, 08–14, 16, 17, 25).
 
 ## Môi trường
@@ -39,7 +38,7 @@ Cập nhật ngày 16/12/2026, sau khi chạy diễn tập phần 6.
 - **Dữ liệu demo trên Supabase** (QĐ-02): dự án "Biệt thự Thảo Điền" có hợp đồng HĐ-2026/012, 3 phiếu phát sinh (PS-02 chờ khách), 2 bản thiết kế (phối cảnh phòng khách chờ khách), tài khoản khách `hoang.nguyen@gmail.com`; mật khẩu chỉ lưu trên máy sinh viên. Bản thiết kế mẫu chưa có tệp thật. Supabase không có `designer1@`, `manager2@` như seed; `manager1@` trên Supabase là BOD.
 - **Storage:** 25/53 tệp cũ đã chép sang `housef-private`; 28 tệp còn lại vốn không tồn tại (URL seed). Bucket cũ `evidences` giữ đến sau demo 24/12 (sinh viên chốt 15/12), sau đó hỏi lại rồi mới xoá.
 - **Máy sinh viên:** repo ở `D:\STUDY\HUST\Subject\DATN\housef`. Việc cần Supabase thật (migrate, storage) chạy ở đó; sao lưu trước mỗi lần vào `D:\STUDY\HUST\Subject\DATN\backup-supabase\`.
-- **Render/Vercel:** đã thử luồng demo trên bản public, kiểm tra đăng nhập, ảnh riêng tư và hai PDF. GitHub báo deployment Vercel của `1313ba8` thành công. Dashboard yêu cầu đăng nhập để xem SHA đang phục vụ production.
+- **Render/Vercel** đã thử luồng demo trên bản public, gồm đăng nhập, ảnh riêng tư và hai PDF. Khi đối chiếu dashboard, Render chạy `1313ba8` và Vercel phục vụ `housef.vercel.app` từ `0e628b0`. Commit `0e628b0` chỉ thay đổi tài liệu.
 
 ## Lưu ý khi viết migration
 

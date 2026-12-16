@@ -13,7 +13,7 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 - **Vì sao:** xác nhận luồng phục vụ demo hoạt động với dữ liệu, ảnh riêng tư và PDF thật trên môi trường triển khai.
 - **File chính:** `docs/datn/kich-ban-dien-tap.md`, `docs/ban-giao.md`.
 - **Kiểm tra:** cả hai job CI đạt trên `1313ba8`. Đã sao lưu 23 bảng Supabase trước khi thêm dữ liệu diễn tập. Hợp đồng 110 triệu đồng, vật tư 2,5 triệu đồng, đã thu 30 triệu đồng, còn phải thu 80 triệu đồng. Phiếu bảo hành đã xử lý. Khách ngoài dự án nhận 404. Thử desktop và kích thước iPhone 13 đạt.
-- **Còn mở:** dashboard Render và Vercel yêu cầu đăng nhập để đối chiếu SHA của bản production.
+- **Đối chiếu sau khi có phiên đăng nhập:** Render hiển thị `1313ba8` là commit triển khai thành công gần nhất. Vercel hiển thị `0e628b0` là deployment production hiện hành của `housef.vercel.app`. Chênh lệch giữa hai commit là phần tài liệu bàn giao.
 
 ## 15/12/2026 · Quyền duyệt công việc bảo hành theo vai trò dự án
 
