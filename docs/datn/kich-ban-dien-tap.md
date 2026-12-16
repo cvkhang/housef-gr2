@@ -4,7 +4,7 @@ Chạy ngày 16/12/2026 trên bản web Vercel, API Render và Supabase demo. M�
 
 ## Bản chạy và dữ liệu
 
-- [Dự án diễn tập Căn hộ B2](https://housef.vercel.app/projects/20), hợp đồng `HĐ-DT-1512-d4612f`, [phiếu bảo hành cuối luồng](https://housef.vercel.app/portal/p/20/warranty?warranty=1). Dự án này đã chạy xong và có thể dùng để mở lại từng kết quả.
+- Kịch bản Căn hộ B2 đã chạy xong trong lần diễn tập đầu. Bản dữ liệu đang dùng cho buổi demo có ID mới ở mục bên dưới.
 - [CI #61](https://github.com/cvkhang/housef-gr2/actions/runs/49581106924) xanh trên `1313ba8`. Job `client` cài từ lockfile, lint và build. Job `server-test` cài từ lockfile, lint và test trên PostgreSQL 17.
 - Khi đối chiếu dashboard, domain `housef.vercel.app` trỏ tới deployment **Production · Current** của `0e628b0`. Commit này chỉ cập nhật tài liệu sau lần chạy thử. Trình duyệt tải bản public, đăng nhập và gọi đúng API Render trên desktop và ở kích thước iPhone 13, gồm mở trực tiếp và tải lại đường dẫn sâu. [Deployment Vercel](https://vercel.com/cvkhangs-projects/housef/61b5HXEMbxrSGWzJvtKnY38K5R8t) · [CI của commit bàn giao](https://github.com/cvkhang/housef-gr2/actions/runs/49787708684)
 - Render hiển thị `1313ba8` là commit triển khai thành công gần nhất. API health trả HTTP 200 và Phó dự án mang vai trò hệ thống `STAFF` duyệt được bảo hành trên bản chạy. [Deployment Render](https://dashboard.render.com/web/srv-d7ghvi0sfn5c738ouepg/deploys/dep-dcgm3abtqb8s73b39njg) · [API health](https://housef.onrender.com/api/v1/health)
@@ -12,9 +12,9 @@ Chạy ngày 16/12/2026 trên bản web Vercel, API Render và Supabase demo. M�
 
 ## Dữ liệu cho demo 24/12
 
-- [Căn hộ A8](https://housef.vercel.app/projects/21) đang thi công. Hợp đồng `HD-DEMO-A8-2412` đã ký với bốn hạng mục, tổng 100 triệu đồng. Bản vẽ mặt đứng bếp và phiếu phát sinh đèn LED 10 triệu đồng chờ khách duyệt. Thợ đã bắt đầu việc lắp tủ bếp và còn một việc kiểm tra điện chưa bắt đầu.
-- Dùng bộ tài khoản diễn tập đã lưu cục bộ. Trưởng dự án thấy Căn hộ A8 và Căn hộ B2. Khách demo mở A8 để duyệt. Khách ngoài dự án nhận 404. Đã kiểm tra tải tệp bản vẽ bằng URL ký và mở đường dẫn A8 trên Vercel.
-- Thao tác trực tiếp trên A8. Mở B2 để xem sẵn kết quả thanh toán, hai PDF và bảo hành đã xử lý. Các dự án cũ vẫn nằm trong Supabase dùng chung. Đã sao lưu 23 bảng với 836 bản ghi trước khi tạo A8.
+- [Căn hộ A8](https://housef.vercel.app/projects/29) đang thi công. Hợp đồng `HD-DEMO-A8-2412` đã ký với bốn hạng mục, tổng 100 triệu đồng. Bản vẽ mặt đứng bếp và phiếu phát sinh đèn LED 10 triệu đồng chờ khách duyệt. Thợ đã bắt đầu việc lắp tủ bếp và còn một việc kiểm tra điện chưa bắt đầu.
+- [Căn hộ B2](https://housef.vercel.app/projects/28) dùng để mở kết quả đã có. Hợp đồng 110 triệu đồng, đã thu 30 triệu đồng, vật tư 2,5 triệu đồng. [Phiếu bảo hành đã xử lý](https://housef.vercel.app/portal/p/28/warranty?warranty=5).
+- Database dùng chung đã được thay toàn bộ dữ liệu ứng dụng bằng hai dự án mô phỏng với ID mới, bảy tài khoản mới và 15 migration đã ghi nhận. Tài khoản lưu cục bộ trong `%LOCALAPPDATA%\HouseF\demo-2026-12-24\tai-khoan.clixml`, dùng được từ tài khoản Windows đã tạo tệp. Tài khoản và đường dẫn cũ cần được thay khi diễn lại.
 
 ## Diễn lại từ đầu
 

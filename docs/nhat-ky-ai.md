@@ -6,6 +6,14 @@ Cách đọc: mục mới nhất ở trên cùng. Mỗi mục có: làm gì, vì
 
 ---
 
+## 16/12/2026 · Dựng lại dữ liệu Supabase cho demo 24/12
+
+- **Agent thực hiện:** Codex.
+- **Làm gì:** Thay dữ liệu của 22 bảng ứng dụng trong một giao dịch, giữ 15 migration. Tạo lại hai kịch bản A8 và B2 với ID mới, bảy tài khoản mới và các liên kết được quy đổi. Dùng lại ảnh mô phỏng của hai kịch bản trong Storage.
+- **Vì sao:** Sinh viên chốt dọn toàn bộ dữ liệu ứng dụng trên Supabase dùng chung, rồi dựng lại bộ demo. Không tạo bản sao lưu mới cho lần dọn này theo yêu cầu.
+- **File chính:** `docs/datn/kich-ban-dien-tap.md`, `docs/ban-giao.md`.
+- **Kiểm tra:** Admin thấy đúng hai dự án. A8 có phát sinh chờ duyệt. B2 còn phải thu 80 triệu đồng, bảo hành đã xử lý. Hai PDF và ảnh bản vẽ tải được. Khách ngoài dự án nhận 404.
+
 ## 16/12/2026 · Chuẩn bị dữ liệu demo Căn hộ A8
 
 - **Agent thực hiện:** Codex.
